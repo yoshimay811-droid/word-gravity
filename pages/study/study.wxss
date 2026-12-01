@@ -135,6 +135,12 @@
 }
 
 /* 预设档 */
+.mode-row {
+  display: flex;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
 .preset-row {
   display: flex;
   gap: var(--spacing-md);

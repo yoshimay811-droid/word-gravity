@@ -41,6 +41,24 @@
     <view class="batch-pick-title">本次学习量</view>
     <view class="batch-pick-sub">生词 N 个 + 复习 3×N 个（生词本不足则按实际）</view>
 
+    <!-- 背诵顺序切换 -->
+    <view class="mode-row">
+      <view
+        class="preset-chip {{shuffleMode === 'sequence' ? 'preset-active' : ''}}"
+        data-mode="sequence"
+        bindtap="onToggleShuffle"
+      >
+        <text>按顺序</text>
+      </view>
+      <view
+        class="preset-chip {{shuffleMode === 'shuffle' ? 'preset-active' : ''}}"
+        data-mode="shuffle"
+        bindtap="onToggleShuffle"
+      >
+        <text>随机乱序</text>
+      </view>
+    </view>
+
     <!-- 预设档 -->
     <view class="preset-row">
       <view

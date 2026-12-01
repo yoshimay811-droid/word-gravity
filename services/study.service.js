@@ -27,10 +27,21 @@
 const storage = require('../utils/storage');
 const rules = require('../config/rules');
 const logService = require('./log');
+const userService = require('./user.service');
+const { seededShuffle } = require('../utils/shuffle');
 
 // 词库映射从统一配置源动态构建（新增词库只需改 config/libraries.js）
 const { buildWordLibs, loadLibWords, getLibrary } = require('../config/libraries');
 const WORD_LIBS = buildWordLibs();
+
+/**
+ * 本地日期字符串 YYYY-MM-DD（作为乱序种子的一部分，保证当天队列稳定）
+ * @returns {string}
+ */
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 /**
  * 取某套词库的单词数组（统一解析）
@@ -310,17 +321,7 @@ function getSessionWords(libType, newCount) {
   }
 
   const userId = storage.getUserId();
-  const progressList = storage.getBizTable('libProgress');
-  const progress = progressList.find(
-    (p) => p.user_id === userId && p.lib_type === libType
-  );
-  const startIdx = progress ? (progress.last_word_index + 1) % total : 0;
-
-  // 生词：从 startIdx 顺序取 N 个（环形，避免越界）
-  const newWords = [];
-  for (let i = 0; i < N; i++) {
-    newWords.push({ ...allWords[(startIdx + i) % total], isReview: false });
-  }
+  const { shuffleMode } = userService.getUserInfo();
 
   // 复习：取生词本前 reviewCount 个
   const wordbook = storage.getBizTable('wordbook');
@@ -334,8 +335,29 @@ function getSessionWords(libType, newCount) {
       isReview: true,
     }));
 
-  // 混排：生词在前，复习在后（顺序：新生词 → 复习）
-  const words = [...newWords, ...reviewWordsList];
+  let newWords;
+  if (shuffleMode === 'shuffle') {
+    // 乱序：先把整个词库打乱，再从打乱后的词池取 N 个（避免只在词库前 N 个里随机）
+    const shuffledPool = seededShuffle(allWords, `pool|${libType}|${todayStr()}|${N}`);
+    newWords = shuffledPool.slice(0, N).map((w) => ({ ...w, isReview: false }));
+  } else {
+    // 顺序：从进度处继续取 N 个（环形，避免越界）
+    const progressList = storage.getBizTable('libProgress');
+    const progress = progressList.find(
+      (p) => p.user_id === userId && p.lib_type === libType
+    );
+    const startIdx = progress ? (progress.last_word_index + 1) % total : 0;
+    newWords = [];
+    for (let i = 0; i < N; i++) {
+      newWords.push({ ...allWords[(startIdx + i) % total], isReview: false });
+    }
+  }
+
+  // 混排：生词在前，复习在后；乱序模式下再整体交错洗一次
+  let words = [...newWords, ...reviewWordsList];
+  if (shuffleMode === 'shuffle') {
+    words = seededShuffle(words, `mix|${libType}|${todayStr()}|${N}|${batch.reviewCount}`);
+  }
 
   return {
     words,

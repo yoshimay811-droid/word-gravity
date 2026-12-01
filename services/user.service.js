@@ -50,15 +50,27 @@ function initUser() {
       last_study_date: null,
       // 每日生词量（N），默认 30。会话批量 = N 生词 + min(3N, 生词本总数) 复习
       daily_new_word_count: 30,
+      // 背诵顺序：sequence 顺序 / shuffle 乱序
+      shuffle_mode: 'sequence',
       created_at: Date.now(),
     };
     userTable.push(user);
     storage.setBizTable('user', userTable);
-  } else if (typeof user.daily_new_word_count !== 'number') {
+  } else {
     // 兼容老数据：补字段
-    user.daily_new_word_count = 30;
-    userTable[userTable.findIndex((u) => u.user_id === userId)] = user;
-    storage.setBizTable('user', userTable);
+    let patched = false;
+    if (typeof user.daily_new_word_count !== 'number') {
+      user.daily_new_word_count = 30;
+      patched = true;
+    }
+    if (user.shuffle_mode !== 'shuffle' && user.shuffle_mode !== 'sequence') {
+      user.shuffle_mode = 'sequence';
+      patched = true;
+    }
+    if (patched) {
+      userTable[userTable.findIndex((u) => u.user_id === userId)] = user;
+      storage.setBizTable('user', userTable);
+    }
   }
 
   return { userId, user };
@@ -78,6 +90,7 @@ function getUserInfo() {
     lastCheckinDate: user.last_checkin_date,
     lastStudyDate: user.last_study_date,
     dailyNewWordCount: user.daily_new_word_count || 30,
+    shuffleMode: user.shuffle_mode === 'shuffle' ? 'shuffle' : 'sequence',
   };
 }
 
@@ -101,6 +114,26 @@ function setDailyNewCount(n) {
     storage.setBizTable('user', userTable);
   }
   return { success: true, dailyNewWordCount: num, message: '' };
+}
+
+/**
+ * 设置背诵顺序（顺序 / 乱序）
+ * @param {string} mode - 'sequence' | 'shuffle'
+ * @returns {object} { success, shuffleMode, message }
+ */
+function setShuffleMode(mode) {
+  if (mode !== 'sequence' && mode !== 'shuffle') {
+    return { success: false, shuffleMode: null, message: '无效的背诵顺序' };
+  }
+  const { user } = initUser();
+  user.shuffle_mode = mode;
+  const userTable = storage.getBizTable('user');
+  const uIndex = userTable.findIndex((u) => u.user_id === user.user_id);
+  if (uIndex !== -1) {
+    userTable[uIndex] = user;
+    storage.setBizTable('user', userTable);
+  }
+  return { success: true, shuffleMode: mode, message: '' };
 }
 
 /**
@@ -189,6 +222,7 @@ module.exports = {
   getUserInfo,
   setCurrentLib,
   setDailyNewCount,
+  setShuffleMode,
   addStars,
   subtractStars,
 };

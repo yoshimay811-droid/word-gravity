@@ -47,6 +47,7 @@ Page({
     selectedPreset: null,    // 选中的预设值，null 表示自定义
     customInput: '',
     dailyNewCount: 30,       // 用户当前默认生词量（默认 30）
+    shuffleMode: 'sequence',  // 背诵顺序：sequence 顺序 / shuffle 乱序
     preview: null,           // 选择后预览：{ newCount, reviewCount, progressDenominator, wordbookCount }
   },
 
@@ -62,6 +63,7 @@ Page({
       sessionStartTime: Date.now(),
       dailyNewCount: user.dailyNewWordCount,
       selectedPreset: user.dailyNewWordCount,
+      shuffleMode: user.shuffleMode,
     });
 
     if (isReview) {
@@ -196,6 +198,18 @@ Page({
     const val = Number(e.currentTarget.dataset.val);
     this.setData({ selectedPreset: val, customInput: '' });
     this.updatePreview();
+  },
+
+  /**
+   * 切换背诵顺序（顺序 / 乱序）
+   */
+  onToggleShuffle(e) {
+    const mode = e.currentTarget.dataset.mode;
+    if (mode === this.data.shuffleMode) return;
+    const res = userService.setShuffleMode(mode);
+    if (res.success) {
+      this.setData({ shuffleMode: mode });
+    }
   },
 
   /**

@@ -20,9 +20,16 @@
  */
 
 const storage = require('../utils/storage');
+const userService = require('./user.service');
+const { seededShuffle } = require('../utils/shuffle');
 // 词库映射从统一配置源动态构建
 const { buildWordLibs, loadLibWords } = require('../config/libraries');
 const WORD_LIBS = buildWordLibs();
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 /**
  * 取某套词库的单词数组（统一解析，分包词库走 loadLibWords）
@@ -46,7 +53,7 @@ function getWordbook(libType) {
   const wordMap = {};
   allWords.forEach((w) => { wordMap[w.word_id] = w; });
 
-  const userWords = wordbook
+  let userWords = wordbook
     .filter((w) => w.user_id === userId && w.lib_type === libType)
     .map((w) => ({
       ...(wordMap[w.word_id] || { word_id: w.word_id, word_en: '未知', word_zh: '未知' }),
@@ -54,6 +61,11 @@ function getWordbook(libType) {
       review_count: w.review_count,
       last_review_at: w.last_review_at,
     }));
+
+  const { shuffleMode } = userService.getUserInfo();
+  if (shuffleMode === 'shuffle') {
+    userWords = seededShuffle(userWords, `wb|${libType}|${todayStr()}`);
+  }
 
   return { words: userWords, count: userWords.length };
 }
