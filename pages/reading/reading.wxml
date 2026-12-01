@@ -1,0 +1,70 @@
+<view class="page-container reading-page">
+  <view wx:if="{{loading}}" class="state-card card">
+    <text class="state-text">⏳ 正在结合今日词汇生成阅读…</text>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="state-card card">
+    <text class="state-error">⚠️ {{loadError}}</text>
+    <button class="btn btn-ghost" bindtap="onRegenerate">重试</button>
+  </view>
+
+  <block wx:else>
+    <view class="article card">
+      <view class="article-head">
+        <text class="article-title">{{title}}</text>
+        <text class="source-tag {{source === 'agnes' ? 'tag-ai' : 'tag-sample'}}">
+          {{source === 'agnes' ? 'AI 生成' : '本地样例'}}
+        </text>
+      </view>
+      <view class="focus-words" wx:if="{{focusWords.length}}">
+        <text class="fw-label">今日词汇：</text>
+        <text class="fw-item" wx:for="{{focusWords}}" wx:key="*this">{{item}}</text>
+      </view>
+      <text class="passage">{{passage}}</text>
+    </view>
+
+    <view
+      class="q-card card"
+      wx:for="{{questions}}"
+      wx:for-item="q"
+      wx:for-index="qIndex"
+      wx:key="qIndex"
+    >
+      <view class="q-title">
+        <text class="q-no">{{qIndex + 1}}.</text>
+        <text>{{q.question}}</text>
+      </view>
+
+      <view class="options">
+        <view
+          wx:for="{{q.options}}"
+          wx:for-item="opt"
+          wx:for-index="optIndex"
+          wx:key="optIndex"
+          class="option {{q.selected === optIndex ? 'opt-selected' : ''}} {{q.judged ? (optIndex === q.answer ? 'opt-right' : (q.selected === optIndex ? 'opt-wrong' : '')) : ''}}"
+          bindtap="onSelectOption"
+          data-q-index="{{qIndex}}"
+          data-opt-index="{{optIndex}}"
+        >
+          <text class="opt-letter">{{optionLetters[optIndex]}}</text>
+          <text class="opt-text">{{opt}}</text>
+        </view>
+      </view>
+
+      <view class="q-explain" wx:if="{{q.judged}}">
+        <text class="explain-tag {{q.correct ? 'tag-right' : 'tag-wrong'}}">
+          {{q.correct ? '✓ 回答正确' : '✗ 回答错误'}}
+        </text>
+        <text class="explain-text">{{q.explanation}}</text>
+      </view>
+    </view>
+
+    <view class="actions">
+      <button wx:if="{{!submitted}}" class="btn btn-primary" bindtap="onSubmit">提交作答</button>
+      <view wx:else class="score-card">
+        <text class="score-text">得分 {{score}} / {{questions.length}}</text>
+        <button class="btn btn-ghost" bindtap="onRegenerate">再生成一篇</button>
+      </view>
+    </view>
+  </block>
+</view>

@@ -1,5 +1,7 @@
 # 依赖
 node_modules/
+server/.venv/
+server/__pycache__/
 
 # AI 助手本地缓存与临时上传素材
 .agnes/
@@ -9,7 +11,7 @@ node_modules/
 /*.pdf
 
 # 误生成的空临时文件
-{try{const
+\{try\{const
 
 # 微信开发者工具本地配置（用户级，不提交）
 project.private.config.json

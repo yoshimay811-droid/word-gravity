@@ -159,4 +159,13 @@ Page({
       url: '/pages/shop/shop',
     });
   },
+
+  /**
+   * 进入趁热打铁（AI 阅读出题）
+   */
+  onReadingTap() {
+    wx.navigateTo({
+      url: '/pages/reading/reading',
+    });
+  },
 });

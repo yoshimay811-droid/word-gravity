@@ -1,0 +1,78 @@
+# word-gravity 本地演示后端
+
+承接小程序「趁热打铁」阅读出题功能：取当日已学词，调用 Agnes 开放 API 生成一篇英文短文与 4 道四选一选择题；AI 不可用时降级到本地样例，保证演示流程不中断。
+
+## 目录结构
+
+- `main.py` — FastAPI 应用与接口
+- `agnes_client.py` — Agnes 开放 API 调用、返回 JSON 提取与结构校验
+- `prompts.py` — 出题提示词与输出结构约定
+- `sample.py` — 本地降级样例
+- `.env.example` — 环境变量模板（提交进仓库）
+- `.env` — 真实密钥（已被 git 忽略，严禁提交）
+
+## 首次启动（Windows）
+
+```powershell
+cd server
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+copy .env.example .env
+# 编辑 .env，填入 AGNES_API_KEY
+.\.venv\Scripts\python main.py
+```
+
+服务默认监听 `http://127.0.0.1:8000`。
+
+## 接口
+
+### GET /api/health
+
+健康检查，返回模型、Base URL 与是否已配置密钥：
+
+```json
+{ "status": "ok", "model": "agnes-3.0-flash", "baseUrl": "https://apihub.agnes-ai.com/v1", "keyConfigured": true }
+```
+
+### POST /api/generate-reading
+
+请求体：
+
+```json
+{
+  "words": [{ "word_en": "abandon", "word_zh": "v. 遗弃；放弃" }],
+  "libName": "高考英语"
+}
+```
+
+返回：
+
+```json
+{
+  "source": "agnes",
+  "title": "The Power of Shared Reading",
+  "passage": "……",
+  "focusWords": ["abandon"],
+  "questions": [
+    {
+      "type": "detail",
+      "question": "……",
+      "options": ["……", "……", "……", "……"],
+      "answer": 1,
+      "explanation": "中文解析"
+    }
+  ]
+}
+```
+
+`source` 为 `agnes` 表示 AI 生成，`fallback` 表示本地降级样例。
+
+## 小程序演示注意事项
+
+- 开发者工具详情页勾选「不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」。
+- 后端需在本机保持运行，模拟器通过 `http://127.0.0.1:8000` 访问（见 `utils/api.js` 的 `BASE_URL`）。
+
+## 安全约定
+
+- API Key 只存于后端 `.env`，不得写入小程序代码、前端包、公开仓库、截图或日志。
+- `.env` 已在 `.gitignore` 中忽略；若密钥泄露，需在 Agnes 控制台删除旧密钥并重新创建。

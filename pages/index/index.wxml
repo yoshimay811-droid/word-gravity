@@ -98,5 +98,9 @@
       <text class="quick-emoji">⭐</text>
       <text class="quick-text">星星商店</text>
     </view>
+    <view class="quick-item" bindtap="onReadingTap">
+      <text class="quick-emoji">📝</text>
+      <text class="quick-text">趁热打铁</text>
+    </view>
   </view>
 </view>
