@@ -1,0 +1,152 @@
+/* 单词卡片样式 */
+/* 注意：自定义组件默认样式隔离，无法继承 page 级 CSS 变量，
+   因此本组件内颜色/间距全部用字面量，不依赖 var(--*) */
+
+/* 组件根节点：用 block 级 view 兜底，避免 flex 容器把内容撑出可视区 */
+:host {
+  display: block;
+  width: 100%;
+}
+
+.word-card {
+  background: #ffffff;
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
+  padding: 32rpx;
+  min-height: 380rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.word-card-expanded {
+  min-height: 420rpx;
+}
+
+/* 英文单词区：flex 子项但保留 auto 高度，不塌陷 */
+.word-en-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 24rpx 0;
+  min-height: 96rpx;
+  flex-shrink: 0;
+}
+
+/* 英文单词：显式 block + 固定可见色，避免被 flex/行内塌陷 */
+.word-en {
+  display: block;
+  font-size: 56rpx;
+  font-weight: 700;
+  color: #1a7a6b;
+  letter-spacing: 2rpx;
+  line-height: 1.4;
+  text-align: center;
+  word-break: break-word;
+}
+
+.word-syllable {
+  display: block;
+  font-size: 28rpx;
+  color: #7f8c8d;
+  margin-top: 8rpx;
+  min-height: 28rpx;
+}
+
+.word-syllable.hidden {
+  visibility: hidden;
+}
+
+/* 展开区 */
+.word-detail-block {
+  padding: 16rpx 0;
+  border-top: 1rpx solid #e0e0e0;
+  margin-top: 16rpx;
+}
+
+.word-detail-block.hidden {
+  display: none;
+}
+
+.word-zh {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 500;
+  color: #2c3e50;
+  margin-bottom: 16rpx;
+}
+
+.word-phrases {
+  display: flex;
+  flex-direction: column;
+}
+
+.phrase-item {
+  display: flex;
+  align-items: center;
+  margin-top: 8rpx;
+}
+
+.phrase-dot {
+  color: #1a7a6b;
+  font-size: 28rpx;
+  margin-right: 8rpx;
+}
+
+.phrase-text {
+  font-size: 28rpx;
+  color: #7f8c8d;
+}
+
+/* 操作按钮区 */
+.word-actions {
+  display: flex;
+  margin-top: 24rpx;
+  flex-shrink: 0;
+}
+
+.btn-known,
+.btn-unknown {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16rpx;
+  border-radius: 16rpx;
+  font-size: 32rpx;
+  font-weight: 500;
+  min-height: 40rpx;
+}
+
+.btn-known {
+  background: #e8f5f1;
+  color: #1a7a6b;
+  border: 2rpx solid #1a7a6b;
+  margin-right: 24rpx;
+}
+
+.btn-unknown {
+  background: #fff5f5;
+  color: #e74c3c;
+  border: 2rpx solid #e74c3c;
+}
+
+.btn-icon {
+  font-size: 32rpx;
+  font-weight: 700;
+  margin-right: 8rpx;
+}
+
+/* 展开提示 */
+.expand-hint {
+  margin-top: 16rpx;
+  text-align: center;
+}
+
+.hint-text {
+  font-size: 24rpx;
+  color: #7f8c8d;
+}

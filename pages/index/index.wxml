@@ -1,0 +1,102 @@
+<view class="page-container index-page">
+  <!-- 顶部问候区 -->
+  <view class="greeting-card gradient-card">
+    <view class="greeting-top">
+      <view class="greeting-text">
+        <text class="greeting-title">👋 你好</text>
+        <text class="greeting-sub">今天也要坚持背单词哦</text>
+      </view>
+      <!-- 断签轻提示（非弹窗） -->
+      <view class="streak-tip" wx:if="{{streakWarning}}">
+        <text class="streak-tip-icon">⚠️</text>
+        <text class="streak-tip-text">你已经积累 {{wordbookCount}} 个专属生词，中断会影响复习巩固</text>
+      </view>
+    </view>
+
+    <!-- 星星与连续天数 -->
+    <view class="star-section" wx:if="{{user}}">
+      <star-bar
+        starCount="{{user.starCount}}"
+        continueDays="{{user.continueCheckinDays}}"
+        showTips="{{streakWarning}}"
+      />
+    </view>
+  </view>
+
+  <!-- 生词资产入口 -->
+  <view class="wordbook-banner card" bindtap="onWordbookTap">
+    <view class="wb-banner-left">
+      <text class="wb-emoji">📖</text>
+      <view class="wb-text">
+        <text class="wb-title">我的标记生词</text>
+        <text class="wb-desc">点击进入专属生词本</text>
+      </view>
+    </view>
+    <view class="wb-count">
+      <text class="wb-count-num">{{wordbookCount}}</text>
+      <text class="wb-count-label">个</text>
+    </view>
+  </view>
+
+  <!-- 打卡按钮 -->
+  <view class="checkin-section">
+    <button
+      class="btn checkin-btn {{canCheckin ? 'btn-primary' : 'btn-disabled'}}"
+      bindtap="onCheckin"
+      disabled="{{!canCheckin && !todayChecked}}"
+    >
+      <text wx:if="{{todayChecked}}">✓ 今日已打卡</text>
+      <text wx:elif="{{canCheckin}}">打卡今日学习</text>
+      <text wx:else>完成学习后解锁打卡</text>
+    </button>
+  </view>
+
+  <!-- 当前激活词库卡片（单激活语义，只展示一套） -->
+  <view class="section-title-row">
+    <text class="section-title">当前词库</text>
+    <text class="section-link" bindtap="onLibSelectTap">切换词库 ›</text>
+  </view>
+
+  <view class="lib-card card" bindtap="onLibTap">
+    <view class="lib-card-top">
+      <text class="lib-emoji">{{currentLib.emoji}}</text>
+      <view class="lib-info">
+        <text class="lib-name">{{currentLib.name}}</text>
+        <text class="lib-desc">激活中 · 进度保留</text>
+      </view>
+      <text class="lib-arrow">›</text>
+    </view>
+
+    <progress-bar
+      label="已背进度"
+      current="{{currentLib.progress}}"
+      total="{{currentLib.total}}"
+      showPercent="{{true}}"
+    />
+
+    <view class="lib-wb-row">
+      <text class="lib-wb-icon">📖</text>
+      <text class="lib-wb-count">该词库生词 {{currentLib.wordbookCount}} 个</text>
+    </view>
+  </view>
+
+  <!-- 快捷入口 -->
+  <view class="quick-actions">
+    <view class="quick-item" bindtap="onGravityTap">
+      <text class="quick-emoji">🎯</text>
+      <text class="quick-text">任务重力舱</text>
+    </view>
+    <view class="quick-item" bindtap="onCheckinCalendarTap">
+      <text class="quick-emoji">📅</text>
+      <text class="quick-text">打卡日历</text>
+    </view>
+    <view class="quick-item" bindtap="onStatsTap">
+      <text class="quick-emoji">📊</text>
+      <text class="quick-text">学习轨迹</text>
+    </view>
+    <view class="quick-item" bindtap="onShopTap">
+      <text class="quick-emoji">⭐</text>
+      <text class="quick-text">星星商店</text>
+    </view>
+  </view>
+</view>

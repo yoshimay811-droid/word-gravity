@@ -1,0 +1,121 @@
+<view class="page-container study-page">
+  <!-- 顶部进度区 -->
+  <view class="study-header">
+    <view class="lib-tag">
+      <text class="lib-tag-text">{{libName}}</text>
+      <text class="lib-tag-mode" wx:if="{{isReviewMode}}">复习模式</text>
+      <text class="lib-tag-daily" wx:if="{{sessionReady && sessionNewCount}}">今日 {{sessionNewCount}} 新词 + {{sessionReviewCount}} 复习</text>
+      <text class="lib-tag-daily" wx:elif="{{!sessionReady && !isReviewMode}}">待选择今日学习量</text>
+    </view>
+    <!-- 进度条始终显示：未选任务量时 total 显示「待选」，current=0 -->
+    <view class="progress-block">
+      <block wx:if="{{isReviewMode}}">
+        <progress-bar
+          label="进度"
+          current="{{currentIndex + (currentWord ? 1 : 0)}}"
+          total="{{totalInSession}}"
+          showPercent="{{true}}"
+        />
+      </block>
+      <block wx:elif="{{sessionReady}}">
+        <progress-bar
+          label="进度"
+          current="{{currentIndex + (currentWord ? 1 : 0)}}"
+          total="{{totalInSession}}"
+          showPercent="{{true}}"
+        />
+      </block>
+      <block wx:else>
+        <progress-bar
+          label="进度"
+          current="0"
+          total="待选"
+          showPercent="{{true}}"
+        />
+      </block>
+    </view>
+  </view>
+
+  <!-- 学习量选择区（学习模式、会话未开始） -->
+  <view class="batch-pick" wx:if="{{!sessionReady && !isReviewMode}}">
+    <view class="batch-pick-title">本次学习量</view>
+    <view class="batch-pick-sub">生词 N 个 + 复习 3×N 个（生词本不足则按实际）</view>
+
+    <!-- 预设档 -->
+    <view class="preset-row">
+      <view
+        class="preset-chip {{selectedPreset === item ? 'preset-active' : ''}}"
+        wx:for="{{presets}}"
+        wx:key="*this"
+        data-val="{{item}}"
+        bindtap="onPresetTap"
+      >
+        <text>{{item}} 词</text>
+      </view>
+    </view>
+
+    <!-- 自定义输入 -->
+    <view class="custom-row">
+      <text class="custom-label">自定义</text>
+      <input
+        class="custom-input"
+        type="number"
+        placeholder="1-999"
+        value="{{customInput}}"
+        bindinput="onCustomInput"
+      />
+      <text class="custom-unit">个生词</text>
+    </view>
+
+    <!-- 预览 -->
+    <view class="batch-preview" wx:if="{{preview}}">
+      <text class="preview-text">
+        本轮共 {{preview.progressDenominator}} 词（{{preview.newCount}} 新词 + {{preview.reviewCount}} 复习）
+      </text>
+    </view>
+
+    <!-- 开始按钮 -->
+    <button class="btn btn-primary batch-start-btn" bindtap="onStartSession">
+      <text>开始学习</text>
+    </button>
+  </view>
+
+  <!-- 生词复习提示 -->
+  <view class="review-banner" wx:if="{{wordbookHint}}">
+    <text class="review-icon">📖</text>
+    <text class="review-text">{{wordbookHint}}</text>
+  </view>
+
+  <!-- 单词卡片区 -->
+  <view class="word-area" wx:if="{{sessionReady}}">
+    <block wx:if="{{currentWord}}">
+      <word-card
+        word="{{currentWord}}"
+        expanded="{{expanded}}"
+        bind:known="onKnown"
+        bind:unknown="onUnknown"
+      />
+    </block>
+
+    <!-- 会话结束 -->
+    <view class="session-end" wx:else>
+      <view class="end-emoji">{{isReviewMode ? '🎉' : '✅'}}</view>
+      <text class="end-title">{{isReviewMode ? '生词复习完成' : '本轮学习完成'}}</text>
+      <text class="end-sub">继续保持，明天再来打卡！</text>
+      <button class="btn btn-primary end-btn" bindtap="startNewSession">
+        {{isReviewMode ? '再复习一轮' : '继续学习'}}
+      </button>
+    </view>
+  </view>
+
+  <!-- 标记反馈提示 -->
+  <view class="feedback-bar" wx:if="{{feedback}}">
+    <text class="feedback-text">{{feedback}}</text>
+  </view>
+
+  <!-- 返回按钮 -->
+  <view class="back-btn" bindtap="onBack">
+    <text class="back-icon">←</text>
+    <text class="back-text">返回</text>
+  </view>
+</view>

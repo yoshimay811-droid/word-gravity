@@ -1,0 +1,54 @@
+<view class="page-container checkin-page">
+  <!-- 顶部星星与连续天数 -->
+  <view class="star-section" wx:if="{{user}}">
+    <star-bar
+      starCount="{{user.starCount}}"
+      continueDays="{{user.continueCheckinDays}}"
+      showTips="{{!todayChecked && user.continueCheckinDays >= 3}}"
+    />
+  </view>
+
+  <!-- 打卡按钮 -->
+  <view class="checkin-btn-wrap">
+    <button
+      class="btn checkin-btn {{canCheckin ? 'btn-primary' : 'btn-disabled'}}"
+      bindtap="onCheckin"
+      disabled="{{!canCheckin && !todayChecked}}"
+    >
+      <text wx:if="{{todayChecked}}">✓ 今日已打卡</text>
+      <text wx:elif="{{canCheckin}}">打卡今日学习</text>
+      <text wx:else>完成学习后解锁打卡</text>
+    </button>
+  </view>
+
+  <!-- 打卡日历 -->
+  <view class="calendar-section">
+    <view class="section-title">打卡日历</view>
+    <checkin-calendar
+      year="{{calendar.year}}"
+      month="{{calendar.month}}"
+      checkedDates="{{checkedDates}}"
+      continueDays="{{user.continueCheckinDays || 0}}"
+      bind:change="onCalendarChange"
+    />
+  </view>
+
+  <!-- 奖励中心入口（跳转星星商店） -->
+  <view class="skin-section" bindtap="onGoShop">
+    <view class="section-title">奖励中心</view>
+    <view class="shop-entry card">
+      <text class="shop-entry-emoji">🎁</text>
+      <view class="shop-entry-text">
+        <text class="shop-entry-main">星星商店</text>
+        <text class="shop-entry-sub">解锁卡片皮肤 · 成就徽章 · 补签卡</text>
+      </view>
+      <text class="shop-entry-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 返回按钮 -->
+  <view class="back-btn" bindtap="onBack">
+    <text class="back-icon">←</text>
+    <text class="back-text">返回</text>
+  </view>
+</view>

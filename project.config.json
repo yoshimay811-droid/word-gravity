@@ -1,0 +1,28 @@
+{
+  "description": "word-gravity 项目配置",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.4.10",
+  "appid": "wxe963d32894fb1ebd",
+  "projectname": "word-gravity",
+  "condition": {},
+  "editorSetting": {
+    "tabIndent": "insertSpaces",
+    "insertSpaces": 2
+  },
+  "isGameTourist": false
+}

@@ -1,0 +1,76 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/lib-select/lib-select",
+    "pages/study/study",
+    "pages/checkin/checkin",
+    "pages/wordbook/wordbook",
+    "pages/gravity/gravity",
+    "pages/stats/stats",
+    "pages/shop/shop"
+  ],
+  "window": {
+    "backgroundColor": "#f0faf5",
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#1a7a6b",
+    "navigationBarTitleText": "word-gravity",
+    "navigationBarTextStyle": "white"
+  },
+  "tabBar": {
+    "color": "#888888",
+    "selectedColor": "#1a7a6b",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "assets/tabbar/home.png",
+        "selectedIconPath": "assets/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/wordbook/wordbook",
+        "text": "生词本",
+        "iconPath": "assets/tabbar/book.png",
+        "selectedIconPath": "assets/tabbar/book-active.png"
+      },
+      {
+        "pagePath": "pages/gravity/gravity",
+        "text": "重力舱",
+        "iconPath": "assets/tabbar/gravity.png",
+        "selectedIconPath": "assets/tabbar/gravity-active.png"
+      },
+      {
+        "pagePath": "pages/stats/stats",
+        "text": "学习",
+        "iconPath": "assets/tabbar/stats.png",
+        "selectedIconPath": "assets/tabbar/stats-active.png"
+      }
+    ]
+  },
+  "subPackages": [
+    {
+      "root": "wordlib",
+      "pages": [
+        "index/index"
+      ]
+    }
+  ],
+  "preloadRule": {
+    "pages/study/study": {
+      "network": "all",
+      "packages": ["wordlib"]
+    },
+    "pages/wordbook/wordbook": {
+      "network": "all",
+      "packages": ["wordlib"]
+    },
+    "pages/lib-select/lib-select": {
+      "network": "all",
+      "packages": ["wordlib"]
+    }
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

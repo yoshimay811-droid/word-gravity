@@ -1,0 +1,203 @@
+/**
+ * app.wxss
+ * word-gravity 全局样式
+ * 主题色：蓝绿色系（清新学习风格）
+ * 统一间距/字号规范
+ */
+
+/* ========== 主题色变量（CSS 变量，微信小程序支持）========== */
+page {
+  /* 主色 */
+  --color-primary: #1a7a6b;
+  --color-primary-light: #e8f5f1;
+  --color-primary-dark: #0f5a4e;
+  --color-accent: #f5a623;
+
+  /* 功能色 */
+  --color-success: #2ecc71;
+  --color-warning: #f39c12;
+  --color-danger: #e74c3c;
+  --color-info: #3498db;
+
+  /* 中性色 */
+  --color-bg: #f0faf5;
+  --color-card: #ffffff;
+  --color-text: #2c3e50;
+  --color-text-secondary: #7f8c8d;
+  --color-border: #e0e0e0;
+
+  /* 间距规范（4px 基础网格） */
+  --spacing-xs: 4rpx;
+  --spacing-sm: 8rpx;
+  --spacing-md: 16rpx;
+  --spacing-lg: 24rpx;
+  --spacing-xl: 32rpx;
+  --spacing-xxl: 48rpx;
+
+  /* 字号规范 */
+  --font-xs: 22rpx;
+  --font-sm: 24rpx;
+  --font-md: 28rpx;
+  --font-lg: 32rpx;
+  --font-xl: 36rpx;
+  --font-xxl: 44rpx;
+
+  /* 圆角 */
+  --radius-sm: 8rpx;
+  --radius-md: 16rpx;
+  --radius-lg: 24rpx;
+  --radius-full: 50%;
+
+  /* 阴影 */
+  --shadow-sm: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 8rpx 32rpx rgba(0, 0, 0, 0.12);
+
+  background: var(--color-bg);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  font-size: var(--font-md);
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+/* ========== 通用容器 ========== */
+.page-container {
+  min-height: 100vh;
+  background: var(--color-bg);
+  padding: var(--spacing-lg);
+  box-sizing: border-box;
+}
+
+.card {
+  background: var(--color-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-md);
+}
+
+/* ========== 通用按钮 ========== */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  font-size: var(--font-md);
+  font-weight: 500;
+  padding: var(--spacing-md) var(--spacing-xl);
+  border: none;
+  transition: opacity 0.2s;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.btn-ghost {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.btn:active {
+  opacity: 0.8;
+}
+
+/* ========== 通用文本 ========== */
+.text-primary {
+  color: var(--color-primary);
+}
+
+.text-secondary {
+  color: var(--color-text-secondary);
+}
+
+.text-danger {
+  color: var(--color-danger);
+}
+
+.text-sm {
+  font-size: var(--font-sm);
+}
+
+.text-lg {
+  font-size: var(--font-lg);
+}
+
+/* ========== 通用布局 ========== */
+.flex-row {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+}
+
+.flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+/* ========== 空状态占位（CSS 渐变 + emoji）========== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xxl) var(--spacing-lg);
+  color: var(--color-text-secondary);
+}
+
+.empty-state .emoji {
+  font-size: 80rpx;
+  margin-bottom: var(--spacing-md);
+}
+
+.empty-state .title {
+  font-size: var(--font-lg);
+  font-weight: 500;
+  color: var(--color-text);
+  margin-bottom: var(--spacing-sm);
+}
+
+.empty-state .desc {
+  font-size: var(--font-sm);
+  text-align: center;
+}
+
+/* ========== 渐变卡片背景（替代真实图片）========== */
+.gradient-card {
+  background: linear-gradient(135deg, #1a7a6b 0%, #2ecc71 100%);
+  border-radius: var(--radius-lg);
+  color: #fff;
+  padding: var(--spacing-xl);
+}
+
+.gradient-card-2 {
+  background: linear-gradient(135deg, #3498db 0%, #1a7a6b 100%);
+  border-radius: var(--radius-lg);
+  color: #fff;
+  padding: var(--spacing-xl);
+}
+
+.gradient-card-3 {
+  background: linear-gradient(135deg, #f5a623 0%, #e74c3c 100%);
+  border-radius: var(--radius-lg);
+  color: #fff;
+  padding: var(--spacing-xl);
+}

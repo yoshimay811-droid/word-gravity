@@ -1,0 +1,155 @@
+/* 任务重力舱页面样式 */
+.gravity-page {
+  padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-xxl);
+}
+
+.gravity-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-lg);
+}
+
+.gravity-title {
+  font-size: var(--font-xxl);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.gravity-sub {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+}
+
+/* 新增任务按钮 */
+.add-task-bar {
+  margin-bottom: var(--spacing-lg);
+}
+
+.add-btn {
+  width: 100%;
+}
+
+/* 任务列表 */
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--spacing-xxl);
+}
+
+.empty-state .emoji {
+  font-size: 80rpx;
+  margin-bottom: var(--spacing-md);
+}
+
+.empty-state .title {
+  font-size: var(--font-lg);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: var(--spacing-sm);
+}
+
+.empty-state .desc {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  text-align: center;
+  white-space: pre-line;
+  line-height: 1.6;
+}
+
+/* 弹窗遮罩：外层定位 + 内层 backdrop 承载"点空白关闭"，内容区不抢焦点 */
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  z-index: 999;
+}
+
+.modal-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  background: var(--color-card);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: var(--spacing-xl);
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-title {
+  font-size: var(--font-xl);
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: var(--spacing-lg);
+  text-align: center;
+}
+
+/* 表单 */
+.form-group {
+  margin-bottom: var(--spacing-md);
+}
+
+.form-label {
+  display: block;
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.form-input {
+  width: 100%;
+  padding: var(--spacing-md);
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+  font-size: var(--font-md);
+  border: 2rpx solid var(--color-border);
+  box-sizing: border-box;
+}
+
+.date-picker-display {
+  padding: var(--spacing-md);
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+  border: 2rpx solid var(--color-border);
+  font-size: var(--font-md);
+  color: var(--color-text);
+}
+
+.date-placeholder {
+  color: var(--color-text-secondary);
+}
+
+/* 弹窗操作按钮 */
+.modal-actions {
+  display: flex;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-lg);
+}
+
+.modal-cancel {
+  flex: 1;
+}
+
+.modal-confirm {
+  flex: 2;
+}

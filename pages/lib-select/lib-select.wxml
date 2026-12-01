@@ -1,0 +1,80 @@
+<view class="page-container lib-select-page">
+  <!-- 页头 -->
+  <view class="page-header">
+    <text class="page-title">词库</text>
+    <text class="page-sub">同时只激活一套词库，切换时原词库冻结（进度保留）</text>
+  </view>
+
+  <!-- 词库卡片列表 -->
+  <view class="lib-card-list">
+    <view
+      class="lib-select-card {{item.isActive ? 'lib-active' : 'lib-frozen'}}"
+      style="background: {{item.isActive ? item.color : '#888888'}};"
+      wx:for="{{libList}}"
+      wx:key="code"
+      data-lib="{{item.code}}"
+      bindtap="onLibTap"
+    >
+      <!-- 卡片内容 -->
+      <view class="lib-card-content">
+        <view class="lib-card-top-row">
+          <view class="lib-emoji-wrap">
+            <text class="lib-emoji">{{item.emoji}}</text>
+          </view>
+          <view class="lib-name-block">
+            <text class="lib-name">{{item.name}}</text>
+            <text class="lib-desc">{{item.desc}}</text>
+          </view>
+          <!-- 状态徽章：激活 / 冻结 -->
+          <view class="status-badge {{item.isActive ? 'status-active' : 'status-frozen'}}">
+            <text class="badge-text" wx:if="{{item.isActive}}">激活中</text>
+            <text class="badge-text" wx:else>已冻结</text>
+          </view>
+        </view>
+
+        <!-- 进度区（冻结时只读展示历史进度） -->
+        <view class="lib-progress-block">
+          <view class="progress-row">
+            <text class="progress-label">背词进度</text>
+            <text class="progress-num">{{item.learnedCount}} / {{item.total}}</text>
+          </view>
+          <view class="mini-progress-track">
+            <view
+              class="mini-progress-fill"
+              style="width: {{item.total > 0 ? (item.learnedCount / item.total * 100) : 0}}%;"
+            ></view>
+          </view>
+        </view>
+
+        <!-- 生词数 -->
+        <view class="lib-wb-row">
+          <text class="lib-wb-icon">📖</text>
+          <text class="lib-wb-text">{{item.wordbookCount}} 个生词</text>
+          <text class="lib-wb-action" wx:if="{{item.isActive}}">点击进入 →</text>
+          <text class="lib-wb-action" wx:else>点击切换 →</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 提示 -->
+  <view class="lib-tip">
+    <text class="tip-icon">💡</text>
+    <text class="tip-text">每套词库进度与生词本独立保存，切换词库时原词库自动冻结，进度不清零，切回可继续</text>
+  </view>
+
+  <!-- 切换确认弹窗 -->
+  <view class="confirm-mask" wx:if="{{showConfirm}}" bindtap="onCancelSwitch">
+    <view class="confirm-box" catchtap="">
+      <text class="confirm-title">切换词库</text>
+      <view class="confirm-body">
+        <text class="confirm-line">将暂停「{{currentLibName}}」并激活「{{pendingLibName}}」。</text>
+        <text class="confirm-line">被暂停词库的进度与生词本都会保留，随时切回可继续。</text>
+      </view>
+      <view class="confirm-actions">
+        <button class="btn btn-ghost confirm-cancel" bindtap="onCancelSwitch">取消</button>
+        <button class="btn btn-primary confirm-ok" bindtap="onConfirmSwitch">确认切换</button>
+      </view>
+    </view>
+  </view>
+</view>

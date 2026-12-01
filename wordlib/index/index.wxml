@@ -1,0 +1,4 @@
+<view class="wl-page">
+  <view class="wl-title">{{note}}</view>
+  <view class="wl-sub">该页面为词库分包占位页，不参与导航</view>
+</view>

@@ -1,0 +1,94 @@
+/* 打卡与星星页样式 */
+.checkin-page {
+  padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-xxl);
+}
+
+.star-section {
+  margin-bottom: var(--spacing-md);
+}
+
+/* 打卡按钮 */
+.checkin-btn-wrap {
+  margin-bottom: var(--spacing-lg);
+}
+
+.checkin-btn {
+  width: 100%;
+  font-size: var(--font-lg);
+  padding: var(--spacing-lg) 0;
+}
+
+.btn-disabled {
+  background: var(--color-primary-light);
+  color: var(--color-text-secondary);
+}
+
+/* 区域标题 */
+.section-title {
+  font-size: var(--font-lg);
+  font-weight: 600;
+  color: var(--color-text);
+  margin: var(--spacing-lg) 0 var(--spacing-md);
+}
+
+/* 日历区 */
+.calendar-section {
+  margin-bottom: var(--spacing-lg);
+}
+
+/* 奖励中心入口 */
+.shop-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  background: linear-gradient(135deg, #fff8e1 0%, #ffe0b2 100%);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.shop-entry-emoji {
+  font-size: 48rpx;
+}
+
+.shop-entry-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.shop-entry-main {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.shop-entry-sub {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+}
+
+.shop-entry-arrow {
+  font-size: var(--font-xl);
+  color: var(--color-text-secondary);
+}
+
+/* 返回按钮 */
+.back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-xl);
+  padding: var(--spacing-md);
+  color: var(--color-text-secondary);
+}
+
+.back-icon {
+  font-size: var(--font-lg);
+}
+
+.back-text {
+  font-size: var(--font-md);
+}

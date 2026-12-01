@@ -1,0 +1,77 @@
+<view class="page-container shop-page">
+  <!-- 顶部星星总数 -->
+  <view class="shop-header gradient-card">
+    <view class="shop-title">⭐ 星星商店</view>
+    <view class="shop-star-count">
+      <text class="star-label">当前星星</text>
+      <text class="star-num">{{starCount}}</text>
+      <text class="star-unit">⭐</text>
+    </view>
+  </view>
+
+  <!-- 卡片皮肤区 -->
+  <view class="section">
+    <view class="section-title">🎨 卡片皮肤</view>
+    <view class="skin-grid">
+      <view
+        class="skin-item {{skin.owned ? 'skin-owned' : ''}}"
+        wx:for="{{skins}}"
+        wx:for-item="skin"
+        wx:key="id"
+      >
+        <!-- CSS 渐变预览色块 -->
+        <view class="skin-preview" style="background: {{skin.gradient}};"></view>
+        <view class="skin-meta">
+          <text class="skin-name">{{skin.name}}</text>
+          <view class="skin-price-row">
+            <text class="skin-price" wx:if="{{skin.price === 0}}">免费</text>
+            <text class="skin-price" wx:else>{{skin.price}} ⭐</text>
+          </view>
+        </view>
+        <!-- 已解锁标识 / 兑换按钮 -->
+        <view class="skin-owned-tag" wx:if="{{skin.owned}}">✓ 已解锁</view>
+        <view class="skin-redeem" wx:else>
+          <button class="btn btn-primary skin-btn" data-id="{{skin.id}}" bindtap="onRedeemSkin">兑换</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 成就徽章区 -->
+  <view class="section">
+    <view class="section-title">🏅 成就徽章</view>
+    <view class="badge-list">
+      <view
+        class="badge-item {{badge.achieved ? 'badge-achieved' : 'badge-locked'}}"
+        wx:for="{{badges}}"
+        wx:for-item="badge"
+        wx:key="id"
+      >
+        <text class="badge-emoji">{{badge.emoji}}</text>
+        <view class="badge-meta">
+          <text class="badge-name">{{badge.name}}</text>
+          <text class="badge-desc">{{badge.desc}}</text>
+        </view>
+        <view class="badge-status">
+          <text wx:if="{{badge.achieved}}">已达成</text>
+          <text wx:else>未达成</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 补签卡条目（二期开放，仅展示） -->
+  <view class="section">
+    <view class="section-title">📌 补签卡</view>
+    <view class="supplement-item">
+      <view class="supplement-left">
+        <text class="supplement-name">{{supplementCard.name}}</text>
+        <text class="supplement-phase">{{supplementCard.phase}}</text>
+      </view>
+      <view class="supplement-right">
+        <text class="supplement-price">{{supplementCard.price}} ⭐/张</text>
+        <text class="supplement-note">仅展示</text>
+      </view>
+    </view>
+  </view>
+</view>

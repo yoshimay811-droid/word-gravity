@@ -1,0 +1,180 @@
+# word-gravity CI
+# 基础 CI：Node 语法检查 + 文件结构校验
+# 运行时机：push / PR 到 main 分支
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  syntax-check:
+    name: Node 语法检查
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      # 对 services/、utils/、config/、scripts/ 下的 .js 文件做语法检查
+      # 微信小程序代码不能直接 node -c（wx API 未定义），
+      # 但可以做基本语法解析（不运行），检查括号匹配、模块声明等
+      - name: 语法检查（services / utils / config / scripts / mock）
+        run: |
+          set -e
+          echo "=== 检查 services/ ==="
+          find services -name '*.js' -type f | while read -r file; do
+            echo "  检查 $file"
+            node --check "$file" || { echo "  ❌ 语法错误: $file"; exit 1; }
+          done
+          echo "=== 检查 utils/ ==="
+          find utils -name '*.js' -type f | while read -r file; do
+            echo "  检查 $file"
+            node --check "$file" || { echo "  ❌ 语法错误: $file"; exit 1; }
+          done
+          echo "=== 检查 config/ ==="
+          find config -name '*.js' -type f | while read -r file; do
+            echo "  检查 $file"
+            node --check "$file" || { echo "  ❌ 语法错误: $file"; exit 1; }
+          done
+          echo "=== 检查 scripts/ ==="
+          find scripts -name '*.js' -type f | while read -r file; do
+            echo "  检查 $file"
+            node --check "$file" || { echo "  ❌ 语法错误: $file"; exit 1; }
+          done
+          echo "=== 检查 mock/ ==="
+          find mock -name '*.js' -type f | while read -r file; do
+            echo "  检查 $file"
+            node --check "$file" || { echo "  ❌ 语法错误: $file"; exit 1; }
+          done
+          echo "✅ 全部语法检查通过"
+
+      # 注意：pages/ 与 components/ 中的 .js 使用了 wx 全局对象与
+      # Page/Component/App 注册函数，node --check 会因未定义变量报错，
+      # 故不在 CI 中做语法检查，由微信开发者工具编译时校验。
+
+  structure-check:
+    name: 文件结构校验
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 校验目录结构
+        run: |
+          set -e
+
+          # 校验必需顶层目录
+          echo "=== 校验顶层目录 ==="
+          for dir in .github/workflows assets/tabbar assets/images components docs mock pages scripts services utils; do
+            if [ -d "$dir" ]; then
+              echo "  ✅ $dir"
+            else
+              echo "  ❌ 缺少目录: $dir"
+              exit 1
+            fi
+          done
+
+          # 校验必需根文件
+          echo "=== 校验根文件 ==="
+          for file in .gitignore LICENSE README.md PRD.md 交付说明.md app.js app.json app.wxss project.config.json sitemap.json; do
+            if [ -f "$file" ]; then
+              echo "  ✅ $file"
+            else
+              echo "  ❌ 缺少文件: $file"
+              exit 1
+            fi
+          done
+
+          # 校验 services 文件
+          echo "=== 校验 services/ ==="
+          for f in log.js checkin.service.js study.service.js user.service.js task.service.js stats.service.js word.service.js wordbook.service.js; do
+            if [ -f "services/$f" ]; then
+              echo "  ✅ services/$f"
+            else
+              echo "  ❌ 缺少 services/$f"
+              exit 1
+            fi
+          done
+
+          # 校验 pages 目录（每个页面需有 js/wxml/wxss/json 四个文件）
+          echo "=== 校验 pages/ ==="
+          for page in index lib-select study checkin wordbook gravity stats; do
+            for ext in js wxml wxss json; do
+              f="pages/$page/$page.$ext"
+              if [ -f "$f" ]; then
+                echo "  ✅ $f"
+              else
+                echo "  ❌ 缺少 $f"
+                exit 1
+              fi
+            done
+          done
+
+          # 校验 components 目录
+          echo "=== 校验 components/ ==="
+          for comp in word-card checkin-calendar task-card star-bar progress-bar; do
+            for ext in js wxml wxss json; do
+              f="components/$comp/$comp.$ext"
+              if [ -f "$f" ]; then
+                echo "  ✅ $f"
+              else
+                echo "  ❌ 缺少 $f"
+                exit 1
+              fi
+            done
+          done
+
+          # 校验 app.json 中的页面注册
+          echo "=== 校验 app.json 页面注册 ==="
+          node -e "
+            const appJson = require('./app.json');
+            const pages = appJson.pages;
+            const expectedPages = [
+              'pages/index/index',
+              'pages/lib-select/lib-select',
+              'pages/study/study',
+              'pages/checkin/checkin',
+              'pages/wordbook/wordbook',
+              'pages/gravity/gravity',
+              'pages/stats/stats'
+            ];
+            expectedPages.forEach(p => {
+              if (!pages.includes(p)) {
+                console.error('  ❌ app.json 缺少页面: ' + p);
+                process.exit(1);
+              }
+            });
+            console.log('  ✅ app.json 页面注册完整');
+          "
+
+          # 校验 tabBar 注册
+          echo "=== 校验 app.json tabBar ==="
+          node -e "
+            const appJson = require('./app.json');
+            if (!appJson.tabBar || !appJson.tabBar.list || appJson.tabBar.list.length !== 4) {
+              console.error('  ❌ tabBar 配置异常');
+              process.exit(1);
+            }
+            const expectedTabs = ['pages/index/index', 'pages/wordbook/wordbook', 'pages/gravity/gravity', 'pages/stats/stats'];
+            expectedTabs.forEach(t => {
+              const found = appJson.tabBar.list.find(item => item.pagePath === t);
+              if (!found) {
+                console.error('  ❌ tabBar 缺少: ' + t);
+                process.exit(1);
+              }
+            });
+            console.log('  ✅ tabBar 配置完整（4 项）');
+          "
+
+          echo ""
+          echo "✅ 全部结构校验通过"

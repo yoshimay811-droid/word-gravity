@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "star-bar": "/components/star-bar/star-bar",
+    "progress-bar": "/components/progress-bar/progress-bar"
+  }
+}

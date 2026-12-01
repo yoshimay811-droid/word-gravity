@@ -1,0 +1,51 @@
+<view class="calendar">
+  <!-- 头部：月份导航 + 连续天数 -->
+  <view class="calendar-header">
+    <view class="nav-btn" bindtap="onPrevMonth">
+      <text class="nav-arrow">‹</text>
+    </view>
+    <view class="month-label">{{monthLabel}}</view>
+    <view class="nav-btn" bindtap="onNextMonth">
+      <text class="nav-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 连续天数标签 -->
+  <view class="continue-badge" wx:if="{{continueDays > 0}}">
+    <text class="continue-icon">🔥</text>
+    <text class="continue-text">连续打卡 {{continueDays}} 天</text>
+  </view>
+
+  <!-- 星期标签 -->
+  <view class="week-row">
+    <view class="week-cell" wx:for="{{weekLabels}}" wx:key="*this">
+      <text class="week-label">{{item}}</text>
+    </view>
+  </view>
+
+  <!-- 日历网格 -->
+  <view class="day-grid">
+    <view class="day-cell" wx:for="{{grid}}" wx:key="index">
+      <!-- null = 非本月，空白占位 -->
+      <block wx:if="{{item}}">
+        <view class="day-circle {{item.checked ? 'day-checked' : ''}} {{item.isToday ? 'day-today' : ''}}">
+          <text class="day-num" wx:if="{{item.checked}}">✓</text>
+          <text class="day-num" wx:else>{{item.date.slice(-2)}}</text>
+        </view>
+      </block>
+      <view class="day-cell-empty" wx:else></view>
+    </view>
+  </view>
+
+  <!-- 图例 -->
+  <view class="legend">
+    <view class="legend-item">
+      <view class="legend-dot legend-checked"></view>
+      <text class="legend-text">已打卡</text>
+    </view>
+    <view class="legend-item">
+      <view class="legend-dot legend-today"></view>
+      <text class="legend-text">今天</text>
+    </view>
+  </view>
+</view>

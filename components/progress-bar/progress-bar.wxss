@@ -1,0 +1,55 @@
+/* 进度条组件样式 */
+.progress-bar-wrap {
+  width: 100%;
+}
+
+.progress-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-xs);
+}
+
+.progress-label {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+}
+
+.progress-percent {
+  font-size: var(--font-xs);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.progress-track {
+  height: 16rpx;
+  background: var(--color-primary-light);
+  border-radius: 8rpx;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary) 0%, #2ecc71 100%);
+  border-radius: 8rpx;
+  transition: width 0.3s ease;
+  min-width: 2rpx;
+}
+
+.progress-count {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-xs);
+}
+
+.count-current {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.count-total {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+}

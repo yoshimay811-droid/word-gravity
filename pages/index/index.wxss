@@ -1,0 +1,223 @@
+/* 首页样式 */
+.index-page {
+  padding-bottom: var(--spacing-xxl);
+}
+
+/* 问候卡片 */
+.greeting-card {
+  margin-bottom: var(--spacing-md);
+}
+
+.greeting-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.greeting-title {
+  font-size: var(--font-xl);
+  font-weight: 700;
+  display: block;
+}
+
+.greeting-sub {
+  font-size: var(--font-sm);
+  opacity: 0.85;
+  margin-top: var(--spacing-xs);
+}
+
+/* 断签轻提示 */
+.streak-tip {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-sm);
+  margin-top: var(--spacing-sm);
+}
+
+.streak-tip-icon {
+  font-size: var(--font-md);
+}
+
+.streak-tip-text {
+  font-size: var(--font-xs);
+  opacity: 0.95;
+}
+
+/* 生词资产横幅 */
+.wordbook-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-left: 6rpx solid var(--color-primary);
+}
+
+.wb-banner-left {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.wb-emoji {
+  font-size: 52rpx;
+}
+
+.wb-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.wb-title {
+  font-size: var(--font-lg);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.wb-desc {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+}
+
+.wb-count {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-xs);
+}
+
+.wb-count-num {
+  font-size: var(--font-xxl);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.wb-count-label {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+}
+
+/* 打卡按钮 */
+.checkin-section {
+  margin: var(--spacing-lg) 0;
+}
+
+.checkin-btn {
+  width: 100%;
+  font-size: var(--font-lg);
+  padding: var(--spacing-lg) 0;
+}
+
+.btn-disabled {
+  background: var(--color-primary-light);
+  color: var(--color-text-secondary);
+  opacity: 0.8;
+}
+
+/* 词库区域 */
+.section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: var(--spacing-lg) 0 var(--spacing-md);
+}
+
+.section-title {
+  font-size: var(--font-lg);
+  font-weight: 600;
+}
+
+.section-link {
+  font-size: var(--font-sm);
+  color: var(--color-primary);
+}
+
+.lib-grid {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+.lib-card {
+  flex: 1;
+  min-width: 0;
+}
+
+.lib-card-top {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.lib-emoji {
+  font-size: 40rpx;
+}
+
+.lib-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+}
+
+.lib-name {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.lib-desc {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+}
+
+.lib-arrow {
+  font-size: var(--font-lg);
+  color: var(--color-text-secondary);
+}
+
+.lib-wb-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-sm);
+}
+
+.lib-wb-icon {
+  font-size: var(--font-sm);
+}
+
+.lib-wb-count {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+}
+
+/* 快捷入口（2×2 网格） */
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-xl);
+}
+
+.quick-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-lg);
+  background: var(--color-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.quick-emoji {
+  font-size: 48rpx;
+}
+
+.quick-text {
+  font-size: var(--font-sm);
+  color: var(--color-text);
+}

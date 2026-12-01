@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "checkin-calendar": "/components/checkin-calendar/checkin-calendar",
+    "progress-bar": "/components/progress-bar/progress-bar"
+  }
+}

@@ -1,0 +1,253 @@
+/* 词库选择页样式 */
+.lib-select-page {
+  padding: var(--spacing-lg);
+}
+
+.page-header {
+  margin-bottom: var(--spacing-xl);
+}
+
+.page-title {
+  font-size: var(--font-xxl);
+  font-weight: 700;
+  color: var(--color-text);
+  display: block;
+}
+
+.page-sub {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  margin-top: var(--spacing-xs);
+  display: block;
+}
+
+/* 词库卡片 */
+.lib-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.lib-select-card {
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl);
+  color: #fff;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  box-shadow: var(--shadow-md);
+}
+
+.lib-card-content {
+  flex: 1;
+}
+
+.lib-card-top-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.lib-emoji-wrap {
+  width: 72rpx;
+  height: 72rpx;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lib-emoji {
+  font-size: 44rpx;
+}
+
+.lib-name-block {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.lib-name {
+  font-size: var(--font-xl);
+  font-weight: 700;
+}
+
+.lib-desc {
+  font-size: var(--font-xs);
+  opacity: 0.85;
+}
+
+.status-badge {
+  background: rgba(255, 255, 255, 0.25);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-xs);
+  white-space: nowrap;
+}
+
+.status-active {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.status-frozen {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.badge-text {
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: #fff;
+}
+
+/* 词库卡片状态 */
+.lib-select-card.lib-frozen {
+  opacity: 0.7;
+}
+
+.lib-select-card.lib-active {
+  box-shadow: 0 8rpx 32rpx rgba(26, 122, 107, 0.4);
+}
+
+/* 操作提示 */
+.lib-wb-action {
+  font-size: var(--font-xs);
+  opacity: 0.9;
+}
+
+/* 确认弹窗 */
+.confirm-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.confirm-box {
+  width: 640rpx;
+  background: var(--color-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl);
+}
+
+.confirm-title {
+  font-size: var(--font-xl);
+  font-weight: 700;
+  color: var(--color-text);
+  display: block;
+  text-align: center;
+  margin-bottom: var(--spacing-lg);
+}
+
+.confirm-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-lg);
+}
+
+.confirm-line {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+.confirm-cancel {
+  flex: 1;
+}
+
+.confirm-ok {
+  flex: 1;
+}
+
+/* 进度区 */
+.lib-progress-block {
+  margin-bottom: var(--spacing-md);
+}
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-xs);
+}
+
+.progress-label {
+  font-size: var(--font-xs);
+  opacity: 0.85;
+}
+
+.progress-num {
+  font-size: var(--font-sm);
+  font-weight: 600;
+}
+
+.mini-progress-track {
+  height: 10rpx;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 5rpx;
+  overflow: hidden;
+}
+
+.mini-progress-fill {
+  height: 100%;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 5rpx;
+  transition: width 0.3s;
+}
+
+/* 生词数 */
+.lib-wb-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.lib-wb-icon {
+  font-size: var(--font-sm);
+}
+
+.lib-wb-text {
+  font-size: var(--font-sm);
+  opacity: 0.9;
+}
+
+/* 箭头 */
+.lib-card-arrow {
+  font-size: var(--font-xxl);
+  opacity: 0.6;
+}
+
+/* 提示 */
+.lib-tip {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-xl);
+  padding: var(--spacing-md);
+  background: var(--color-primary-light);
+  border-radius: var(--radius-md);
+}
+
+.tip-icon {
+  font-size: var(--font-md);
+}
+
+.tip-text {
+  font-size: var(--font-xs);
+  color: var(--color-primary-dark);
+}

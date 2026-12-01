@@ -1,0 +1,95 @@
+/* 星星与连续天数展示条样式 */
+.star-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  background: var(--color-card);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.star-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.star-row {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.star-item {
+  font-size: 32rpx;
+}
+
+.star-item .star-icon {
+  color: var(--color-accent);
+}
+
+.star-item.empty .star-icon {
+  color: #ddd;
+}
+
+.star-item.half .star-icon {
+  color: var(--color-accent);
+  opacity: 0.7;
+}
+
+.star-count {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-xs);
+}
+
+.star-count-num {
+  font-size: var(--font-xl);
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.star-count-label {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+}
+
+.continue-section {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-xs);
+  background: #fff3e0;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+}
+
+.continue-icon {
+  font-size: var(--font-md);
+}
+
+.continue-num {
+  font-size: var(--font-xl);
+  font-weight: 700;
+  color: var(--color-warning);
+}
+
+.continue-label {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+}
+
+.streak-warning {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: var(--font-xs);
+  color: var(--color-danger);
+}
+
+.warning-icon {
+  font-size: var(--font-md);
+}
+
+.warning-text {
+  color: var(--color-danger);
+}

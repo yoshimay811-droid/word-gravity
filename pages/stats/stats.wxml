@@ -1,0 +1,77 @@
+<view class="page-container stats-page">
+  <!-- 页头 -->
+  <view class="stats-header">
+    <text class="stats-title">📊 学习轨迹</text>
+  </view>
+
+  <!-- 核心指标卡片 -->
+  <view class="metrics-grid">
+    <view class="metric-card">
+      <text class="metric-emoji">📚</text>
+      <view class="metric-value-row">
+        <text class="metric-value">{{totalWordsLearned}}</text>
+        <text class="metric-unit">词</text>
+      </view>
+      <text class="metric-label">累计背词</text>
+    </view>
+
+    <view class="metric-card">
+      <text class="metric-emoji">📖</text>
+      <view class="metric-value-row">
+        <text class="metric-value">{{wordbookCount}}</text>
+        <text class="metric-unit">个</text>
+      </view>
+      <text class="metric-label">专属生词</text>
+    </view>
+
+    <view class="metric-card">
+      <text class="metric-emoji">🔥</text>
+      <view class="metric-value-row">
+        <text class="metric-value">{{continueDays}}</text>
+        <text class="metric-unit">天</text>
+      </view>
+      <text class="metric-label">连续打卡</text>
+    </view>
+
+    <view class="metric-card">
+      <text class="metric-emoji">⭐</text>
+      <view class="metric-value-row">
+        <text class="metric-value">{{starCount}}</text>
+        <text class="metric-unit">颗</text>
+      </view>
+      <text class="metric-label">星星总数</text>
+    </view>
+  </view>
+
+  <!-- 各词库背词分布 -->
+  <view class="section">
+    <text class="section-title">各词库背词分布</text>
+    <view class="lib-dist-list">
+      <view class="lib-dist-item" wx:for="{{libDist}}" wx:key="code">
+        <view class="lib-dist-header">
+          <text class="lib-emoji">{{item.emoji}}</text>
+          <text class="lib-name">{{item.name}}</text>
+          <text class="lib-count">{{item.count}} / {{item.total}}</text>
+        </view>
+        <progress-bar
+          label=""
+          current="{{item.count}}"
+          total="{{item.total}}"
+          showPercent="{{true}}"
+        />
+      </view>
+    </view>
+  </view>
+
+  <!-- 打卡日历 -->
+  <view class="section">
+    <text class="section-title">打卡日历</text>
+    <checkin-calendar
+      year="{{calendar.year}}"
+      month="{{calendar.month}}"
+      checkedDates="{{checkedDates}}"
+      continueDays="{{continueDays}}"
+      bind:change="onCalendarChange"
+    />
+  </view>
+</view>

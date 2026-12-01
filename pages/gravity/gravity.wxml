@@ -1,0 +1,90 @@
+<view class="page-container gravity-page">
+  <!-- 页头 -->
+  <view class="gravity-header">
+    <text class="gravity-title">🎯 任务重力舱</text>
+    <text class="gravity-sub">越接近截止日期，重力值越高</text>
+  </view>
+
+  <!-- 新增任务按钮 -->
+  <view class="add-task-bar">
+    <button class="btn btn-primary add-btn" bindtap="onShowAdd">
+      <text>＋ 新增任务</text>
+    </button>
+  </view>
+
+  <!-- 任务列表 -->
+  <view class="task-list" wx:if="{{tasks.length > 0}}">
+    <task-card
+      wx:for="{{tasks}}"
+      wx:key="taskId"
+      task="{{item}}"
+      bind:finish="onFinishTask"
+      bind:delete="onDeleteTask"
+    />
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:else>
+    <text class="emoji">🗂️</text>
+    <text class="title">暂无任务</text>
+    <text class="desc">点击「新增任务」添加截止日期\n系统会自动计算重力值</text>
+  </view>
+
+  <!-- 新增任务弹窗 -->
+  <view class="modal-mask" wx:if="{{showAddModal}}">
+    <!-- 点遮罩空白区关闭：只在遮罩层 catchtap，内容区 catchtouchmove 阻止滚动穿透 -->
+    <view class="modal-backdrop" bindtap="onHideAdd"></view>
+    <view class="modal-content" catchtouchmove="false">
+      <view class="modal-title">新增任务</view>
+
+      <!-- 任务标题 -->
+      <view class="form-group">
+        <text class="form-label">任务标题 *</text>
+        <input
+          class="form-input"
+          placeholder="例如：完成六级真题"
+          value="{{newTask.title}}"
+          cursor-spacing="80"
+          confirm-type="done"
+          bindblur="onTitleBlur"
+        />
+      </view>
+
+      <!-- 截止日期 -->
+      <view class="form-group">
+        <text class="form-label">截止日期 *</text>
+        <picker
+          mode="date"
+          value="{{newTask.enddate}}"
+          bindchange="onDateChange"
+        >
+          <view class="date-picker-display">
+            <text wx:if="{{newTask.enddate}}">{{newTask.enddate}}</text>
+            <text wx:else class="date-placeholder">请选择日期</text>
+          </view>
+        </picker>
+      </view>
+
+      <!-- 任务类型 -->
+      <view class="form-group">
+        <text class="form-label">任务类型（可选）</text>
+        <picker
+          mode="selector"
+          range="{{taskTypes}}"
+          value="{{taskTypes.indexOf(selectedType)}}"
+          bindchange="onTypeChange"
+        >
+          <view class="date-picker-display">
+            <text>{{selectedType}}</text>
+          </view>
+        </picker>
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="modal-actions">
+        <button class="btn btn-ghost modal-cancel" bindtap="onHideAdd">取消</button>
+        <button class="btn btn-primary modal-confirm" bindtap="onConfirmAdd">确认添加</button>
+      </view>
+    </view>
+  </view>
+</view>

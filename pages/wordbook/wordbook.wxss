@@ -1,0 +1,236 @@
+/* 专属生词本页样式 */
+.wordbook-page {
+  padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-xxl);
+}
+
+/* 页头 */
+.wb-header {
+  margin-bottom: var(--spacing-lg);
+}
+
+.wb-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+}
+
+.wb-title {
+  font-size: var(--font-xxl);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.wb-total {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+}
+
+/* 各词库生词数展示 */
+.wb-lib-summary {
+  display: flex;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+}
+
+.wb-lib-badge {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-primary-light);
+  border-radius: var(--radius-md);
+}
+
+.wb-badge-name {
+  font-size: var(--font-xs);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.wb-badge-count {
+  font-size: var(--font-md);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+/* 词库切换 tab（2 列网格，适配 6 套词库） */
+.lib-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-lg);
+}
+
+.lib-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-md);
+  background: var(--color-card);
+  border-radius: var(--radius-md);
+  border: 2rpx solid var(--color-border);
+  transition: all 0.2s;
+}
+
+.lib-tab-active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.tab-name {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.lib-tab-active .tab-name {
+  color: var(--color-primary);
+}
+
+.tab-count {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+}
+
+.lib-tab-active .tab-count {
+  color: var(--color-primary);
+}
+
+/* 复习按钮 */
+.review-bar {
+  margin-bottom: var(--spacing-lg);
+}
+
+.review-btn {
+  width: 100%;
+}
+
+/* 生词列表 */
+.word-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.word-item {
+  padding: var(--spacing-lg);
+}
+
+.word-item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+}
+
+.word-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.word-en {
+  font-size: var(--font-xl);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.word-zh-small {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+}
+
+.word-item-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--spacing-xs);
+}
+
+.meta-review {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+}
+
+.remove-btn {
+  padding: var(--spacing-xs);
+}
+
+.remove-icon {
+  font-size: var(--font-sm);
+  color: var(--color-danger);
+}
+
+/* 音节行 */
+.word-syl-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+}
+
+.syl-label {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+}
+
+.syl-value {
+  font-size: var(--font-sm);
+  color: var(--color-text);
+}
+
+/* 短语行 */
+.word-phrase-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.phrase-label {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+}
+
+.phrase-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.phrase-item {
+  font-size: var(--font-xs);
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-sm);
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--spacing-xxl);
+}
+
+.empty-state .emoji {
+  font-size: 80rpx;
+  margin-bottom: var(--spacing-md);
+}
+
+.empty-state .title {
+  font-size: var(--font-lg);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: var(--spacing-sm);
+}
+
+.empty-state .desc {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  text-align: center;
+  white-space: pre-line;
+  line-height: 1.6;
+}

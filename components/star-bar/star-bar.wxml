@@ -1,0 +1,33 @@
+<view class="star-bar">
+  <!-- 星星展示区 -->
+  <view class="star-section">
+    <view class="star-row">
+      <view class="star-item" wx:for="{{fullStars}}" wx:key="index">
+        <text class="star-icon">★</text>
+      </view>
+      <view class="star-item half" wx:if="{{halfStar}}">
+        <text class="star-icon">⭐</text>
+      </view>
+      <view class="star-item empty" wx:for="{{emptyStars}}" wx:key="index">
+        <text class="star-icon">☆</text>
+      </view>
+    </view>
+    <view class="star-count">
+      <text class="star-count-num">{{starCount}}</text>
+      <text class="star-count-label">颗星星</text>
+    </view>
+  </view>
+
+  <!-- 连续天数徽章 -->
+  <view class="continue-section" wx:if="{{continueDays > 0}}">
+    <text class="continue-icon">🔥</text>
+    <text class="continue-num">{{continueDays}}</text>
+    <text class="continue-label">天</text>
+  </view>
+
+  <!-- 断签轻提示（非弹窗） -->
+  <view class="streak-warning" wx:if="{{showTips}}">
+    <text class="warning-icon">⚠️</text>
+    <text class="warning-text">中断会影响复习巩固</text>
+  </view>
+</view>

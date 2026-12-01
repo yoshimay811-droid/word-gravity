@@ -1,0 +1,166 @@
+/* 任务重力卡片样式 */
+.task-card {
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-md);
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+/* 渐变色：低重力（绿）→ 中（黄橙）→ 高（橙红）→ 逾期（深红）→ 完成（灰） */
+.task-low {
+  background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+}
+
+.task-medium {
+  background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+}
+
+.task-high,
+.task-due {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+}
+
+.task-overdue {
+  background: linear-gradient(135deg, #c0392b 0%, #8e2c1a 100%);
+  box-shadow: 0 0 20rpx rgba(198, 57, 43, 0.4);
+}
+
+.task-finished {
+  background: linear-gradient(135deg, #bdc3c7 0%, #95a5a6 100%);
+  opacity: 0.7;
+}
+
+/* 任务头部 */
+.task-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+}
+
+.task-title-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.task-title {
+  font-size: var(--font-lg);
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.task-type {
+  font-size: var(--font-xs);
+  opacity: 0.8;
+}
+
+/* 状态标签 */
+.task-status {
+  font-size: var(--font-xs);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.2);
+  white-space: nowrap;
+  margin-left: var(--spacing-sm);
+}
+
+.status-overdue {
+  background: rgba(0, 0, 0, 0.3);
+  font-weight: 700;
+}
+
+.status-finished {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* 截止日期 */
+.task-date {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.date-label {
+  font-size: var(--font-xs);
+  opacity: 0.8;
+}
+
+.date-value {
+  font-size: var(--font-sm);
+  font-weight: 500;
+}
+
+/* 重力进度条 */
+.gravity-bar-wrap {
+  margin-bottom: var(--spacing-md);
+}
+
+.gravity-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-xs);
+}
+
+.gravity-label {
+  font-size: var(--font-xs);
+  opacity: 0.8;
+}
+
+.gravity-value {
+  font-size: var(--font-md);
+  font-weight: 700;
+}
+
+.gravity-bar {
+  height: 12rpx;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 6rpx;
+  overflow: hidden;
+}
+
+.gravity-bar-fill {
+  height: 100%;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 6rpx;
+  transition: width 0.3s ease;
+}
+
+/* 剩余天数 */
+.task-remain {
+  margin-bottom: var(--spacing-md);
+}
+
+.remain-text {
+  font-size: var(--font-sm);
+  opacity: 0.9;
+}
+
+/* 操作按钮 */
+.task-actions {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+.btn-finish {
+  flex: 1;
+  text-align: center;
+  padding: var(--spacing-sm);
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-sm);
+  font-weight: 500;
+}
+
+.btn-delete {
+  padding: var(--spacing-sm);
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-sm);
+}

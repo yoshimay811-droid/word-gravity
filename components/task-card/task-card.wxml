@@ -1,0 +1,38 @@
+<view class="task-card {{gradientClass}}">
+  <!-- 任务头部 -->
+  <view class="task-header">
+    <view class="task-title-wrap">
+      <text class="task-title">{{task.title}}</text>
+      <text class="task-type" wx:if="{{task.taskType}}">{{task.taskType}}</text>
+    </view>
+    <view class="task-status {{statusClass}}">{{status === '已逾期' ? '已逾期' : status === '已到期' ? '今天到期' : status === '已完成' ? '已完成' : '进行中'}}</view>
+  </view>
+
+  <!-- 截止日期 -->
+  <view class="task-date">
+    <text class="date-label">📅 截止</text>
+    <text class="date-value">{{task.enddate}}</text>
+  </view>
+
+  <!-- 重力进度条 -->
+  <view class="gravity-bar-wrap">
+    <view class="gravity-label-row">
+      <text class="gravity-label">重力值</text>
+      <text class="gravity-value">{{task.isFinish ? 0 : task.gravity}}%</text>
+    </view>
+    <view class="gravity-bar">
+      <view class="gravity-bar-fill" style="width: {{progressWidth}};"></view>
+    </view>
+  </view>
+
+  <!-- 剩余天数 -->
+  <view class="task-remain">
+    <text class="remain-text">{{remainText}}</text>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="task-actions" wx:if="{{!task.isFinish}}">
+    <view class="btn-finish" bindtap="onFinish">✓ 标记完成</view>
+    <view class="btn-delete" bindtap="onDelete">删除</view>
+  </view>
+</view>

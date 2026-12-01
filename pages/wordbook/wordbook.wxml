@@ -1,0 +1,76 @@
+<view class="page-container wordbook-page">
+  <!-- 页头 -->
+  <view class="wb-header">
+    <view class="wb-title-row">
+      <text class="wb-title">📖 专属生词本</text>
+      <text class="wb-total">共 {{totalCount}} 个生词</text>
+    </view>
+    <!-- 各词库生词数展示（隔离） -->
+    <view class="wb-lib-summary">
+      <view class="wb-lib-badge" wx:for="{{libTabs}}" wx:key="code">
+        <text class="wb-badge-name">{{item.name}}</text>
+        <text class="wb-badge-count">{{item.count}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 词库切换 tab -->
+  <view class="lib-tabs">
+    <view
+      class="lib-tab {{currentLib === item.code ? 'lib-tab-active' : ''}}"
+      wx:for="{{libTabs}}"
+      wx:key="code"
+      data-lib="{{item.code}}"
+      bindtap="onTabChange"
+    >
+      <text class="tab-name">{{item.name}}</text>
+      <text class="tab-count">{{item.count}}</text>
+    </view>
+  </view>
+
+  <!-- 复习按钮 -->
+  <view class="review-bar" wx:if="{{words.length > 0}}">
+    <button class="btn btn-primary review-btn" bindtap="onReviewTap">
+      <text>📖 开始复习（{{words.length}} 个生词）</text>
+    </button>
+  </view>
+
+  <!-- 生词列表 -->
+  <view class="word-list" wx:if="{{words.length > 0}}">
+    <view class="word-item card" wx:for="{{words}}" wx:key="word_id">
+      <view class="word-item-top">
+        <view class="word-item-main">
+          <text class="word-en">{{item.word_en}}</text>
+          <text class="word-zh-small">{{item.word_zh}}</text>
+        </view>
+        <view class="word-item-meta">
+          <text class="meta-review">复习 {{item.review_count}} 次</text>
+          <view class="remove-btn" data-id="{{item.word_id}}" bindtap="onRemoveWord">
+            <text class="remove-icon">✕</text>
+          </view>
+        </view>
+      </view>
+      <!-- 音节 -->
+      <view class="word-syl-row">
+        <text class="syl-label">音节</text>
+        <text class="syl-value">{{item.syllable}}</text>
+      </view>
+      <!-- 短语 -->
+      <view class="word-phrase-row" wx:if="{{item.phrase && item.phrase.length > 0}}">
+        <text class="phrase-label">短语</text>
+        <view class="phrase-list">
+          <text class="phrase-item" wx:for="{{item.phrase}}" wx:for-item="ph" wx:key="*this">
+            • {{ph}}
+          </text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:else>
+    <text class="emoji">🌟</text>
+    <text class="title">暂无生词</text>
+    <text class="desc">背词时点击「不认识」，单词会自动加入这里\n各词库生词独立保存，互不影响</text>
+  </view>
+</view>

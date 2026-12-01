@@ -1,0 +1,18 @@
+<view class="progress-bar-wrap">
+  <!-- 标签行 -->
+  <view class="progress-label-row" wx:if="{{label}}">
+    <text class="progress-label">{{label}}</text>
+    <text class="progress-percent" wx:if="{{showPercent}}">{{percentText}}</text>
+  </view>
+
+  <!-- 进度条 -->
+  <view class="progress-track">
+    <view class="progress-fill" style="width: {{progress}}%;"></view>
+  </view>
+
+  <!-- 数量展示 -->
+  <view class="progress-count">
+    <text class="count-current">{{current}}</text>
+    <text class="count-total">/ {{totalText || total}}</text>
+  </view>
+</view>
