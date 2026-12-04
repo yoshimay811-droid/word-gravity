@@ -9,6 +9,7 @@
 - `exercises.py` — 练习类出题提示词、分段校验与本地降级（语义 / 词形 / 介词 / 拼写）
 - `prompts.py` — 阅读出题提示词与输出结构约定
 - `sample.py` — 阅读的本地降级样例
+- `Dockerfile` / `.dockerignore` / `docker-compose.yml` — 容器化部署配置（不打包 `.env`）
 - `.env.example` — 环境变量模板（提交进仓库）
 - `.env` — 真实密钥（已被 git 忽略，严禁提交）
 
@@ -25,14 +26,36 @@ copy .env.example .env
 
 服务默认监听 `http://127.0.0.1:8000`。
 
+## Docker 启动（跨机部署 / 期末核验推荐）
+
+在 `server/` 目录下执行（自动读取同目录 `.env` 注入密钥；即使没有 `.env` 也可直接启动，AI 不可用时自动降级到本地样例）：
+
+```powershell
+cd server
+docker compose up -d --build
+```
+
+或使用原生 Docker 命令构建并运行：
+
+```powershell
+cd server
+docker build -t word-gravity-server .
+# 有 .env 时注入环境变量文件
+docker run -d --name word-gravity-api -p 8000:8000 --env-file .env word-gravity-server
+# 无 .env 时可直接启动（走本地降级样例，不会报错）
+docker run -d --name word-gravity-api -p 8000:8000 word-gravity-server
+```
+
+验证服务是否就绪：访问 `http://127.0.0.1:8000/api/health`。
+
 ## 接口
 
 ### GET /api/health
 
-健康检查，返回模型、Base URL 与是否已配置密钥：
+健康检查，返回服务状态与是否已配置密钥：
 
 ```json
-{ "status": "ok", "model": "agnes-3.0-flash", "baseUrl": "https://apihub.agnes-ai.com/v1", "keyConfigured": true }
+{ "status": "ok", "keyConfigured": true }
 ```
 
 ### POST /api/generate-reading

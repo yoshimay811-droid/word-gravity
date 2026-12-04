@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    container_name: word-gravity-api
+    ports:
+      - "8000:8000"
+    environment:
+      AGNES_API_KEY: "${AGNES_API_KEY:-}"
+      AGNES_BASE_URL: "${AGNES_BASE_URL:-https://apihub.agnes-ai.com/v1}"
+      AGNES_MODEL: "${AGNES_MODEL:-agnes-3.0-flash}"
+      SERVER_HOST: "0.0.0.0"
+      SERVER_PORT: "8000"
+      SERVER_API_TOKEN: "${SERVER_API_TOKEN:-}"
+      RATE_LIMIT_PER_MIN: "${RATE_LIMIT_PER_MIN:-30}"
+    restart: unless-stopped
