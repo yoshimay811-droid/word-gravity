@@ -1,238 +1,137 @@
 # word-gravity（单词器 + 任务重力舱）
 
-> 开源微信小程序背单词项目  
-> 轻量化补充工具：无需下载、点开即用，支持多词库切换与任务截止日期压力管理
+> 微信小程序背单词与学习任务压力管理工具  
+> **前端**：原生微信小程序（主包 + 三分包按需异步加载，共 35,010 词）  
+> **后端**：FastAPI + Agnes AI 大模型出题服务（支持 Docker 一键部署与离线题库自动降级）
 
-**产品需求见 [PRD.md](./PRD.md)**
+相关文档已统一收纳至 `docs/` 与 `server/`：
+- [产品需求文档（PRD）](./docs/PRD.md) · [系统设计文档](./docs/设计文档.md) · [数据库设计](./docs/db-design.md) · [决策记录](./docs/decision-log.md) · [交付说明](./docs/交付说明.md)
+- [后端接口与 Docker 部署说明](./server/README.md)
 
 ---
 
-## 📦 功能特性
+## 📦 核心功能
 
-- 📚 **六套词库切换**：高考英语 / 大学英语四级 / 大学英语六级 / 考研英语 / 雅思 / 英语专八，进度与生词本独立保存（词库清单在 `config/libraries.js` 维护，可扩展）
-- 🃏 **卡片式背词**：英文单词 → 认识/不认识 → 展开释义、音节、短语
-- 📖 **专属生词本**：点击「不认识」自动加入，点击「认识」自动移出，各词库隔离
-- ✅ **每日打卡 + 星星激励**：连续天数、星星总数，解锁虚拟皮肤权益（仅展示）
-- 📊 **学习轨迹**：打卡日历、累计背词量、各词库背词分布
-- 🎯 **任务重力舱**：录入截止日期，越接近截止日期重力值越高，可视化展示
+- **六套分包词库切换（35,010 词）**：高考英语（3,743）、大学英语四级（4,544）、大学英语六级（3,991）、考研英语（5,047）、雅思（5,275）、英语专八（12,410）；单激活词库语义，切换时原词库进度保留冻结。
+- **卡片式背词（顺序 / 乱序）**：支持预设学习量（30 / 50 / 100）与自定义（1–999），提供「按顺序」与「全库洗牌乱序」两种模式，并保存学习快照支持断点续背。
+- **专属生词本**：背词中点「不认识」自动收录、点「认识」自动移出，各词库生词独立隔离，支持一键进入生词复习队列。
+- **每日打卡 + 星星商店**：满足当日有效学习门槛（默认 30 词，见 `config/rules.js`）后解锁打卡，支持连续天数统计、防时间回拨校验、打卡日历、皮肤列表与成就徽章展示。
+- **任务重力舱**：录入考试/作业/项目截止日期，根据剩余天数动态计算 `1–100` 重力值与分级渐变色，逾期任务高亮提醒，完成后退出重力计算。
+- **学习轨迹**：汇总累计背词数（按 `word_id` 去重）、各词库进度分布、生词资产与打卡日历。
+- **趁热打铁 · AI 拓展练习中心**：从当日全部已学词汇中随机抽词，结合 FastAPI 后端调用大模型现场生成 **阅读理解（4 题）**、**语义选词（6 题）**、**语法练习（词形变化 + 介词填空 5 题）**、**拼写辨析（6 题）**；后端未启动或网络异常时自动切换本地词库即时生成**离线题库**，保证全流程不白屏、不断档。
 
-**明确不做（边界）**：PK 对战、真实奖品兑换、付费词库、广告变现、复杂复习算法
+---
+
+## 📐 包体积与分包说明（微信真机调试无压力）
+
+微信小程序限制**单分包 / 主包 ≤ 2 MB、总包体积 ≤ 20 MB**。本项目已将全部词库按紧凑格式拆分至三个独立分包，主包通过 `require.async` 按需加载并缓存：
+
+| 包名称 | 路径 | 包含内容 | 实测体积 | 微信上限 |
+|---|---|---|---|---|
+| 主包 | `/`（排除 `docs/`、`server/`、`scripts/` 等） | 11 个页面、5 个自定义组件、服务层与工具模块 | **0.29 MB**（97 个文件） | ≤ 2.00 MB |
+| 分包 1 | `wordlib/` | 英语专八（12,410 词） | **1.49 MB** | ≤ 2.00 MB |
+| 分包 2 | `wordlib2/` | 六级 / 考研 / 雅思（14,313 词） | **1.72 MB** | ≤ 2.00 MB |
+| 分包 3 | `wordlib3/` | 高考 / 四级（8,287 词，随学习页预加载） | **1.07 MB** | ≤ 2.00 MB |
+| **合计** | **全量小程序包** | **主包 + 三套词库分包** | **4.57 MB** | **≤ 20.00 MB** |
+
+> `docs/`、`server/`、`scripts/`、`.github/` 等仓库文档与后端源码已配置在 `project.config.json` 的 `packOptions.ignore` 中，不会打入小程序预览/真机包体积。
 
 ---
 
 ## 🚀 快速启动
 
-### 1. 导入微信开发者工具
+### 1. 启动后端服务（推荐 Docker 一键启动）
 
-- 下载并安装 [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)
-- 打开开发者工具 → 项目 → 选择目录 → 选择本仓库根目录（`word-gravity`）
-- 编译运行
+```powershell
+cd server
+# 可选：复制模板并填入 AGNES_API_KEY（不填也可启动，接口自动走本地样例降级）
+copy .env.example .env
+docker compose up -d --build
+```
 
-### 2. 验证功能
+或使用本机 Python 虚拟环境启动：
 
-- 首页加载：词库入口、星星数、连续天数、生词资产数、任务重力舱入口
-- 点击进入背词页：卡片展示 → 认识/不认识 → 展开释义 → 标记反馈
-- 打卡：完成一轮学习后解锁打卡按钮
-- 生词本：自动收录、各词库隔离、一键复习
-- 重力舱：新增任务、查看重力值、标记完成
+```powershell
+cd server
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python main.py
+```
 
-### 3. Mock 数据说明
+启动后访问 `http://127.0.0.1:8000/api/health` 返回 `{"status":"ok","keyConfigured":true}` 即就绪。详细说明见 [server/README.md](./server/README.md)。
 
-| 文件 | 说明 |
-|------|------|
-| `mock/words-gaokao.js` | 高考英语 30 词（字段齐全：英文/中文/音节/短语） |
-| `mock/words-cet4.js` | 大学英语四级 30 词 |
-| `mock/words-cet6.js` | 大学英语六级 30 词 |
-| `mock/words-kaoyan.js` | 考研英语 30 词 |
-| `mock/words-ielts.js` | 雅思 30 词 |
-| `mock/words-cet8.js` | 英语专八 30 词 |
-| `mock/tasks.js` | 3 条任务样例（未到期/当天到期/已逾期三种状态） |
+### 2. 导入微信小程序
 
-数据在 `app.js` 的 `onLaunch` 中加载到本地存储，后续可平滑替换为云数据库。
+1. 打开 [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)，导入项目根目录 `word-gravity`。
+2. 右上角 **详情 → 本地设置** 勾选 **「不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」**。
+3. **模拟器调试**：默认通过 `http://127.0.0.1:8000` 访问后端。
+4. **手机真机调试**：确保手机与电脑处于同一无隔离局域网（推荐电脑连手机个人热点），在 `config/env.js` 的 `LAN_HOSTS` 中确认当前电脑局域网 IPv4，小程序会自动并发探测可用地址。
 
 ---
 
-## 📁 仓库结构
+## 📁 仓库目录结构
 
-```
+```text
 word-gravity/
-├── .github/workflows/      # CI 工作流
-├── assets/
-│   ├── tabbar/             # tabBar 图标（阶段8 替换为真实素材）
-│   └── images/             # 页面配图（占位）
-├── components/             # 自定义组件
-│   ├── word-card/          # 单词卡片
-│   ├── checkin-calendar/   # 打卡日历
-│   ├── task-card/          # 任务重力卡片
-│   ├── star-bar/           # 星星与连续天数
-│   └── progress-bar/       # 进度条
+├── .github/workflows/ci.yml    # GitHub Actions：JS/Python 语法校验 + 项目结构校验
+├── assets/tabbar/              # 底部 4 个 tabBar 图标（普通态 + 选中态）
+├── components/                 # 5 个自定义组件（word-card / checkin-calendar / task-card / star-bar / progress-bar）
 ├── config/
-│   ├── rules.js            # 风控规则配置（默认只记录不拦截）
-│   └── libraries.js        # 词库统一配置（单一配置源，新增词库只改这里）
-├── docs/
-│   ├── db-design.md        # 数据库设计
-│   └── decision-log.md     # 决策记录（可选）
-├── mock/                   # Mock 任务样例数据（完整词库已移到 wordlib 分包）
-├── wordlib/                # 词库数据分包（6 套完整词库 + 占位页，不进主包体积）
-│   ├── words-gaokao.js     # 高考英语 3743 词
-│   ├── words-cet4.js       # 大学英语四级 4544 词
-│   ├── words-cet6.js       # 大学英语六级 3991 词
-│   ├── words-kaoyan.js     # 考研英语 5047 词
-│   ├── words-ielts.js      # 雅思 5275 词
-│   ├── words-cet8.js       # 英语专八 12410 词
-│   └── index/              # 分包占位页
-├── pages/                  # 8 个页面
-├── scripts/
-│   ├── archive-logs.js     # 日志归档脚本（模拟）
-│   ├── toggle-rules.js     # 规则开关修改脚本
-│   ├── generate-mock-words.js  # 词库生成脚本（JSONL → JS 数据）
-│   └── verify-wordlib.js   # 词库数据校验脚本
-├── services/               # 业务服务层（mock 实现）
-├── utils/                  # 通用工具
-├── .gitignore
-├── LICENSE                 # MIT 协议
-├── README.md
-├── PRD.md                  # 产品需求文档
-├── 交付说明.md
-├── app.js
-├── app.json
-├── app.wxss
+│   ├── env.js                  # 后端局域网候选地址配置（真机并发探测）
+│   ├── libraries.js            # 6 套词库统一配置与分包异步加载/内存分块缓存
+│   └── rules.js                # 风控与打卡门槛配置
+├── docs/                       # 需求、设计、数据库、决策记录与交付说明文档
+├── pages/                      # 11 个小程序页面（首页、词库选择、背词、打卡、生词本、重力舱、学习轨迹、商店、练习中心、阅读、拓展练习）
+├── scripts/                    # 词库压缩打包、规则开关、日志归档与校验脚本
+├── server/                     # FastAPI 后端 + Docker 部署配置（Dockerfile / docker-compose.yml）
+├── services/                   # 前端业务服务层（背词、生词本、打卡、任务重力、统计、商店、AI/离线出题、风控日志）
+├── utils/                      # 通用工具（API 探测重连、本地存储、重力计算、日期格式化、洗牌）
+├── wordlib/                    # 词库分包 1（英语专八）
+├── wordlib2/                   # 词库分包 2（六级、考研、雅思）
+├── wordlib3/                   # 词库分包 3（高考、四级）
+├── app.js / app.json / app.wxss
 ├── project.config.json
-└── sitemap.json
+├── sitemap.json
+└── LICENSE                     # MIT License
 ```
 
 ---
 
-## 🧩 服务层接口说明
+## 🧩 前后端模块与接口一览
 
-服务层方法签名与用途见各 `services/*.js` 文件头部注释，此处仅列方法名与简要用途：
+### 前端服务层（`services/`）
 
-| 文件 | 方法 | 用途 |
-|------|------|------|
-| `services/study.service.js` | `getWords` | 按词库取单词（含进度） |
-| `services/study.service.js` | `submitWordResult` | 上报背词结果，服务层判定有效学习并写日志 |
-| `services/study.service.js` | `reviewWords` | 生词复习会话 |
-| `services/checkin.service.js` | `checkin` | 打卡（日期校验、防重复、有效学习数量校验） |
-| `services/user.service.js` | `getUserInfo` | 获取用户信息（连续天数、星星、当前词库） |
-| `services/user.service.js` | `addStars` / `subtractStars` | 星星增减 |
-| `services/wordbook.service.js` | `getWordbook` | 生词列表 |
-| `services/wordbook.service.js` | `getWordbookAll` | 各词库生词数量 |
-| `services/wordbook.service.js` | `removeWord` | 手动移除生词 |
-| `services/stats.service.js` | `getStats` | 打卡日历、累计背词、各词库数量 |
-| `services/task.service.js` | `getTasks` / `createTask` / `finishTask` / `deleteTask` / `getGravity` | 任务 CRUD + 重力值 |
-| `services/log.js` | `writeStudyLog` / `writeRiskLog` / `evaluateExtremeFast` / `evaluateReviewOnly` / `getLogs` | 行为日志与风控判定 |
+| 文件 | 核心方法 | 说明 |
+|---|---|---|
+| `services/study.service.js` | `getSessionWords` / `submitWordResult` / `ensureWordLib` | 会话队列生成、背词上报、生词本同步与风控触发 |
+| `services/wordbook.service.js` | `getWordbook` / `getWordbookAll` / `removeWord` | 分词库生词列表查询与移除 |
+| `services/checkin.service.js` | `checkin` / `getTodayValidWordCount` | 有效学习门槛校验、防重复、防时间回拨、连续天数与星星发放 |
+| `services/task.service.js` | `getTasks` / `createTask` / `finishTask` / `deleteTask` | 任务 CRUD 与重力值计算排序 |
+| `services/stats.service.js` | `getStats` | 真实打卡日历、按词去重背词分布与生词统计 |
+| `services/user.service.js` | `initUser` / `getUserInfo` / `setCurrentLib` / `setDailyNewCount` / `setShuffleMode` | 用户配置与单激活词库切换 |
+| `services/reading.service.js` | `getTodayWords` / `fetchReading` / `sampleRandomWords` | 当日已学词随机抽样与 AI 阅读生成（自动回退内置短文） |
+| `services/practice.service.js` | `fetchExercise` | 随机抽词调用语义 / 语法 / 拼写 AI 生成（自动回退离线题库） |
+| `services/offline.practice.js` | `buildExercise` / `buildReading` | 断网或后端未启动时的本地词库即时出题引擎 |
+| `services/shop.js` | `getSkins` / `getBadges` / `redeemSkin` | 6 款皮肤与 5 项成就徽章状态判定 |
+| `services/log.js` | `writeStudyLog` / `writeRiskLog` / `evaluateExtremeFast` / `evaluateReviewOnly` | 行为日志分区记录与规则判定 |
 
-**架构约束**：打卡、星星、连续天数、重力值等所有业务逻辑在 `services/` 层，页面只负责展示与调用。
+### 后端 FastAPI 接口（`server/main.py`）
 
----
-
-## ⚙️ 风控规则开关说明
-
-**配置文件**：`config/rules.js`
-
-**默认值（MVP）**：
-
-| 字段 | 默认值 | 说明 |
-|------|--------|------|
-| `enforce` | `false` | 全局风控开关（`false` = 只记录不拦截） |
-| `minStayMs` | `1000` | 卡片最短有效停留时长（毫秒） |
-| `extremeFastRatio` | `0.4` | 极速刷卡片占比阈值（40%） |
-| `extremeFastUserRatio` | `0.2` | 14 天复盘极速刷用户占比阈值（20%） |
-| `reviewOnlyDays` | `3` | 连续仅复习生词天数阈值 |
-| `reviewOnlyUserRatio` | `0.25` | 14 天复盘仅复习用户占比阈值（25%） |
-| `minValidWordsPerCheckin` | `5` | 有效学习最低词数门槛 |
-
-**修改方式**：
-
-```bash
-# 查看所有配置
-node scripts/toggle-rules.js --show
-
-# 开启正式限制（enforce=true）
-node scripts/toggle-rules.js --enforce=true
-
-# 修改极速刷占比阈值
-node scripts/toggle-rules.js --extremeFastRatio=0.5
-
-# 修改有效学习最低词数
-node scripts/toggle-rules.js --minValidWords=10
-```
-
-**14 天复盘机制**：
-
-- 触发收紧条件（满足任意一条即开启 `enforce: true`）：
-  1. 极速刷操作用户数 ÷ 总打卡用户数 ≥ 20%
-  2. 仅复习生词打卡的活跃用户占比 ≥ 25%
-- 未触发则维持 `enforce: false`，顺延至第 30 天二次复盘
+| 方法与路径 | 说明 | 安全与健壮性策略 |
+|---|---|---|
+| `GET /api/health` | 服务健康检查与密钥配置状态 | 仅返回 `{status, keyConfigured}`，不暴露上游地址 |
+| `POST /api/generate-reading` | 基于当日随机抽词生成短文 + 4 道选择题 | Pydantic 限长、IP 限流、可选 `X-API-Token` 鉴权、失败自动降级 |
+| `POST /api/generate-exercise` | 生成 `semantic` / `grammar` / `spelling` 练习 | 题型白名单校验、分段结构校验与自动重试、失败自动降级 |
 
 ---
 
-## 📊 存储与归档策略
+## ⚙️ 风控规则与存储分区
 
-- **业务分区**：`word-gravity/biz/`（表 1–6）
-- **日志分区**：`word-gravity/log/`（表 7 `behavior_log`）
-- **归档区**：`word-gravity/log/archive/`（超过 30 天的日志）
-- **清理**：超过 90 天的归档日志永久删除
-
-主业务数据不因日志膨胀受影响。
-
-**归档脚本**：`scripts/archive-logs.js`（模拟 30 天归档 / 90 天清理）
-
----
-
-## 🖼️ 图标与图片素材来源
-
-**重要**：开发阶段所有配图、图标均使用 CSS 渐变 / emoji / 文字占位，**不引入真实图片素材**（版权与包体积风险）。
-
-**图标来源规范**：
-
-- 统一指定 [阿里巴巴矢量图标库](https://iconfont.cn)
-- 选择「**免费商用**」授权标签
-- 下载 SVG/PNG 格式，按 `assets/tabbar/` 与 `assets/images/` 目录结构存放
-
-**占位素材替换步骤**：
-
-1. 在 iconfont.cn 搜索所需图标（如 home/book/gravity/stats）
-2. 筛选「免费商用」授权
-3. 下载 PNG 图标（建议 81×81 px，普通态灰、选中态蓝绿）
-4. 替换 `assets/tabbar/` 下的 8 个文件：
-   - `home.png` / `home-active.png`
-   - `book.png` / `book-active.png`
-   - `gravity.png` / `gravity-active.png`
-   - `stats.png` / `stats-active.png`
-5. 在微信开发者工具中重新编译，tabBar 图标生效
-
-**`assets/images/` 占位说明**：
-
-- 卡片皮肤预览、空状态插画、词库封面当前用 CSS 渐变卡片 + 文字/emoji 占位
-- 如需替换为真实图片，按以下规则：
-  - 尺寸：建议宽度 750 px（适配 375 pt 屏）
-  - 格式：PNG（带透明背景）或 WebP
-  - 命名：小写英文 + 连字符（如 `card-skin-preview.png`、`empty-state-illustration.png`）
-  - 总包体积控制在 2 MB 以内
-
-> **截图与素材在阶段8完成后补充**
-
----
-
-## 📸 界面截图
-
-（阶段8完成后补充）
+- **默认配置（`config/rules.js`）**：`enforce: false`（只写日志不拦截）、`minStayMs: 1000`、`extremeFastRatio: 0.4`、`reviewOnlyDays: 3`、`minValidWordsPerCheckin: 30`（每日打卡有效词数硬门槛）。
+- **本地存储分区（`utils/storage.js`）**：业务分区 `word-gravity/biz/` 与日志分区 `word-gravity/log/` 隔离，单日志上限自动裁剪以适配微信单 Key 1 MB 限制。
 
 ---
 
 ## 📄 开源协议
 
 本项目采用 [MIT License](./LICENSE) 开源。
-
----
-
-## 📖 未来规划（变现路径）
-
-> 以下内容仅作为规划，MVP 不实现。
-
-- **短期**：免费词库 + 虚拟星星权益（皮肤）维持用户留存
-- **中期**：付费高级词库（如 GRE、专四、行业词汇），订阅制解锁（专四/专八/考研等基础词库已在本版免费提供）
-- **远期**：轻量广告位（生词本底部 banner，可关闭）+ 品牌合作
-
-**不做**：PK 对战、真实奖品兑换、付费打卡提醒
