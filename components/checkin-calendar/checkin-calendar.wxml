@@ -30,7 +30,7 @@
       <block wx:if="{{item}}">
         <view class="day-circle {{item.checked ? 'day-checked' : ''}} {{item.isToday ? 'day-today' : ''}}">
           <text class="day-num" wx:if="{{item.checked}}">✓</text>
-          <text class="day-num" wx:else>{{item.date.slice(-2)}}</text>
+          <text class="day-num" wx:else>{{item.day}}</text>
         </view>
       </block>
       <view class="day-cell-empty" wx:else></view>

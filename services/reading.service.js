@@ -6,6 +6,7 @@
 const storage = require('../utils/storage');
 const api = require('../utils/api');
 const { getLibrary, loadLibWords, loadLibWordsAsync } = require('../config/libraries');
+const offline = require('./offline.practice');
 
 function todayStr() {
   const d = new Date();
@@ -60,13 +61,25 @@ async function getTodayWords() {
 }
 
 /**
- * 请求后端生成阅读材料
+ * 请求后端生成阅读材料；后端不可达时退回内置文章，保证离线可演示
  * @param {Array} words - 当日已学词 [{word_en, word_zh}]
  * @param {string} libName - 词库等级名
  * @returns {Promise<object>}
  */
-function fetchReading(words, libName) {
-  return api.request('/api/generate-reading', 'POST', { words, libName });
+async function fetchReading(words, libName) {
+  const alive = await api.ping(3000);
+  if (!alive) {
+    console.warn('[reading] 后端不可达，使用内置文章');
+    return offline.buildReading();
+  }
+
+  try {
+    const payloadWords = (words || []).slice(0, 15);
+    return await api.request('/api/generate-reading', 'POST', { words: payloadWords, libName });
+  } catch (err) {
+    console.warn('[reading] 生成失败，回退内置文章:', err && (err.message || err));
+    return offline.buildReading();
+  }
 }
 
 module.exports = {

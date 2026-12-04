@@ -8,7 +8,9 @@
     "pages/gravity/gravity",
     "pages/stats/stats",
     "pages/shop/shop",
-    "pages/reading/reading"
+    "pages/reading/reading",
+    "pages/warmup/warmup",
+    "pages/exercise/exercise"
   ],
   "window": {
     "backgroundColor": "#f0faf5",
@@ -52,6 +54,21 @@
   "subPackages": [
     {
       "root": "wordlib",
+      "name": "wordlib",
+      "pages": [
+        "index/index"
+      ]
+    },
+    {
+      "root": "wordlib2",
+      "name": "wordlib2",
+      "pages": [
+        "index/index"
+      ]
+    },
+    {
+      "root": "wordlib3",
+      "name": "wordlib3",
       "pages": [
         "index/index"
       ]
@@ -60,15 +77,15 @@
   "preloadRule": {
     "pages/study/study": {
       "network": "all",
-      "packages": ["wordlib"]
+      "packages": ["wordlib3"]
     },
     "pages/wordbook/wordbook": {
       "network": "all",
-      "packages": ["wordlib"]
+      "packages": ["wordlib3"]
     },
     "pages/lib-select/lib-select": {
       "network": "all",
-      "packages": ["wordlib"]
+      "packages": ["wordlib3"]
     }
   },
   "style": "v2",

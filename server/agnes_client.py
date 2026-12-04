@@ -12,6 +12,9 @@ from prompts import SYSTEM_PROMPT, build_user_message
 DEFAULT_BASE_URL = "https://apihub.agnes-ai.com/v1"
 DEFAULT_MODEL = "agnes-3.0-flash"
 
+# 解析里出现「选 A / 选项 A / A 项」时不能随意轮转选项位置，避免解析字母与答案冲突
+LETTER_REF = re.compile(r"(?:选|选项|答案)\s*[ABCD](?![A-Za-z])|[ABCD]\s*[项)）]")
+
 
 def _config():
     api_key = os.environ.get("AGNES_API_KEY", "").strip()
@@ -44,10 +47,15 @@ def _place_answer(question, target):
 
 
 def _rebalance_answers(questions):
-    """组内轮转答案位置：4 题恰好落到 A/B/C/D 各一次，避免答案集中在同一选项。"""
-    offset = random.randrange(len(questions))
+    """组内轮转答案位置：按选项数循环（4 选项时 A/B/C/D 依次各一次），避免答案集中在同一选项。"""
+    offset = random.randrange(4)
     for i, q in enumerate(questions):
-        _place_answer(q, (i + offset) % len(questions))
+        option_count = len(q.get("options") or [])
+        if option_count == 0:
+            continue
+        if LETTER_REF.search(str(q.get("explanation", ""))):
+            continue
+        _place_answer(q, (i + offset) % option_count)
     return questions
 
 
@@ -69,7 +77,7 @@ def _validate(data):
         answer = q.get("answer")
         if not isinstance(options, list) or len(options) != 4:
             raise ValueError(f"第 {i + 1} 题选项必须为 4 个")
-        if not isinstance(answer, int) or answer not in (0, 1, 2, 3):
+        if isinstance(answer, bool) or not isinstance(answer, int) or answer not in (0, 1, 2, 3):
             raise ValueError(f"第 {i + 1} 题 answer 必须为 0-3 的整数")
         norm = {
             "type": q.get("type", "detail"),

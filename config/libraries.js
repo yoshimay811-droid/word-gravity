@@ -24,6 +24,7 @@ const libraries = [
     desc: '高中核心词汇（近高考考纲），适合中考生与备考高考英语的同学',
     color: 'linear-gradient(135deg, #1a7a6b 0%, #2ecc71 100%)',
     mock: 'words-gaokao',
+    pack: 'wordlib3',
     size: 3743,
     sub: true,
   },
@@ -34,6 +35,7 @@ const libraries = [
     desc: 'CET-4 核心词汇，难度介于高考与六级之间',
     color: 'linear-gradient(135deg, #4a90d9 0%, #74b9ff 100%)',
     mock: 'words-cet4',
+    pack: 'wordlib3',
     size: 4544,
     sub: true,
   },
@@ -44,6 +46,7 @@ const libraries = [
     desc: 'CET-6 高频词汇，适合大学生与备考六级的同学',
     color: 'linear-gradient(135deg, #3498db 0%, #1a7a6b 100%)',
     mock: 'words-cet6',
+    pack: 'wordlib2',
     size: 3991,
     sub: true,
   },
@@ -54,6 +57,7 @@ const libraries = [
     desc: '考研核心学术/阅读高频词汇',
     color: 'linear-gradient(135deg, #8e44ad 0%, #c39bd3 100%)',
     mock: 'words-kaoyan',
+    pack: 'wordlib2',
     size: 5047,
     sub: true,
   },
@@ -64,6 +68,7 @@ const libraries = [
     desc: '雅思学术词汇，适合备考雅思的同学',
     color: 'linear-gradient(135deg, #f5a623 0%, #e74c3c 100%)',
     mock: 'words-ielts',
+    pack: 'wordlib2',
     size: 5275,
     sub: true,
   },
@@ -74,6 +79,7 @@ const libraries = [
     desc: '专八学术/文学词汇，难度高',
     color: 'linear-gradient(135deg, #2c3e50 0%, #34495e 100%)',
     mock: 'words-cet8',
+    pack: 'wordlib',
     size: 12410,
     sub: true,
   },
@@ -175,6 +181,8 @@ function readCachedWords(code) {
 
 // 正在异步加载中的词库标记（防止重复并发加载）
 const loadingLibs = {};
+// 内存级词库缓存（避免高频同步读盘与重复反序列化）
+const memCache = {};
 
 /**
  * 词条级清洗：只保留 word_id / word_en 完整的词条
@@ -188,12 +196,93 @@ function sanitizeWords(arr) {
 }
 
 /**
+ * 词库文件采用紧凑数组格式（为压缩分包体积）：
+ *   ['cet8_001', 'internship', 'n. <美>实习医师', '短语1\u0001短语2']
+ * 这里解包成业务代码使用的对象结构；老格式（对象数组）原样兼容。
+ * @param {Array} raw
+ * @param {string} code
+ * @returns {Array}
+ */
+function unpackWords(raw, code) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (let i = 0; i < raw.length; i++) {
+    const it = raw[i];
+    if (Array.isArray(it)) {
+      const ph = it[3] === undefined || it[3] === null ? '' : String(it[3]);
+      out.push({
+        word_id: it[0],
+        word_en: it[1],
+        word_zh: it[2],
+        syllable: '',
+        phrase: ph ? ph.split('\u0001') : [],
+        lib_type: code,
+      });
+    } else if (it && it.word_id) {
+      out.push({
+        word_id: it.word_id,
+        word_en: it.word_en,
+        word_zh: it.word_zh,
+        syllable: it.syllable || '',
+        phrase: Array.isArray(it.phrase) ? it.phrase : [],
+        lib_type: it.lib_type || code,
+      });
+    }
+  }
+  return out;
+}
+
+/**
  * 异步加载某套词库的单词数据（分包异步化，官方跨包引用方式）
  *
  * 背景：微信小程序中主包/分包属于不同的下载单元，分包之间不能互相 require；
  * 跨包引用 JS 必须使用 require.async（分包异步化，基础库 2.11.2+）。
  * 词库数据位于 wordlib 分包，因此这里用 require.async 异步加载：
  * 加载成功后做词条清洗并写入本地缓存，同步读取路径从缓存取词。
+ *
+ * @param {string} code - 词库代码
+ * @returns {Promise<Array>} 清洗后的单词数组
+ */
+/**
+ * 按词库代码取分包模块（分包异步化）
+ *
+ * 关键：路径必须是**静态字符串字面量**。
+ * 微信编译器只对字面量生成跨包异步加载器；用变量拼接（如
+ * require.async('/' + pack + '/words-' + code + '.js')）会被当成普通同步
+ * require，按当前文件目录解析，真机上直接报
+ * module 'config/xxx/words-yyy.js' is not defined。
+ *
+ * @param {string} code 词库代码
+ * @returns {Promise}
+ */
+function asyncRequireLib(code) {
+  if (typeof require === 'undefined' || typeof require.async !== 'function') {
+    return Promise.reject(new Error('require.async 不可用，基础库过低'));
+  }
+  switch (code) {
+    case 'cet8':
+      return require.async('../wordlib/words-cet8.js');
+    case 'kaoyan':
+      return require.async('../wordlib2/words-kaoyan.js');
+    case 'ielts':
+      return require.async('../wordlib2/words-ielts.js');
+    case 'cet6':
+      return require.async('../wordlib2/words-cet6.js');
+    case 'cet4':
+      return require.async('../wordlib3/words-cet4.js');
+    case 'gaokao':
+      return require.async('../wordlib3/words-gaokao.js');
+    default:
+      return Promise.reject(new Error('未知词库代码: ' + code));
+  }
+}
+
+/**
+ * 异步加载某套词库的单词数据（分包异步化，官方跨包引用方式）
+ *
+ * 词库放在 wordlib / wordlib2 / wordlib3 三个分包里，主包通过
+ * require.async 取模块，首次调用会自动下载对应分包（无需 loadSubpackage）。
+ * 拿到的紧凑数组解包、清洗后写入本地缓存，同步路径从缓存取词。
  *
  * @param {string} code - 词库代码
  * @returns {Promise<Array>} 清洗后的单词数组
@@ -206,51 +295,46 @@ function loadLibWordsAsync(code) {
       return;
     }
 
-    // 分包异步化：跨包 JS 引用必须用 require.async（官方示例均带 .js 扩展名）。
-    // 依次尝试多个候选路径，兼容不同路径基准/扩展名解析行为，全部失败才返回空。
-    const candidates = [
-      '../wordlib/words-' + code + '.js',
-      '../wordlib/words-' + code,
-      '/wordlib/words-' + code + '.js',
-    ];
+    if (Array.isArray(memCache[code]) && memCache[code].length > 0) {
+      resolve(memCache[code]);
+      return;
+    }
 
-    if (typeof require.async === 'function') {
-      let idx = 0;
-      const tryNext = () => {
-        if (idx >= candidates.length) {
-          console.error('[word-gravity] require.async 加载词库全部路径失败:', code);
-          resolve([]);
+    let settled = false;
+    const finish = (words) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      const list = words || [];
+      if (list.length > 0) {
+        memCache[code] = list;
+        cacheWords(code, list);
+      }
+      resolve(list);
+    };
+
+    // 兜底超时：避免分包下载异常时 Promise 永不落地
+    const timer = setTimeout(() => {
+      console.warn('[word-gravity] 词库加载超时（分包可能未下载成功）:', code);
+      finish([]);
+    }, 15000);
+
+    asyncRequireLib(code)
+      .then((mod) => {
+        const raw = Array.isArray(mod) ? mod : (mod && mod.default);
+        const words = sanitizeWords(unpackWords(raw, code));
+        if (words.length > 0) {
+          console.log('[word-gravity] 词库加载成功:', code, words.length);
+          finish(words);
           return;
         }
-        const p = candidates[idx++];
-        require.async(p)
-          .then((mod) => {
-            // require.async 返回 module.exports；兼容 ES 模块包装
-            const raw = Array.isArray(mod) ? mod : (mod && mod.default);
-            const words = sanitizeWords(raw);
-            if (words.length === 0) {
-              console.warn('[word-gravity] require.async 返回空词条:', code, p);
-            }
-            cacheWords(code, words);
-            resolve(words);
-          })
-          .catch((err) => {
-            console.warn('[word-gravity] require.async 路径失败，尝试下一候选:', code, p, err);
-            tryNext();
-          });
-      };
-      tryNext();
-    } else {
-      // 极老基础库无 require.async：尝试同步 require（同包场景兜底）
-      try {
-        const words = sanitizeWords(require('../wordlib/words-' + code));
-        cacheWords(code, words);
-        resolve(words);
-      } catch (e) {
-        console.error('[word-gravity] 同步加载词库失败:', code, e);
-        resolve([]);
-      }
-    }
+        console.warn('[word-gravity] 词库模块为空:', code, mod && Object.keys(mod));
+        finish([]);
+      })
+      .catch((err) => {
+        console.warn('[word-gravity] 词库加载失败:', code, err && (err.errMsg || err.message || String(err)));
+        finish([]);
+      });
   });
 }
 
@@ -271,9 +355,16 @@ function loadLibWords(code) {
   const lib = getLibrary(code);
   if (!lib) return [];
 
+  if (Array.isArray(memCache[code]) && memCache[code].length > 0) {
+    return memCache[code];
+  }
+
   // 分块缓存优先（兼容大词库单 key 1MB 上限）
   const words = readCachedWords(code);
-  if (words.length > 0) return words;
+  if (words.length > 0) {
+    memCache[code] = words;
+    return words;
+  }
 
   // 未就绪：异步预热（不等待，调用方通过 loadLibWordsAsync 等待后重试）
   if (!loadingLibs[code]) {
@@ -317,3 +408,4 @@ module.exports = {
   loadLibWordsAsync,
   getSubLibCodes,
 };
+

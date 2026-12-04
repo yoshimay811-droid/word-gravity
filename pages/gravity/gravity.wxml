@@ -34,7 +34,7 @@
   <view class="modal-mask" wx:if="{{showAddModal}}">
     <!-- 点遮罩空白区关闭：只在遮罩层 catchtap，内容区 catchtouchmove 阻止滚动穿透 -->
     <view class="modal-backdrop" bindtap="onHideAdd"></view>
-    <view class="modal-content" catchtouchmove="false">
+    <view class="modal-content" catchtouchmove="noop">
       <view class="modal-title">新增任务</view>
 
       <!-- 任务标题 -->
@@ -46,6 +46,7 @@
           value="{{newTask.title}}"
           cursor-spacing="80"
           confirm-type="done"
+          bindinput="onTitleInput"
           bindblur="onTitleBlur"
         />
       </view>
@@ -71,7 +72,7 @@
         <picker
           mode="selector"
           range="{{taskTypes}}"
-          value="{{taskTypes.indexOf(selectedType)}}"
+          value="{{selectedTypeIndex}}"
           bindchange="onTypeChange"
         >
           <view class="date-picker-display">

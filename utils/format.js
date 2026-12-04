@@ -106,9 +106,11 @@ function buildCalendarGrid(year, month, checkedDates) {
     grid.push(null);
   }
   for (let d = 1; d <= totalDays; d++) {
-    const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const dayStr = String(d).padStart(2, '0');
+    const dateStr = `${year}-${String(month).padStart(2, '0')}-${dayStr}`;
     grid.push({
       date: dateStr,
+      day: dayStr,
       checked: checkedSet.has(dateStr),
       isToday: dateStr === todayStr,
     });

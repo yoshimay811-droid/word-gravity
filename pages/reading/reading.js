@@ -48,6 +48,12 @@ Page({
         questions,
         todayCount: words.length,
       });
+      // 后端没连上或 AI 降级时明确区分提示
+      if (result.source === 'fallback') {
+        wx.showToast({ title: 'AI 响应超时，已切换本地样例', icon: 'none', duration: 2500 });
+      } else if (result.source !== 'agnes') {
+        wx.showToast({ title: '未连接后端，已用内置文章', icon: 'none', duration: 2500 });
+      }
     } catch (err) {
       this.setData({ loading: false, loadError: err.message || '生成失败，请确认后端已启动' });
     }
@@ -58,7 +64,8 @@ Page({
    */
   onSelectOption(e) {
     if (this.data.submitted) return;
-    const { qIndex, optIndex } = e.currentTarget.dataset;
+    const qIndex = Number(e.currentTarget.dataset.qIndex);
+    const optIndex = Number(e.currentTarget.dataset.optIndex);
     const questions = this.data.questions;
     questions[qIndex].selected = optIndex;
     this.setData({ questions });

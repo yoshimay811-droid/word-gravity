@@ -1,13 +1,14 @@
 # word-gravity 本地演示后端
 
-承接小程序「趁热打铁」阅读出题功能：取当日已学词，调用 Agnes 开放 API 生成一篇英文短文与 4 道四选一选择题；AI 不可用时降级到本地样例，保证演示流程不中断。
+承接小程序「趁热打铁」练习中心：取当日已学词，调用 Agnes 开放 API 生成阅读短文、语义选词、语法的词形变化与介词填空、拼写辨析四类练习；AI 不可用时降级到本地样例，保证演示流程不中断。
 
 ## 目录结构
 
 - `main.py` — FastAPI 应用与接口
-- `agnes_client.py` — Agnes 开放 API 调用、返回 JSON 提取与结构校验
-- `prompts.py` — 出题提示词与输出结构约定
-- `sample.py` — 本地降级样例
+- `agnes_client.py` — Agnes 开放 API 调用、返回 JSON 提取、答案位置轮转与阅读校验
+- `exercises.py` — 练习类出题提示词、分段校验与本地降级（语义 / 词形 / 介词 / 拼写）
+- `prompts.py` — 阅读出题提示词与输出结构约定
+- `sample.py` — 阅读的本地降级样例
 - `.env.example` — 环境变量模板（提交进仓库）
 - `.env` — 真实密钥（已被 git 忽略，严禁提交）
 
@@ -66,6 +67,45 @@ copy .env.example .env
 ```
 
 `source` 为 `agnes` 表示 AI 生成，`fallback` 表示本地降级样例。
+
+### POST /api/generate-exercise
+
+请求体（`type` 取 `semantic` / `grammar` / `spelling`）：
+
+```json
+{
+  "type": "grammar",
+  "words": [{ "word_en": "abandon", "word_zh": "v. 遗弃；放弃" }],
+  "libName": "大学英语六级"
+}
+```
+
+返回：
+
+```json
+{
+  "source": "agnes",
+  "type": "grammar",
+  "title": "语法练习 · 词形与介词",
+  "focusWords": ["abandon"],
+  "questions": [
+    {
+      "kind": "form",
+      "question": "She ____ (study) English for three years before the exam.",
+      "options": ["had studied", "studies", "studying", "study"],
+      "answer": 1,
+      "explanation": "中文解析"
+    }
+  ]
+}
+```
+
+约定：
+
+- `kind`：`context` 语境选词、`form` 词形变化、`prep` 介词填空、`spell` 拼写辨析。
+- 语法练习拆成「词形」与「介词」两次独立请求，各出 3 道与 2 道，任一校验失败即重试，仍失败则整体降级。
+- 后端会做硬校验：每题 4 个选项且不重复、题干保留 `____` 占位符、解析不得引用 A/B/C/D、介词题的四个选项必须全是介词。
+- 校验通过后按选项数轮转答案位置，避免正确答案集中在同一选项。
 
 ## 小程序演示注意事项
 

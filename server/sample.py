@@ -4,12 +4,15 @@
 def build_fallback(words, lib_name):
     picked = [w.get("word_en", "") for w in words[:6] if w.get("word_en")]
     if picked:
-        joined = ", ".join(picked[:-1]) if len(picked) > 1 else picked[0]
-        last = picked[-1]
+        if len(picked) == 1:
+            words_phrase = f"words such as {picked[0]}"
+        else:
+            joined = ", ".join(picked[:-1])
+            words_phrase = f"words such as {joined} and {picked[-1]}"
         passage = (
             f"Learning English takes steady practice. Every day we meet new words, "
             f"and trying to use them in context helps us remember. In this short passage, "
-            f"words such as {joined} and {last} appear naturally. Reading a simple text "
+            f"{words_phrase} appear naturally. Reading a simple text "
             f"after memorizing vocabulary is a good way to review what we have learned. "
             f"It turns isolated words into a living story, and the more we read, the more "
             f"confident we become."

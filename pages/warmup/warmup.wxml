@@ -1,0 +1,42 @@
+<view class="page-container warmup-page">
+  <!-- 顶部说明 -->
+  <view class="warmup-head card">
+    <view class="head-top">
+      <text class="head-title">🔥 趁热打铁</text>
+      <text class="head-lib">{{libName}}</text>
+    </view>
+    <text class="head-desc">用今天刚背过的词，读完、用对、写准。</text>
+    <view class="head-stat">
+      <text class="stat-num">{{todayCount}}</text>
+      <text class="stat-label">今日已学词</text>
+    </view>
+    <text class="head-tip" wx:if="{{!loading && todayCount === 0}}">
+      今天还没有学习记录，练习会使用通用示例；先去背几个词效果更好。
+    </text>
+  </view>
+
+  <!-- 模块列表 -->
+  <view
+    class="module-card card"
+    wx:for="{{modules}}"
+    wx:for-item="m"
+    wx:for-index="mIndex"
+    wx:key="type"
+    data-type="{{m.type}}"
+    bindtap="onModuleTap"
+  >
+    <view class="module-icon">{{m.icon}}</view>
+    <view class="module-body">
+      <view class="module-title-row">
+        <text class="module-name">{{m.name}}</text>
+        <text class="module-tag">{{m.tag}}</text>
+      </view>
+      <text class="module-desc">{{m.desc}}</text>
+    </view>
+    <text class="module-arrow">›</text>
+  </view>
+
+  <view class="warmup-foot">
+    <text class="foot-text">四类练习都由 AI 基于当日词汇生成，每题给出中文解析。</text>
+  </view>
+</view>

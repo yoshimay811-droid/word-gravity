@@ -4,7 +4,6 @@
  */
 const userService = require('../../services/user.service');
 const statsService = require('../../services/stats.service');
-const wordService = require('../../services/word.service');
 const { getLibraries } = require('../../config/libraries');
 
 Page({
@@ -28,17 +27,15 @@ Page({
   /**
    * 刷新学习统计
    */
-  async refresh() {
+  refresh() {
     const user = userService.getUserInfo();
     const stats = statsService.getStats();
 
-    // 各词库背词分布（从统一配置源动态生成，标注激活/冻结状态）
-    // 先并行预热全部词库，确保 total 真实展示
-    await Promise.all(getLibraries().map((lib) => wordService.ensureWordLib(lib.code)));
+    // 各词库背词分布（直接使用配置源的 lib.size，避免全量加载全部词库分包撑爆缓存）
     const libDist = getLibraries().map((lib) => {
-      const { total } = wordService.getWords(lib.code, 0, 1);
+      const total = lib.size || 0;
       const count = stats.wordsByLib[lib.code] || 0;
-      const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+      const pct = total > 0 ? Math.min(100, Math.round((count / total) * 100)) : 0;
       return {
         code: lib.code,
         name: lib.name,

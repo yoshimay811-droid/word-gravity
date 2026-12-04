@@ -1,4 +1,4 @@
-<view class="page-container reading-page">
+﻿<view class="page-container reading-page">
   <view wx:if="{{loading}}" class="state-card card">
     <text class="state-text">⏳ 正在结合今日词汇生成阅读…</text>
   </view>
@@ -13,7 +13,7 @@
       <view class="article-head">
         <text class="article-title">{{title}}</text>
         <text class="source-tag {{source === 'agnes' ? 'tag-ai' : 'tag-sample'}}">
-          {{source === 'agnes' ? 'AI 生成' : '本地样例'}}
+          {{source === 'agnes' ? 'AI 生成' : (source || '本地样例')}}
         </text>
       </view>
       <view class="focus-words" wx:if="{{focusWords.length}}">

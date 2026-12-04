@@ -1,0 +1,126 @@
+/* 趁热打铁 · 练习中心 */
+.warmup-page {
+  padding-bottom: var(--spacing-xxl);
+}
+
+.warmup-head {
+  background: linear-gradient(135deg, #1a7a6b 0%, #2ecc71 100%);
+  color: #fff;
+}
+
+.head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-sm);
+}
+
+.head-title {
+  font-size: var(--font-xl);
+  font-weight: 700;
+}
+
+.head-lib {
+  font-size: var(--font-xs);
+  background: rgba(255, 255, 255, 0.2);
+  padding: 4rpx 16rpx;
+  border-radius: var(--radius-sm);
+}
+
+.head-desc {
+  font-size: var(--font-sm);
+  opacity: 0.9;
+}
+
+.head-stat {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-md);
+}
+
+.stat-num {
+  font-size: 48rpx;
+  font-weight: 700;
+}
+
+.stat-label {
+  font-size: var(--font-xs);
+  opacity: 0.85;
+}
+
+.head-tip {
+  display: block;
+  margin-top: var(--spacing-sm);
+  font-size: var(--font-xs);
+  background: rgba(255, 255, 255, 0.16);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-sm);
+  line-height: 1.6;
+}
+
+/* 模块卡片 */
+.module-card {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.module-icon {
+  width: 76rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  text-align: center;
+  font-size: 40rpx;
+  background: var(--color-primary-light);
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.module-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.module-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.module-name {
+  font-size: var(--font-md);
+  font-weight: 600;
+}
+
+.module-tag {
+  font-size: var(--font-xs);
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  padding: 2rpx 12rpx;
+  border-radius: var(--radius-sm);
+}
+
+.module-desc {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.module-arrow {
+  font-size: 36rpx;
+  color: var(--color-text-secondary);
+}
+
+.warmup-foot {
+  margin-top: var(--spacing-md);
+  padding: 0 var(--spacing-sm);
+}
+
+.foot-text {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+}

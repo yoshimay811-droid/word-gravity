@@ -4,8 +4,8 @@
  * 切换时弹确认弹窗，原激活词库冻结（进度保留），目标词库激活
  */
 const userService = require('../../services/user.service');
-const wordService = require('../../services/word.service');
 const wordbookService = require('../../services/wordbook.service');
+const storage = require('../../utils/storage');
 const { getLibraries } = require('../../config/libraries');
 
 Page({
@@ -23,31 +23,27 @@ Page({
   },
 
   /**
-   * 刷新词库列表（先预热全部词库数据，确保 total/progress 真实展示）
+   * 刷新词库列表（读取配置词量与本地进度/生词统计，避免全量加载全部词库分包）
    */
-  async refresh() {
+  refresh() {
     const user = userService.getUserInfo();
+    const progressList = storage.getBizTable('libProgress');
+    const wordbookAll = wordbookService.getWordbookAll();
+
     // 从统一配置源动态构建词库卡片（新增词库自动生效）
-    const libs = getLibraries().map((lib) => ({
-      ...lib,
-      progress: 0,
-      total: 0,
-      wordbookCount: 0,
-      learnedCount: 0,
-      isActive: lib.code === user.currentLib,
-      isFrozen: lib.code !== user.currentLib,
-    }));
-
-    // 并行预热全部词库（加载成功后自动写缓存）
-    await Promise.all(libs.map((lib) => wordService.ensureWordLib(lib.code)));
-
-    // 刷新各词库数据
-    libs.forEach((lib) => {
-      const { total, progress } = wordService.getWords(lib.code, 0, 1);
-      const { count } = wordbookService.getWordbook(lib.code);
-      lib.total = total;
-      lib.wordbookCount = count;
-      lib.learnedCount = progress ? progress.learnedCount : 0;
+    const libs = getLibraries().map((lib) => {
+      const progress = progressList.find(
+        (p) => p.user_id === user.userId && p.lib_type === lib.code
+      );
+      return {
+        ...lib,
+        progress: 0,
+        total: lib.size || 0,
+        wordbookCount: wordbookAll[lib.code] || 0,
+        learnedCount: progress ? progress.learned_count : 0,
+        isActive: lib.code === user.currentLib,
+        isFrozen: lib.code !== user.currentLib,
+      };
     });
 
     this.setData({ libList: libs });

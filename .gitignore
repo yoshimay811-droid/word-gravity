@@ -18,6 +18,7 @@ project.private.config.json
 
 # 本地缓存 / 日志
 *.log
+*.err
 .cache/
 .agents/cache/
 

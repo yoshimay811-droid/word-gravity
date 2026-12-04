@@ -16,6 +16,7 @@ Page({
     },
     taskTypes: taskService.TASK_TYPES,
     selectedType: taskService.TASK_TYPES[0],
+    selectedTypeIndex: 0,
   },
 
   onShow() {
@@ -31,9 +32,15 @@ Page({
   },
 
   /**
+   * 阻止弹窗内容区滚动穿透的空事件处理
+   */
+  noop() {},
+
+  /**
    * 打开新增任务弹窗
    */
   onShowAdd() {
+    this._draftTitle = this.data.newTask.title || '';
     this.setData({ showAddModal: true });
   },
 
@@ -41,7 +48,20 @@ Page({
    * 关闭新增任务弹窗
    */
   onHideAdd() {
-    this.setData({ showAddModal: false });
+    this._draftTitle = '';
+    this.setData({
+      showAddModal: false,
+      newTask: { title: '', enddate: '', taskType: '' },
+      selectedType: taskService.TASK_TYPES[0],
+      selectedTypeIndex: 0,
+    });
+  },
+
+  /**
+   * 输入任务标题过程同步到实例变量（不触发 setData，避免打断输入）
+   */
+  onTitleInput(e) {
+    this._draftTitle = e.detail.value;
   },
 
   /**
@@ -50,6 +70,7 @@ Page({
    * 只在 blur 时把输入值落到 newTask.title，输入过程中本地保留。
    */
   onTitleBlur(e) {
+    this._draftTitle = e.detail.value;
     this.setData({ 'newTask.title': e.detail.value });
   },
 
@@ -68,14 +89,15 @@ Page({
   onTypeChange(e) {
     const idx = Number(e.detail.value);
     const type = this.data.taskTypes[idx] || '';
-    this.setData({ selectedType: type });
+    this.setData({ selectedType: type, selectedTypeIndex: idx });
   },
 
   /**
    * 确认新增任务
    */
   onConfirmAdd() {
-    const { title, enddate } = this.data.newTask;
+    const title = (this._draftTitle !== undefined ? this._draftTitle : this.data.newTask.title) || '';
+    const { enddate } = this.data.newTask;
     if (!title.trim()) {
       wx.showToast({ title: '请输入任务标题', icon: 'none' });
       return;
@@ -93,9 +115,12 @@ Page({
 
     if (res.success) {
       wx.showToast({ title: '任务创建成功', icon: 'success' });
+      this._draftTitle = '';
       this.setData({
         showAddModal: false,
         newTask: { title: '', enddate: '', taskType: '' },
+        selectedType: taskService.TASK_TYPES[0],
+        selectedTypeIndex: 0,
       });
       this.refresh();
     } else {

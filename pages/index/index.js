@@ -161,11 +161,11 @@ Page({
   },
 
   /**
-   * 进入趁热打铁（AI 阅读出题）
+   * 进入趁热打铁（练习中心）
    */
   onReadingTap() {
     wx.navigateTo({
-      url: '/pages/reading/reading',
+      url: '/pages/warmup/warmup',
     });
   },
 });

@@ -13,7 +13,7 @@
 const wordService = require('../../services/word.service');
 const userService = require('../../services/user.service');
 const wordbookService = require('../../services/wordbook.service');
-const { getLibrary } = require('../../config/libraries');
+const { getLibrary, loadLibWords } = require('../../config/libraries');
 
 // 预设学习量档位（最少 30，向上递增）
 const PRESET_OPTIONS = [30, 50, 100];
@@ -115,13 +115,19 @@ Page({
 
   /**
    * 保存学习会话快照（每次背完一个词后调用）
+   * @param {string} libType - 词库代码
    * @param {number} N - 本次生词量
    * @param {number} doneIndex - 已背到第几个（0-based）
    * @param {boolean} complete - 是否本轮完成
+   * @param {Array} words - 本轮固定词表（用于断点续背，避免重算队列错位）
    */
-  saveSession(libType, N, doneIndex, complete) {
+  saveSession(libType, N, doneIndex, complete, words) {
     const key = SESSION_KEY_PREFIX + libType;
-    wx.setStorageSync(key, { N, doneIndex, complete });
+    const prev = this.getSavedSession(libType) || {};
+    const wordRefs = Array.isArray(words)
+      ? words.map((w) => ({ word_id: w.word_id, isReview: !!w.isReview }))
+      : (prev.wordRefs || []);
+    wx.setStorageSync(key, { N, doneIndex, complete, wordRefs });
   },
 
   /**
@@ -139,34 +145,64 @@ Page({
    */
   async resumeFromIndex(N, startAt) {
     const { libType } = this.data;
-    let session = wordService.getSessionWords(libType, N);
-    if (session.words.length === 0) {
-      // 词库未就绪（分包异步加载中）→ 等待加载完成后重试
-      await wordService.ensureWordLib(libType);
-      session = wordService.getSessionWords(libType, N);
+    const saved = this.getSavedSession(libType);
+    let words = [];
+    let reviewCount = 0;
+    let progressDenominator = 0;
+
+    if (saved && Array.isArray(saved.wordRefs) && saved.wordRefs.length > 0) {
+      let allWords = loadLibWords(libType);
+      if (allWords.length === 0) {
+        await wordService.ensureWordLib(libType);
+        allWords = loadLibWords(libType);
+      }
+      const wordMap = {};
+      allWords.forEach((w) => {
+        wordMap[w.word_id] = w;
+      });
+      words = saved.wordRefs
+        .map((ref) => {
+          const item = wordMap[ref.word_id];
+          return item ? { ...item, isReview: !!ref.isReview } : null;
+        })
+        .filter(Boolean);
+      reviewCount = words.filter((w) => w.isReview).length;
+      progressDenominator = words.length;
+    } else {
+      let session = wordService.getSessionWords(libType, N);
+      if (session.words.length === 0) {
+        // 词库未就绪（分包异步加载中）→ 等待加载完成后重试
+        await wordService.ensureWordLib(libType);
+        session = wordService.getSessionWords(libType, N);
+      }
+      words = session.words;
+      reviewCount = session.reviewCount;
+      progressDenominator = session.progressDenominator;
     }
-    if (session.words.length === 0) {
+
+    if (words.length === 0) {
       // 词库加载失败（分包下载/数据异常）→ 提示并回选择页，不进入完成态
       wx.showToast({ title: '词库加载失败，请重试', icon: 'none' });
       this.setData({ sessionReady: false });
       return;
     }
-    const words = session.words;
-    const currentWord = words[startAt] ? { ...words[startAt] } : null;
+
+    this._sessionWords = words.slice();
+    const currentWord = this._sessionWords[startAt] ? { ...this._sessionWords[startAt] } : null;
 
     this.setData({
       currentWord,
       expanded: false,
       currentIndex: startAt,
-      totalInSession: session.total,
+      totalInSession: this._sessionWords.length,
       sessionNewCount: N,
-      sessionReviewCount: session.reviewCount,
-      sessionProgressDenominator: session.progressDenominator,
+      sessionReviewCount: reviewCount,
+      sessionProgressDenominator: progressDenominator,
       sessionComplete: false,
       sessionStartTime: Date.now(),
       feedback: '',
       wordbookHint: currentWord
-        ? `继续学习（已背 ${startAt} / ${session.total}）`
+        ? `继续学习（已背 ${startAt} / ${this._sessionWords.length}）`
         : '',
     });
 
@@ -230,8 +266,12 @@ Page({
       wx.showToast({ title: '请选择学习量', icon: 'none' });
       return;
     }
-    // 保存为默认值
-    userService.setDailyNewCount(N);
+    // 保存为默认值并校验范围
+    const res = userService.setDailyNewCount(N);
+    if (!res.success) {
+      wx.showToast({ title: res.message, icon: 'none' });
+      return;
+    }
     this.setData({ dailyNewCount: N });
 
     // 取会话词（词库未就绪时 loadStudyWords 内部会等待后重试）
@@ -257,9 +297,11 @@ Page({
       return;
     }
 
+    this._sessionWords = session.words.slice();
+
     this.setData({
       sessionReady: true,
-      currentWord: session.words[0] ? { ...session.words[0] } : null,
+      currentWord: this._sessionWords[0] ? { ...this._sessionWords[0] } : null,
       expanded: false,
       currentIndex: 0,
       totalInSession: session.total,
@@ -276,8 +318,8 @@ Page({
 
     // 开始新会话，清掉旧的快照（本次从头背）
     this.clearSavedSession(libType);
-    // 保存本次会话起点（doneIndex=0 表示还没背完第一个）
-    this.saveSession(libType, NNum, 0, false);
+    // 保存本次会话起点与固定词表（doneIndex=0 表示还没背完第一个）
+    this.saveSession(libType, NNum, 0, false, this._sessionWords);
   },
 
   /**
@@ -299,22 +341,24 @@ Page({
       return;
     }
 
+    this._reviewWords = words.map((w) => ({
+      word_id: w.word_id,
+      word_en: w.word_en,
+      word_zh: w.word_zh,
+      syllable: w.syllable,
+      phrase: w.phrase,
+      lib_type: libType,
+    }));
+
     this.setData({
       sessionReady: true,
-      currentWord: words[0] ? {
-        word_id: words[0].word_id,
-        word_en: words[0].word_en,
-        word_zh: words[0].word_zh,
-        syllable: words[0].syllable,
-        phrase: words[0].phrase,
-        lib_type: libType,
-      } : null,
+      currentWord: this._reviewWords[0] ? { ...this._reviewWords[0] } : null,
       expanded: false,
       currentIndex: 0,
-      totalInSession: words.length,
-      progress: { learnedCount: words.length, total: words.length },
+      totalInSession: this._reviewWords.length,
+      progress: { learnedCount: this._reviewWords.length, total: this._reviewWords.length },
       feedback: '',
-      wordbookHint: words.length > 0 ? `复习 ${words.length} 个生词` : '',
+      wordbookHint: this._reviewWords.length > 0 ? `复习 ${this._reviewWords.length} 个生词` : '',
       sessionStartTime: Date.now(),
     });
   },
@@ -376,22 +420,34 @@ Page({
     const nextIndex = currentIndex + 1;
 
     if (isReviewMode) {
-      // 纯复习模式：重新取生词本（「认识」会移除当前词）
-      const remaining = wordbookService.getWordbook(libType);
-      if (remaining.words.length > 0) {
+      // 纯复习模式：使用本轮固定复习队列（「认识」出队，「不认识」放到队尾稍后重现，避免死循环）
+      if (!Array.isArray(this._reviewWords)) {
+        const remaining = wordbookService.getWordbook(libType);
+        this._reviewWords = remaining.words.map((w) => ({
+          word_id: w.word_id,
+          word_en: w.word_en,
+          word_zh: w.word_zh,
+          syllable: w.syllable,
+          phrase: w.phrase,
+          lib_type: libType,
+        }));
+      }
+
+      if (result === 'known') {
+        this._reviewWords.shift();
+      } else if (this._reviewWords.length > 1) {
+        this._reviewWords.push(this._reviewWords.shift());
+      } else if (this._reviewWords.length === 1) {
+        feedback = '已保留在生词本，再记一次 📖';
+      }
+
+      if (this._reviewWords.length > 0) {
+        const nextIdx = Math.max(0, totalInSession - this._reviewWords.length);
         this.setData({
-          currentWord: {
-            word_id: remaining.words[0].word_id,
-            word_en: remaining.words[0].word_en,
-            word_zh: remaining.words[0].word_zh,
-            syllable: remaining.words[0].syllable,
-            phrase: remaining.words[0].phrase,
-            lib_type: libType,
-          },
+          currentWord: { ...this._reviewWords[0] },
           expanded: false,
           feedback,
-          currentIndex: 0,
-          totalInSession: remaining.words.length,
+          currentIndex: nextIdx,
           sessionStartTime: Date.now(),
         });
       } else {
@@ -407,9 +463,10 @@ Page({
         });
       }
     } else {
-      // 混合会话（生词 + 复习）：按会话队列推进
+      // 混合会话（生词 + 复习）：从本轮固定词表直接取下一词，避免重算队列导致跳词
       const N = this.data.sessionNewCount || this.data.dailyNewCount || 30;
-      if (nextIndex >= totalInSession || totalInSession === 0) {
+      const words = Array.isArray(this._sessionWords) ? this._sessionWords : [];
+      if (nextIndex >= totalInSession || totalInSession === 0 || nextIndex >= words.length) {
         // 本轮完成
         this.setData({
           currentWord: null,
@@ -423,9 +480,7 @@ Page({
         // 完成 → 清除快照，下次进来重新选择
         this.clearSavedSession(libType);
       } else {
-        // 重新取会话词，跳到 nextIndex
-        const session = wordService.getSessionWords(libType, N);
-        const nextWord = session.words[nextIndex] || null;
+        const nextWord = words[nextIndex] ? { ...words[nextIndex] } : null;
         if (nextWord) {
           this.setData({
             currentWord: nextWord,
@@ -435,7 +490,7 @@ Page({
             sessionStartTime: Date.now(),
           });
           // 保存快照：已背 nextIndex 个，下次进来从 nextIndex 续背
-          this.saveSession(libType, N, nextIndex, false);
+          this.saveSession(libType, N, nextIndex, false, words);
         } else {
           this.setData({
             currentWord: null,
