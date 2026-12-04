@@ -123,11 +123,13 @@ function buildBadgeContext() {
   const userTable = storage.getBizTable('user');
   const user = userTable.find((u) => u.user_id === userId);
 
-  // 累计打卡天数：从 study_record 提取唯一日期数
-  const studyRecords = storage.getBizTable('studyRecord');
-  const userRecords = studyRecords.filter((r) => r.user_id === userId);
-  const dateSet = new Set(userRecords.map((r) => r.study_date).filter(Boolean));
-  const totalCheckinDays = dateSet.size;
+  // 累计打卡天数：按真实打卡日期列表去重计数（兼容老数据）
+  let totalCheckinDays = 0;
+  if (user && Array.isArray(user.checkin_dates) && user.checkin_dates.length > 0) {
+    totalCheckinDays = new Set(user.checkin_dates.filter(Boolean)).size;
+  } else if (user && user.last_checkin_date) {
+    totalCheckinDays = 1;
+  }
 
   // 生词总数
   const wordbook = storage.getBizTable('wordbook');

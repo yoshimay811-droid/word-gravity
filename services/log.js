@@ -117,7 +117,8 @@ function evaluateExtremeFast({ userId, libType, stayMs, isReview, result }) {
   const fastCards = userTodayRecords.filter((r) => r.stay_ms < rules.minStayMs).length;
   const fastRatio = totalCards > 0 ? fastCards / totalCards : 0;
 
-  const triggered = fastRatio >= rules.extremeFastRatio;
+  // 至少累计 5 张卡片才参与极速刷比例判定，避免首张卡片误触发
+  const triggered = totalCards >= 5 && fastRatio >= rules.extremeFastRatio;
   const enforce = rules.extreme_fast.enforce;
 
   return {

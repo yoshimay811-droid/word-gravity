@@ -33,6 +33,7 @@ const { seededShuffle } = require('../utils/shuffle');
 // 词库映射从统一配置源动态构建（新增词库只需改 config/libraries.js）
 const { buildWordLibs, loadLibWords, getLibrary } = require('../config/libraries');
 const WORD_LIBS = buildWordLibs();
+const MAX_STUDY_RECORDS = 3000;
 
 /**
  * 本地日期字符串 YYYY-MM-DD（作为乱序种子的一部分，保证当天队列稳定）
@@ -100,8 +101,8 @@ function submitWordResult({ wordId, result, isReview, stayMs, libType, sessionId
     wordbook.splice(wbIndex, 1);
     storage.setBizTable('wordbook', wordbook);
     removedFromWordbook = true;
-  } else if (result === 'known' && wbIndex !== -1) {
-    // 认识且在生词本中（复习模式）→ 更新 review_count
+  } else if (result === 'unknown' && wbIndex !== -1) {
+    // 仍点击「不认识」且已在生词本中 → 更新 review_count
     wordbook[wbIndex].review_count += 1;
     wordbook[wbIndex].last_review_at = now;
     storage.setBizTable('wordbook', wordbook);
@@ -147,6 +148,9 @@ function submitWordResult({ wordId, result, isReview, stayMs, libType, sessionId
     stay_ms: stayMs,
     study_date: dateStr,
   });
+  if (studyRecords.length > MAX_STUDY_RECORDS) {
+    studyRecords.splice(0, studyRecords.length - MAX_STUDY_RECORDS);
+  }
   storage.setBizTable('studyRecord', studyRecords);
 
   // 4. 更新用户最后学习日期
@@ -157,9 +161,9 @@ function submitWordResult({ wordId, result, isReview, stayMs, libType, sessionId
     storage.setBizTable('user', userTable);
   }
 
-  // 5. 风控判定（默认只记录，不拦截）
+  // 5. 风控判定（默认只记录，不拦截；多个风控同时触发时全部记录，互不覆盖）
   const session = sessionId || `sess_${userId}_${now}`;
-  let riskResult = { triggered: false, type: 'normal', detail: {} };
+  const triggeredRisks = [];
 
   // 规则 A：极速刷操作判定
   const extremeFastResult = logService.evaluateExtremeFast({
@@ -170,22 +174,24 @@ function submitWordResult({ wordId, result, isReview, stayMs, libType, sessionId
     result,
   });
   if (extremeFastResult.triggered) {
-    riskResult = {
+    triggeredRisks.push({
       triggered: true,
       type: 'extreme_fast',
       detail: extremeFastResult.detail,
-    };
+    });
   }
 
   // 规则 B：复习薅激励判定
   const reviewOnlyResult = logService.evaluateReviewOnly(userId);
   if (reviewOnlyResult.triggered) {
-    riskResult = {
+    triggeredRisks.push({
       triggered: true,
       type: 'review_only',
       detail: reviewOnlyResult.detail,
-    };
+    });
   }
+
+  const riskResult = triggeredRisks[0] || { triggered: false, type: 'normal', detail: {} };
 
   // 6. 写行为日志
   const logResult = logService.writeStudyLog({
@@ -198,21 +204,22 @@ function submitWordResult({ wordId, result, isReview, stayMs, libType, sessionId
     result,
   });
 
-  // 如果有风控触发，额外写一条风控日志
-  if (riskResult.triggered) {
+  // 如果有风控触发，为每一项触发的规则写一条风控日志
+  triggeredRisks.forEach((risk) => {
     logService.writeRiskLog({
       userId,
       sessionId: session,
-      ruleType: riskResult.type,
-      detail: riskResult.detail,
+      ruleType: risk.type,
+      detail: risk.detail,
     });
-  }
+  });
 
   return {
     success: true,
     addedToWordbook,
     removedFromWordbook,
     riskResult,
+    risks: triggeredRisks,
     logId: logResult.logId,
   };
 }

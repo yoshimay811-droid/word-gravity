@@ -181,6 +181,9 @@ function setCurrentLib(libType) {
  */
 function addStars(count) {
   const { user } = initUser();
+  if (typeof count !== 'number' || !Number.isFinite(count) || count <= 0) {
+    return { success: false, newStarCount: user.star_count, message: '无效的星星数量' };
+  }
   user.star_count = Math.round((user.star_count + count) * 100) / 100;
 
   const userTable = storage.getBizTable('user');
@@ -190,7 +193,7 @@ function addStars(count) {
     storage.setBizTable('user', userTable);
   }
 
-  return { success: true, newStarCount: user.star_count };
+  return { success: true, newStarCount: user.star_count, message: '' };
 }
 
 /**
@@ -200,6 +203,9 @@ function addStars(count) {
  */
 function subtractStars(count) {
   const { user } = initUser();
+  if (typeof count !== 'number' || !Number.isFinite(count) || count <= 0) {
+    return { success: false, newStarCount: user.star_count, message: '无效的星星数量' };
+  }
   const newCount = Math.round((user.star_count - count) * 100) / 100;
 
   if (newCount < 0) {

@@ -136,6 +136,12 @@ function checkin() {
   user.continue_checkin_days = continueDays;
   user.star_count = Math.round((user.star_count + gainedStar) * 100) / 100;
   user.last_checkin_date = todayStr;
+  if (!Array.isArray(user.checkin_dates)) {
+    user.checkin_dates = [];
+  }
+  if (!user.checkin_dates.includes(todayStr)) {
+    user.checkin_dates.push(todayStr);
+  }
   storage.setBizTable('user', userTable);
 
   // 写行为日志

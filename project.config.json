@@ -7,6 +7,7 @@
       { "type": "folder", "value": "scripts" },
       { "type": "folder", "value": ".agnes" },
       { "type": "folder", "value": ".github" },
+      { "type": "folder", "value": "pages/logs" },
       { "type": "file", "value": "关键代码.docx" },
       { "type": "file", "value": "测试报告.docx" },
       { "type": "file", "value": "设计文档.docx" },

@@ -49,11 +49,10 @@ Page({
   },
 
   /**
-   * 切换词库 tab
+   * 切换词库 tab（仅切换生词本展示，不改动当前激活背诵词库）
    */
   onTabChange(e) {
     const libCode = e.currentTarget.dataset.lib;
-    userService.setCurrentLib(libCode);
     this.setData({ currentLib: libCode });
     this.refresh();
   },

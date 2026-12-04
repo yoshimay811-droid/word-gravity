@@ -20,8 +20,10 @@ const MS_PER_DAY = 1000 * 60 * 60 * 24;
  * @returns {number} 毫秒时间戳（当天 0 点）
  */
 function parseDateMidnight(dateStr) {
+  if (!dateStr || typeof dateStr !== 'string') return NaN;
   // 手动解析避免时区问题
   const parts = dateStr.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return NaN;
   const year = parts[0];
   const month = parts[1] - 1;
   const day = parts[2];
@@ -57,23 +59,27 @@ function calcGravity(task) {
   const todayStr = getTodayStr();
   const todayMs = parseDateMidnight(todayStr);
   const endMs = parseDateMidnight(task.enddate);
+  if (Number.isNaN(endMs)) {
+    return { gravity: 0, status: '进行中', remainDays: 0 };
+  }
 
   // 剩余天数（自然日差）
   const remainDays = Math.round((endMs - todayMs) / MS_PER_DAY);
 
   if (remainDays > 0) {
-    // 总可用天数 = max(endDate - 创建日期, 1)
-    const createMs = task.create_time || Date.now();
+    // 将创建时间戳归一化为创建当日 0 点，避免晚上创建导致 totalDays < remainDays
+    const cd = new Date(task.create_time || Date.now());
+    const createDayMs = new Date(cd.getFullYear(), cd.getMonth(), cd.getDate()).getTime();
     const totalDays = Math.max(
-      Math.round((endMs - createMs) / MS_PER_DAY),
+      Math.round((endMs - createDayMs) / MS_PER_DAY),
+      remainDays,
       1
     );
-    // 重力 = 100 × 已流逝天数占比（创建当天即有基础重力，越接近截止越接近 100）
-    // 公式：100 × (totalDays - remainDays + 1) / totalDays
-    // - 创建当天（remainDays === totalDays）→ 100 / totalDays（>0，有可感知的重力）
-    // - 剩余 1 天 → 100
-    // - 下限 1，避免出现 0%「无重力」观感
-    const gravity = Math.max(1, Math.round((100 * (totalDays - remainDays + 1)) / totalDays));
+    // 重力 = 100 × 已流逝天数占比（保留 1..99 区间，100 留给当天到期与已逾期）
+    const gravity = Math.min(
+      99,
+      Math.max(1, Math.round((100 * (totalDays - remainDays + 1)) / (totalDays + 1)))
+    );
     return { gravity, status: '进行中', remainDays };
   } else if (remainDays === 0) {
     // 当天到期

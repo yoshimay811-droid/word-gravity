@@ -31,14 +31,15 @@ Component({
 
   observers: {
     'starCount': function (starCount) {
-      const total = starCount || 0;
-      const fullStars = Math.floor(total);
-      const halfStar = total % 1 >= 0.5;
-      const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+      const total = Number(starCount) || 0;
+      const capped = Math.min(5, Math.max(0, total));
+      const fullStars = Math.floor(capped);
+      const halfStar = capped < 5 && (capped % 1 >= 0.5);
+      const emptyStars = Math.max(0, 5 - fullStars - (halfStar ? 1 : 0));
       this.setData({
-        fullStars: Math.min(fullStars, 5),
+        fullStars,
         halfStar,
-        emptyStars: Math.max(0, emptyStars),
+        emptyStars,
       });
     },
   },

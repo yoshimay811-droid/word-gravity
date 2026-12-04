@@ -5,6 +5,7 @@
 const userService = require('../../services/user.service');
 const checkinService = require('../../services/checkin.service');
 const statsService = require('../../services/stats.service');
+const rules = require('../../config/rules');
 
 Page({
   data: {
@@ -32,7 +33,10 @@ Page({
     const todayStr = new Date();
     const dateStr = `${todayStr.getFullYear()}-${String(todayStr.getMonth() + 1).padStart(2, '0')}-${String(todayStr.getDate()).padStart(2, '0')}`;
     const todayChecked = user.lastCheckinDate === dateStr;
-    const canCheckin = user.lastStudyDate === dateStr && !todayChecked;
+    const todayValidCount = checkinService.getTodayValidWordCount(user.userId);
+    const canCheckin = user.lastStudyDate === dateStr
+      && !todayChecked
+      && todayValidCount >= rules.minValidWordsPerCheckin;
 
     this.setData({
       user,

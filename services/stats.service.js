@@ -30,26 +30,30 @@ function getStats() {
   const userTable = storage.getBizTable('user');
   const user = userTable.find((u) => u.user_id === userId);
 
-  // 打卡日历：从 study_record 中提取有学习记录的日期（近似打卡日期）
+  // 打卡日历：仅记录真实打卡日期（兼容老数据回退 last_checkin_date）
+  let checkinCalendar = [];
+  if (user && Array.isArray(user.checkin_dates) && user.checkin_dates.length > 0) {
+    checkinCalendar = Array.from(new Set(user.checkin_dates.filter(Boolean))).sort();
+  } else if (user && user.last_checkin_date) {
+    checkinCalendar = [user.last_checkin_date];
+  }
+
+  // 各词库背词量与累计背词量（按 word_id 去重，避免复习或重复刷词导致进度虚高）
   const studyRecords = storage.getBizTable('studyRecord');
   const userRecords = studyRecords.filter((r) => r.user_id === userId);
-  const checkinSet = new Set();
-  userRecords.forEach((r) => {
-    if (r.study_date) checkinSet.add(r.study_date);
-  });
-  const checkinCalendar = Array.from(checkinSet).sort();
-
-  // 累计背词量
-  const totalWordsLearned = userRecords.length;
-
-  // 各词库背词量（动态初始化，新增词库自动生效）
   const { getLibraryCodes } = require('../config/libraries');
-  const wordsByLib = {};
-  getLibraryCodes().forEach((code) => { wordsByLib[code] = 0; });
+  const libWordSets = {};
+  getLibraryCodes().forEach((code) => { libWordSets[code] = new Set(); });
   userRecords.forEach((r) => {
-    if (wordsByLib[r.lib_type] !== undefined) {
-      wordsByLib[r.lib_type]++;
+    if (r.word_id && libWordSets[r.lib_type] !== undefined) {
+      libWordSets[r.lib_type].add(r.word_id);
     }
+  });
+  const wordsByLib = {};
+  let totalWordsLearned = 0;
+  Object.keys(libWordSets).forEach((code) => {
+    wordsByLib[code] = libWordSets[code].size;
+    totalWordsLearned += libWordSets[code].size;
   });
 
   // 生词总数
