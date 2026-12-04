@@ -61,6 +61,25 @@ async function getTodayWords() {
 }
 
 /**
+ * 从当日已学词列表中随机抽取最多 maxCount 个词（Fisher-Yates 洗牌）
+ * 保证每次生成/「再生成」都从今天学过的全部词汇里随机抽词，而不是总取前几个固定词
+ * @param {Array} words
+ * @param {number} maxCount
+ * @returns {Array}
+ */
+function sampleRandomWords(words, maxCount) {
+  if (!Array.isArray(words) || words.length === 0) return [];
+  const arr = words.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+  return arr.slice(0, maxCount);
+}
+
+/**
  * 请求后端生成阅读材料；后端不可达时退回内置文章，保证离线可演示
  * @param {Array} words - 当日已学词 [{word_en, word_zh}]
  * @param {string} libName - 词库等级名
@@ -74,7 +93,7 @@ async function fetchReading(words, libName) {
   }
 
   try {
-    const payloadWords = (words || []).slice(0, 15);
+    const payloadWords = sampleRandomWords(words, 10);
     return await api.request('/api/generate-reading', 'POST', { words: payloadWords, libName });
   } catch (err) {
     console.warn('[reading] 生成失败，回退内置文章:', err && (err.message || err));
@@ -85,4 +104,5 @@ async function fetchReading(words, libName) {
 module.exports = {
   getTodayWords,
   fetchReading,
+  sampleRandomWords,
 };

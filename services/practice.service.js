@@ -8,6 +8,7 @@
 
 const api = require('../utils/api');
 const offline = require('./offline.practice');
+const { sampleRandomWords } = require('./reading.service');
 
 /**
  * 请求后端生成练习，失败则回退离线题库
@@ -24,8 +25,8 @@ async function fetchExercise(type, words, libName) {
   }
 
   try {
-    // 语法练习分两段生成，给足超时；限制词数避免请求体过大导致超时
-    const payloadWords = (words || []).slice(0, 15);
+    // 语法练习分两段生成，给足超时；每次从今日已学全部词中随机抽取，避免总是前几个固定词
+    const payloadWords = sampleRandomWords(words, 12);
     return await api.request('/api/generate-exercise', 'POST', { type, words: payloadWords, libName }, 100000);
   } catch (err) {
     console.warn('[practice] 生成失败，回退离线题库:', type, err && (err.message || err));
