@@ -103,6 +103,7 @@ Page({
   },
 
   onRegenerate() {
+    if (this.data.loading) return;
     this.init();
   },
 });

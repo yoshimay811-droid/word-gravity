@@ -46,7 +46,11 @@ function get(key) {
  * @param {Array|Object} value - 数据
  */
 function set(key, value) {
-  wx.setStorageSync(key, value);
+  try {
+    wx.setStorageSync(key, value);
+  } catch (err) {
+    console.warn('[storage] 写入失败:', key, err && (err.errMsg || err.message || err));
+  }
 }
 
 /**

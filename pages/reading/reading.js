@@ -94,6 +94,7 @@ Page({
    * 重新生成一篇
    */
   onRegenerate() {
+    if (this.data.loading) return;
     this.init();
   },
 });

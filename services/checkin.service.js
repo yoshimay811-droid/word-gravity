@@ -109,7 +109,16 @@ function checkin() {
     const lastMs = parseLocalDate(user.last_checkin_date);
     const todayMs = parseLocalDate(todayStr);
     const diffDays = Math.round((todayMs - lastMs) / (1000 * 60 * 60 * 24));
-    continueDays = diffDays <= 1 ? user.continue_checkin_days + 1 : 1;
+    if (diffDays < 0) {
+      return {
+        success: false,
+        message: '设备时间异常，无法打卡',
+        continueDays: user.continue_checkin_days,
+        starCount: user.star_count,
+        gainedStar: 0,
+      };
+    }
+    continueDays = diffDays === 1 ? user.continue_checkin_days + 1 : 1;
   } else {
     continueDays = 1;
   }

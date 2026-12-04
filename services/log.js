@@ -26,6 +26,9 @@
 const storage = require('../utils/storage');
 const rules = require('../config/rules');
 
+// 行为日志单 key 上限保护（防止长期积累超过微信 1MB 单 key 限制）
+const MAX_BEHAVIOR_LOGS = 500;
+
 /**
  * 生成日志唯一 id
  * @returns {string}
@@ -59,6 +62,9 @@ function writeStudyLog({ userId, sessionId, libType, wordId, stayMs, isReview, r
   };
 
   logs.push(logEntry);
+  if (logs.length > MAX_BEHAVIOR_LOGS) {
+    logs.splice(0, logs.length - MAX_BEHAVIOR_LOGS);
+  }
   storage.setBehaviorLog(logs);
 
   return { success: true, logId };
@@ -84,6 +90,9 @@ function writeRiskLog({ userId, sessionId, ruleType, detail }) {
   };
 
   logs.push(logEntry);
+  if (logs.length > MAX_BEHAVIOR_LOGS) {
+    logs.splice(0, logs.length - MAX_BEHAVIOR_LOGS);
+  }
   storage.setBehaviorLog(logs);
 
   return { success: true, logId };
