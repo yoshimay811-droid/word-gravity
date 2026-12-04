@@ -1,17 +1,10 @@
 {
   "description": "word-gravity 项目配置",
+  "miniprogramRoot": "miniprogram/",
   "packOptions": {
     "ignore": [
-      { "type": "folder", "value": "docs" },
-      { "type": "folder", "value": "server" },
-      { "type": "folder", "value": "scripts" },
-      { "type": "folder", "value": ".agnes" },
-      { "type": "folder", "value": ".github" },
-      { "type": "file", "value": "关键代码.docx" },
-      { "type": "file", "value": "测试报告.docx" },
-      { "type": "file", "value": "设计文档.docx" },
-      { "type": "file", "value": "移动项目开发-期末考核要求-2026-2027-1.pdf" },
-      { "type": "file", "value": "README.md" }
+      { "type": "file", "value": "assets/tabbar/README.md" },
+      { "type": "file", "value": "wordlib/README.md" }
     ]
   },
   "setting": {

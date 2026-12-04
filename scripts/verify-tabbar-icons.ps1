@@ -6,7 +6,7 @@ $expected = @(
   'gravity.png','gravity-active.png',
   'stats.png','stats-active.png'
 )
-$dir = 'D:\移动项目开发\word-gravity\assets\tabbar'
+$dir = Join-Path $PSScriptRoot '..\miniprogram\assets\tabbar'
 
 Write-Host '=== 目录现有文件 ==='
 Get-ChildItem $dir -File | Select-Object Name, Length | Format-Table -AutoSize

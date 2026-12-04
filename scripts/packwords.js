@@ -12,7 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..', 'miniprogram');
 const SRC = path.join(ROOT, 'wordlib');
 const BACKUP = 'C:\\Users\\29413\\AppData\\Local\\Doubao\\User Data\\Default\\.doubao\\agent_mode\\workspace\\wordlib-origin';
 

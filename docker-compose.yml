@@ -1,9 +1,12 @@
 services:
   api:
-    build: .
+    build: ./server
     container_name: word-gravity-api
     ports:
       - "8000:8000"
+    env_file:
+      - path: ./server/.env
+        required: false
     environment:
       AGNES_API_KEY: "${AGNES_API_KEY:-}"
       AGNES_BASE_URL: "${AGNES_BASE_URL:-https://apihub.agnes-ai.com/v1}"

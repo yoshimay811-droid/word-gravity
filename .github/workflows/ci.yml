@@ -1,5 +1,5 @@
 # word-gravity CI
-# 基础 CI：Node 语法检查 + Python 语法检查 + 文件结构校验
+# 基础 CI：Node 语法检查 + Python 语法检查 + 分层文件结构校验
 # 运行时机：push / PR 到 main 分支
 
 name: CI
@@ -24,12 +24,12 @@ jobs:
         with:
           node-version: '18'
 
-      # 对 services/、utils/、config/、scripts/ 下的 .js 文件做语法检查
-      # 微信小程序 pages/ 与 components/ 使用了 wx 与 Page/Component 注册函数，由微信开发者工具编译校验
-      - name: JS 语法检查（services / utils / config / scripts）
+      # 对 miniprogram/services、miniprogram/utils、miniprogram/config、scripts 下的 .js 文件做语法检查
+      # 小程序 pages/ 与 components/ 使用了 wx 与 Page/Component 注册函数，由微信开发者工具编译校验
+      - name: JS 语法检查（miniprogram & scripts）
         run: |
           set -e
-          for dir in services utils config scripts; do
+          for dir in miniprogram/services miniprogram/utils miniprogram/config scripts; do
             echo "=== 检查 $dir/ ==="
             find "$dir" -name '*.js' -type f | while read -r file; do
               echo "  检查 $file"
@@ -52,12 +52,12 @@ jobs:
       - name: 检出代码
         uses: actions/checkout@v4
 
-      - name: 校验目录结构
+      - name: 校验分层目录结构
         run: |
           set -e
 
-          echo "=== 校验顶层目录 ==="
-          for dir in .github/workflows assets/tabbar components config docs pages scripts server services utils wordlib wordlib2 wordlib3; do
+          echo "=== 校验仓库顶层目录 ==="
+          for dir in .github/workflows docs miniprogram scripts server; do
             if [ -d "$dir" ]; then
               echo "  ✅ $dir"
             else
@@ -67,11 +67,29 @@ jobs:
           done
 
           echo "=== 校验根文件 ==="
-          for file in .gitignore LICENSE README.md app.js app.json app.wxss project.config.json sitemap.json; do
+          for file in .gitignore LICENSE README.md docker-compose.yml project.config.json; do
             if [ -f "$file" ]; then
               echo "  ✅ $file"
             else
               echo "  ❌ 缺少文件: $file"
+              exit 1
+            fi
+          done
+
+          echo "=== 校验 miniprogram/ 子目录与入口文件 ==="
+          for dir in assets/tabbar components config pages services utils wordlib wordlib2 wordlib3; do
+            if [ -d "miniprogram/$dir" ]; then
+              echo "  ✅ miniprogram/$dir"
+            else
+              echo "  ❌ 缺少 miniprogram/$dir"
+              exit 1
+            fi
+          done
+          for file in app.js app.json app.wxss sitemap.json; do
+            if [ -f "miniprogram/$file" ]; then
+              echo "  ✅ miniprogram/$file"
+            else
+              echo "  ❌ 缺少 miniprogram/$file"
               exit 1
             fi
           done
@@ -86,20 +104,20 @@ jobs:
             fi
           done
 
-          echo "=== 校验 services/ ==="
+          echo "=== 校验 miniprogram/services/ ==="
           for f in log.js checkin.service.js study.service.js user.service.js task.service.js stats.service.js word.service.js wordbook.service.js reading.service.js practice.service.js offline.practice.js shop.js; do
-            if [ -f "services/$f" ]; then
-              echo "  ✅ services/$f"
+            if [ -f "miniprogram/services/$f" ]; then
+              echo "  ✅ miniprogram/services/$f"
             else
-              echo "  ❌ 缺少 services/$f"
+              echo "  ❌ 缺少 miniprogram/services/$f"
               exit 1
             fi
           done
 
-          echo "=== 校验 pages/ ==="
+          echo "=== 校验 miniprogram/pages/ ==="
           for page in index lib-select study checkin wordbook gravity stats shop reading warmup exercise; do
             for ext in js wxml wxss json; do
-              f="pages/$page/$page.$ext"
+              f="miniprogram/pages/$page/$page.$ext"
               if [ -f "$f" ]; then
                 echo "  ✅ $f"
               else
@@ -109,10 +127,10 @@ jobs:
             done
           done
 
-          echo "=== 校验 components/ ==="
+          echo "=== 校验 miniprogram/components/ ==="
           for comp in word-card checkin-calendar task-card star-bar progress-bar; do
             for ext in js wxml wxss json; do
-              f="components/$comp/$comp.$ext"
+              f="miniprogram/components/$comp/$comp.$ext"
               if [ -f "$f" ]; then
                 echo "  ✅ $f"
               else
@@ -122,9 +140,14 @@ jobs:
             done
           done
 
-          echo "=== 校验 app.json 页面与分包注册 ==="
+          echo "=== 校验 project.config.json 与 app.json 配置 ==="
           node -e "
-            const appJson = require('./app.json');
+            const proj = require('./project.config.json');
+            if (proj.miniprogramRoot !== 'miniprogram/') {
+              console.error('  ❌ project.config.json 缺少 miniprogramRoot: miniprogram/');
+              process.exit(1);
+            }
+            const appJson = require('./miniprogram/app.json');
             const pages = appJson.pages || [];
             const expectedPages = [
               'pages/index/index',
@@ -152,25 +175,18 @@ jobs:
                 process.exit(1);
               }
             });
-            console.log('  ✅ app.json 11 个页面与 3 个词库分包注册完整');
-          "
-
-          echo "=== 校验 app.json tabBar ==="
-          node -e "
-            const appJson = require('./app.json');
             if (!appJson.tabBar || !appJson.tabBar.list || appJson.tabBar.list.length !== 4) {
               console.error('  ❌ tabBar 配置异常');
               process.exit(1);
             }
             const expectedTabs = ['pages/index/index', 'pages/wordbook/wordbook', 'pages/gravity/gravity', 'pages/stats/stats'];
             expectedTabs.forEach(t => {
-              const found = appJson.tabBar.list.find(item => item.pagePath === t);
-              if (!found) {
+              if (!appJson.tabBar.list.find(item => item.pagePath === t)) {
                 console.error('  ❌ tabBar 缺少: ' + t);
                 process.exit(1);
               }
             });
-            console.log('  ✅ tabBar 配置完整（4 项）');
+            console.log('  ✅ miniprogramRoot、11 个页面、3 个分包与 4 项 tabBar 校验通过');
           "
 
           echo ""

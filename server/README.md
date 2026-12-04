@@ -9,7 +9,7 @@
 - `exercises.py` — 练习类出题提示词、分段校验与本地降级（语义 / 词形 / 介词 / 拼写）
 - `prompts.py` — 阅读出题提示词与输出结构约定
 - `sample.py` — 阅读的本地降级样例
-- `Dockerfile` / `.dockerignore` / `docker-compose.yml` — 容器化部署配置（不打包 `.env`）
+- `Dockerfile` / `.dockerignore` — 容器化构建配置（编排文件 `docker-compose.yml` 位于仓库根目录，不打包 `.env`）
 - `.env.example` — 环境变量模板（提交进仓库）
 - `.env` — 真实密钥（已被 git 忽略，严禁提交）
 
@@ -28,10 +28,9 @@ copy .env.example .env
 
 ## Docker 启动（跨机部署 / 期末核验推荐）
 
-在 `server/` 目录下执行（自动读取同目录 `.env` 注入密钥；即使没有 `.env` 也可直接启动，AI 不可用时自动降级到本地样例）：
+在仓库根目录下执行（会自动读取 `server/.env` 注入密钥；即使没有 `.env` 也可直接启动，AI 不可用时自动降级到本地样例）：
 
 ```powershell
-cd server
 docker compose up -d --build
 ```
 
@@ -133,7 +132,7 @@ docker run -d --name word-gravity-api -p 8000:8000 word-gravity-server
 ## 小程序演示注意事项
 
 - 开发者工具详情页勾选「不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」。
-- 后端需在本机保持运行，模拟器通过 `http://127.0.0.1:8000` 访问（见 `utils/api.js` 的 `BASE_URL`）。
+- 后端需在本机保持运行，模拟器通过 `http://127.0.0.1:8000` 访问（见 `miniprogram/utils/api.js` 的地址探测逻辑）。
 
 ## 安全约定
 

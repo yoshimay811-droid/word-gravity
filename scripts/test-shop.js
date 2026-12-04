@@ -24,7 +24,8 @@ Module._load = (function (orig) {
 // wx 全局
 global.wx = { getStorageSync: () => [], setStorageSync: () => {} };
 
-const shop = require('D:/移动项目开发/word-gravity/services/shop.js');
+const path = require('path');
+const shop = require(path.join(__dirname, '..', 'miniprogram', 'services', 'shop.js'));
 const s = shop.getSkins();
 const b = shop.getBadges();
 

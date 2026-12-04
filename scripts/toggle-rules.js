@@ -41,8 +41,8 @@
 const fs = require('fs');
 const path = require('path');
 
-// rules.js 的绝对路径（相对于项目根目录）
-const RULES_FILE = path.join(__dirname, '..', 'config', 'rules.js');
+// rules.js 的绝对路径（位于 miniprogram/config/rules.js）
+const RULES_FILE = path.join(__dirname, '..', 'miniprogram', 'config', 'rules.js');
 
 /**
  * 解析命令行参数

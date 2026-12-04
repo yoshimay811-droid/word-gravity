@@ -1,12 +1,12 @@
 # word-gravity（单词器 + 任务重力舱）
 
 > 微信小程序背单词与学习任务压力管理工具  
-> **前端**：原生微信小程序（主包 + 三分包按需异步加载，共 35,010 词）  
-> **后端**：FastAPI + Agnes AI 大模型出题服务（支持 Docker 一键部署与离线题库自动降级）
+> **前端**：原生微信小程序（`miniprogram/` 主包 + 三分包按需异步加载，共 35,010 词）  
+> **后端**：FastAPI + Agnes AI 大模型出题服务（`server/`，支持根目录 Docker Compose 一键启动与离线题库自动降级）
 
 相关文档已统一收纳至 `docs/` 与 `server/`：
 - [产品需求文档（PRD）](./docs/PRD.md) · [系统设计文档](./docs/设计文档.md) · [数据库设计](./docs/db-design.md) · [决策记录](./docs/decision-log.md) · [交付说明](./docs/交付说明.md)
-- [后端接口与 Docker 部署说明](./server/README.md)
+- [后端接口与部署说明](./server/README.md)
 
 ---
 
@@ -15,7 +15,7 @@
 - **六套分包词库切换（35,010 词）**：高考英语（3,743）、大学英语四级（4,544）、大学英语六级（3,991）、考研英语（5,047）、雅思（5,275）、英语专八（12,410）；单激活词库语义，切换时原词库进度保留冻结。
 - **卡片式背词（顺序 / 乱序）**：支持预设学习量（30 / 50 / 100）与自定义（1–999），提供「按顺序」与「全库洗牌乱序」两种模式，并保存学习快照支持断点续背。
 - **专属生词本**：背词中点「不认识」自动收录、点「认识」自动移出，各词库生词独立隔离，支持一键进入生词复习队列。
-- **每日打卡 + 星星商店**：满足当日有效学习门槛（默认 30 词，见 `config/rules.js`）后解锁打卡，支持连续天数统计、防时间回拨校验、打卡日历、皮肤列表与成就徽章展示。
+- **每日打卡 + 星星商店**：满足当日有效学习门槛（默认 30 词，见 `miniprogram/config/rules.js`）后解锁打卡，支持连续天数统计、防时间回拨校验、打卡日历、皮肤列表与成就徽章展示。
 - **任务重力舱**：录入考试/作业/项目截止日期，根据剩余天数动态计算 `1–100` 重力值与分级渐变色，逾期任务高亮提醒，完成后退出重力计算。
 - **学习轨迹**：汇总累计背词数（按 `word_id` 去重）、各词库进度分布、生词资产与打卡日历。
 - **趁热打铁 · AI 拓展练习中心**：从当日全部已学词汇中随机抽词，结合 FastAPI 后端调用大模型现场生成 **阅读理解（4 题）**、**语义选词（6 题）**、**语法练习（词形变化 + 介词填空 5 题）**、**拼写辨析（6 题）**；后端未启动或网络异常时自动切换本地词库即时生成**离线题库**，保证全流程不白屏、不断档。
@@ -24,28 +24,25 @@
 
 ## 📐 包体积与分包说明（微信真机调试无压力）
 
-微信小程序限制**单分包 / 主包 ≤ 2 MB、总包体积 ≤ 20 MB**。本项目已将全部词库按紧凑格式拆分至三个独立分包，主包通过 `require.async` 按需加载并缓存：
+微信小程序限制**单分包 / 主包 ≤ 2 MB、总包体积 ≤ 20 MB**。`project.config.json` 已通过 `"miniprogramRoot": "miniprogram/"` 将小程序源码独立收敛，后端、文档与脚本不参与小程序打包；全部词库按紧凑格式拆分至三个独立分包，主包通过 `require.async` 按需加载并缓存：
 
 | 包名称 | 路径 | 包含内容 | 实测体积 | 微信上限 |
 |---|---|---|---|---|
-| 主包 | `/`（排除 `docs/`、`server/`、`scripts/` 等） | 11 个页面、5 个自定义组件、服务层与工具模块 | **0.29 MB**（97 个文件） | ≤ 2.00 MB |
-| 分包 1 | `wordlib/` | 英语专八（12,410 词） | **1.49 MB** | ≤ 2.00 MB |
-| 分包 2 | `wordlib2/` | 六级 / 考研 / 雅思（14,313 词） | **1.72 MB** | ≤ 2.00 MB |
-| 分包 3 | `wordlib3/` | 高考 / 四级（8,287 词，随学习页预加载） | **1.07 MB** | ≤ 2.00 MB |
+| 主包 | `miniprogram/`（排除三个词库分包） | 11 个页面、5 个自定义组件、服务层与工具模块 | **0.29 MB**（97 个文件） | ≤ 2.00 MB |
+| 分包 1 | `miniprogram/wordlib/` | 英语专八（12,410 词） | **1.49 MB** | ≤ 2.00 MB |
+| 分包 2 | `miniprogram/wordlib2/` | 六级 / 考研 / 雅思（14,313 词） | **1.72 MB** | ≤ 2.00 MB |
+| 分包 3 | `miniprogram/wordlib3/` | 高考 / 四级（8,287 词，随学习页预加载） | **1.07 MB** | ≤ 2.00 MB |
 | **合计** | **全量小程序包** | **主包 + 三套词库分包** | **4.57 MB** | **≤ 20.00 MB** |
-
-> `docs/`、`server/`、`scripts/`、`.github/` 等仓库文档与后端源码已配置在 `project.config.json` 的 `packOptions.ignore` 中，不会打入小程序预览/真机包体积。
 
 ---
 
 ## 🚀 快速启动
 
-### 1. 启动后端服务（推荐 Docker 一键启动）
+### 1. 启动后端服务（推荐根目录 Docker 一键启动）
 
 ```powershell
-cd server
 # 可选：复制模板并填入 AGNES_API_KEY（不填也可启动，接口自动走本地样例降级）
-copy .env.example .env
+copy server\.env.example server\.env
 docker compose up -d --build
 ```
 
@@ -62,10 +59,10 @@ python -m venv .venv
 
 ### 2. 导入微信小程序
 
-1. 打开 [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)，导入项目根目录 `word-gravity`。
+1. 打开 [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)，导入项目根目录 `word-gravity`（工具会自动识别 `miniprogramRoot: "miniprogram/"`）。
 2. 右上角 **详情 → 本地设置** 勾选 **「不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」**。
 3. **模拟器调试**：默认通过 `http://127.0.0.1:8000` 访问后端。
-4. **手机真机调试**：确保手机与电脑处于同一无隔离局域网（推荐电脑连手机个人热点），在 `config/env.js` 的 `LAN_HOSTS` 中确认当前电脑局域网 IPv4，小程序会自动并发探测可用地址。
+4. **手机真机调试**：确保手机与电脑处于同一无隔离局域网（推荐电脑连手机个人热点），在 `miniprogram/config/env.js` 的 `LAN_HOSTS` 中确认当前电脑局域网 IPv4，小程序会自动并发探测可用地址。
 
 ---
 
@@ -73,47 +70,47 @@ python -m venv .venv
 
 ```text
 word-gravity/
-├── .github/workflows/ci.yml    # GitHub Actions：JS/Python 语法校验 + 项目结构校验
-├── assets/tabbar/              # 底部 4 个 tabBar 图标（普通态 + 选中态）
-├── components/                 # 5 个自定义组件（word-card / checkin-calendar / task-card / star-bar / progress-bar）
-├── config/
-│   ├── env.js                  # 后端局域网候选地址配置（真机并发探测）
-│   ├── libraries.js            # 6 套词库统一配置与分包异步加载/内存分块缓存
-│   └── rules.js                # 风控与打卡门槛配置
+├── .github/workflows/ci.yml    # GitHub Actions：JS/Python 语法校验 + 分层结构校验
 ├── docs/                       # 需求、设计、数据库、决策记录与交付说明文档
-├── pages/                      # 11 个小程序页面（首页、词库选择、背词、打卡、生词本、重力舱、学习轨迹、商店、练习中心、阅读、拓展练习）
+├── miniprogram/                # 微信小程序根目录（project.config.json -> miniprogramRoot）
+│   ├── assets/tabbar/          #   底部 4 个 tabBar 图标（普通态 + 选中态）
+│   ├── components/             #   5 个自定义组件（word-card / checkin-calendar / task-card / star-bar / progress-bar）
+│   ├── config/                 #   全局配置（env.js / libraries.js / rules.js）
+│   ├── pages/                  #   11 个小程序页面
+│   ├── services/               #   前端业务服务层（背词、生词本、打卡、重力舱、统计、商店、AI/离线出题、风控日志）
+│   ├── utils/                  #   通用工具（API 并发探测、本地存储、重力计算、日期格式化、洗牌）
+│   ├── wordlib/                #   词库分包 1（英语专八）
+│   ├── wordlib2/               #   词库分包 2（六级、考研、雅思）
+│   ├── wordlib3/               #   词库分包 3（高考、四级）
+│   └── app.js / app.json / app.wxss / sitemap.json
 ├── scripts/                    # 词库压缩打包、规则开关、日志归档与校验脚本
-├── server/                     # FastAPI 后端 + Docker 部署配置（Dockerfile / docker-compose.yml）
-├── services/                   # 前端业务服务层（背词、生词本、打卡、任务重力、统计、商店、AI/离线出题、风控日志）
-├── utils/                      # 通用工具（API 探测重连、本地存储、重力计算、日期格式化、洗牌）
-├── wordlib/                    # 词库分包 1（英语专八）
-├── wordlib2/                   # 词库分包 2（六级、考研、雅思）
-├── wordlib3/                   # 词库分包 3（高考、四级）
-├── app.js / app.json / app.wxss
-├── project.config.json
-├── sitemap.json
-└── LICENSE                     # MIT License
+├── server/                     # FastAPI 后端源码与 Dockerfile
+├── .gitignore
+├── LICENSE                     # MIT License
+├── README.md
+├── docker-compose.yml          # 根目录 Docker Compose 一键编排
+└── project.config.json         # 微信开发者工具工程配置（指定 miniprogramRoot）
 ```
 
 ---
 
 ## 🧩 前后端模块与接口一览
 
-### 前端服务层（`services/`）
+### 前端服务层（`miniprogram/services/`）
 
 | 文件 | 核心方法 | 说明 |
 |---|---|---|
-| `services/study.service.js` | `getSessionWords` / `submitWordResult` / `ensureWordLib` | 会话队列生成、背词上报、生词本同步与风控触发 |
-| `services/wordbook.service.js` | `getWordbook` / `getWordbookAll` / `removeWord` | 分词库生词列表查询与移除 |
-| `services/checkin.service.js` | `checkin` / `getTodayValidWordCount` | 有效学习门槛校验、防重复、防时间回拨、连续天数与星星发放 |
-| `services/task.service.js` | `getTasks` / `createTask` / `finishTask` / `deleteTask` | 任务 CRUD 与重力值计算排序 |
-| `services/stats.service.js` | `getStats` | 真实打卡日历、按词去重背词分布与生词统计 |
-| `services/user.service.js` | `initUser` / `getUserInfo` / `setCurrentLib` / `setDailyNewCount` / `setShuffleMode` | 用户配置与单激活词库切换 |
-| `services/reading.service.js` | `getTodayWords` / `fetchReading` / `sampleRandomWords` | 当日已学词随机抽样与 AI 阅读生成（自动回退内置短文） |
-| `services/practice.service.js` | `fetchExercise` | 随机抽词调用语义 / 语法 / 拼写 AI 生成（自动回退离线题库） |
-| `services/offline.practice.js` | `buildExercise` / `buildReading` | 断网或后端未启动时的本地词库即时出题引擎 |
-| `services/shop.js` | `getSkins` / `getBadges` / `redeemSkin` | 6 款皮肤与 5 项成就徽章状态判定 |
-| `services/log.js` | `writeStudyLog` / `writeRiskLog` / `evaluateExtremeFast` / `evaluateReviewOnly` | 行为日志分区记录与规则判定 |
+| `study.service.js` | `getSessionWords` / `submitWordResult` / `ensureWordLib` | 会话队列生成、背词上报、生词本同步与风控触发 |
+| `wordbook.service.js` | `getWordbook` / `getWordbookAll` / `removeWord` | 分词库生词列表查询与移除 |
+| `checkin.service.js` | `checkin` / `getTodayValidWordCount` | 有效学习门槛校验、防重复、防时间回拨、连续天数与星星发放 |
+| `task.service.js` | `getTasks` / `createTask` / `finishTask` / `deleteTask` | 任务 CRUD 与重力值计算排序 |
+| `stats.service.js` | `getStats` | 真实打卡日历、按词去重背词分布与生词统计 |
+| `user.service.js` | `initUser` / `getUserInfo` / `setCurrentLib` / `setDailyNewCount` / `setShuffleMode` | 用户配置与单激活词库切换 |
+| `reading.service.js` | `getTodayWords` / `fetchReading` / `sampleRandomWords` | 当日已学词随机抽样与 AI 阅读生成（自动回退内置短文） |
+| `practice.service.js` | `fetchExercise` | 随机抽词调用语义 / 语法 / 拼写 AI 生成（自动回退离线题库） |
+| `offline.practice.js` | `buildExercise` / `buildReading` | 断网或后端未启动时的本地词库即时出题引擎 |
+| `shop.js` | `getSkins` / `getBadges` / `redeemSkin` | 6 款皮肤与 5 项成就徽章状态判定 |
+| `log.js` | `writeStudyLog` / `writeRiskLog` / `evaluateExtremeFast` / `evaluateReviewOnly` | 行为日志分区记录与规则判定 |
 
 ### 后端 FastAPI 接口（`server/main.py`）
 
@@ -127,8 +124,8 @@ word-gravity/
 
 ## ⚙️ 风控规则与存储分区
 
-- **默认配置（`config/rules.js`）**：`enforce: false`（只写日志不拦截）、`minStayMs: 1000`、`extremeFastRatio: 0.4`、`reviewOnlyDays: 3`、`minValidWordsPerCheckin: 30`（每日打卡有效词数硬门槛）。
-- **本地存储分区（`utils/storage.js`）**：业务分区 `word-gravity/biz/` 与日志分区 `word-gravity/log/` 隔离，单日志上限自动裁剪以适配微信单 Key 1 MB 限制。
+- **默认配置（`miniprogram/config/rules.js`）**：`enforce: false`（只写日志不拦截）、`minStayMs: 1000`、`extremeFastRatio: 0.4`、`reviewOnlyDays: 3`、`minValidWordsPerCheckin: 30`（每日打卡有效词数硬门槛）。
+- **本地存储分区（`miniprogram/utils/storage.js`）**：业务分区 `word-gravity/biz/` 与日志分区 `word-gravity/log/` 隔离，单日志上限自动裁剪以适配微信单 Key 1 MB 限制。
 
 ---
 

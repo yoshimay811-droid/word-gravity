@@ -8,9 +8,8 @@ const fs = require('fs');
 const path = require('path');
 
 const JSONL_DIR = path.join(__dirname, '..', '.agnes', 'cache', 'word-jsonl');
-const MOCK_DIR = path.join(__dirname, '..', 'mock');
-// 输出到 wordlib 分包目录（不进主包体积）
-const SUB_DIR = path.join(__dirname, '..', 'wordlib');
+// 输出到 miniprogram/wordlib 分包目录（不进主包体积）
+const SUB_DIR = path.join(__dirname, '..', 'miniprogram', 'wordlib');
 
 const LIBS = {
   gaokao: '高考英语（高中词表）',
