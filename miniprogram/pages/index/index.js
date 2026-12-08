@@ -12,6 +12,7 @@ const wordbookService = require('../../services/wordbook.service');
 const checkinService = require('../../services/checkin.service');
 const statsService = require('../../services/stats.service');
 const taskService = require('../../services/task.service');
+const mascotService = require('../../services/mascot.service');
 const rules = require('../../config/rules');
 const { getLibrary } = require('../../config/libraries');
 const themeUtil = require('../../utils/theme');
@@ -27,6 +28,9 @@ Page({
     todayChecked: false,
     streakWarning: false,
     gravityAlert: null,
+    mascotProfile: mascotService.getMascotProfile(),
+    displayMood: 'chill',
+    mascotSpeech: '舱压刚刚好，边漂浮喝奶茶边陪你背词~',
     todayValidCount: 0,
     minValidWords: rules.minValidWordsPerCheckin,
     // 当前激活词库
@@ -44,6 +48,20 @@ Page({
   onShow() {
     themeUtil.applyThemeToPage(this);
     this.refresh();
+  },
+
+  onHide() {
+    if (this._bounceTimer) {
+      clearTimeout(this._bounceTimer);
+      this._bounceTimer = null;
+    }
+  },
+
+  onUnload() {
+    if (this._bounceTimer) {
+      clearTimeout(this._bounceTimer);
+      this._bounceTimer = null;
+    }
   },
 
   /**
@@ -105,6 +123,26 @@ Page({
       ? { ...cabin.telemetry, nearest: cabin.telemetry.nearestTask }
       : null;
 
+    // 吉祥物重力状态联动：超载未打卡压扁求救 / 释放弹起 / 全部清空+已打卡欢呼 / 日常喝奶茶
+    const mascotProfile = mascotService.getMascotProfile();
+    const moodInfo = mascotService.evaluateMascotMood({
+      cabinLevel: cabin.telemetry.cabinLevel,
+      activeCount: cabin.telemetry.activeCount,
+      todayChecked,
+    });
+
+    if (this._bounceTimer) {
+      clearTimeout(this._bounceTimer);
+      this._bounceTimer = null;
+    }
+
+    if (moodInfo.justBounced) {
+      this.setData({ displayMood: 'bounce' });
+      this._bounceTimer = setTimeout(() => {
+        this.setData({ displayMood: moodInfo.mood });
+      }, 1300);
+    }
+
     this.setData({
       user,
       wordbookCount: wordbookAll.total,
@@ -113,7 +151,41 @@ Page({
       todayValidCount,
       streakWarning,
       gravityAlert,
+      mascotProfile,
+      displayMood: moodInfo.justBounced ? 'bounce' : moodInfo.mood,
+      mascotSpeech: moodInfo.speechText,
       currentLib,
+    });
+  },
+
+  /**
+   * 点击正常/欢呼状态的吉祥物进入星星商店装扮投喂
+   */
+  onMascotTap() {
+    wx.navigateTo({ url: '/pages/shop/shop' });
+  },
+
+  /**
+   * 点击被压扁求救的吉祥物弹出快速救援菜单
+   */
+  onRescueMascotTap() {
+    const items = ['🚀 进重力舱释压 / 开启反重力专注', '📖 去背词解锁今日打卡'];
+    if (this.data.canCheckin) {
+      items.unshift('✓ 立即打卡救出吉祥物');
+    }
+    wx.showActionSheet({
+      itemList: items,
+      success: (res) => {
+        const picked = items[res.tapIndex];
+        if (!picked) return;
+        if (picked.includes('立即打卡')) {
+          this.onCheckin();
+        } else if (picked.includes('重力舱')) {
+          this.onGravityTap();
+        } else {
+          this.onLibTap();
+        }
+      },
     });
   },
 

@@ -68,6 +68,7 @@ function calcGravity(task, nowMs = Date.now()) {
     return {
       gravity: 0,
       gForce: 0,
+      thrustRelief: 0,
       status: '已完成',
       tier: 'done',
       remainDays: 0,
@@ -83,6 +84,7 @@ function calcGravity(task, nowMs = Date.now()) {
     return {
       gravity: 0,
       gForce: 0,
+      thrustRelief: 0,
       status: '进行中',
       tier: 'low',
       remainDays: 0,
@@ -93,16 +95,21 @@ function calcGravity(task, nowMs = Date.now()) {
   }
 
   const wf = WEIGHT_FACTORS[task.weight] || WEIGHT_FACTORS.normal;
+  const thrustRelief = Math.min(35, Math.max(0, Math.round(Number(task.thrustRelief) || 0)));
   const endDeadlineMs = endMs + MS_PER_DAY - 1;
   const remainMs = endDeadlineMs - nowMs;
   const remainDays = Math.round((endMs - todayMs) / MS_PER_DAY);
 
   if (remainDays < 0) {
     const overdueDays = Math.abs(remainDays);
-    const gForce = Number(((3.5 + Math.min(overdueDays * 0.4, 2.5)) * wf.gMult).toFixed(1));
+    const reliefApplied = Math.round(thrustRelief * 0.6);
+    const gravity = Math.max(70, 100 - reliefApplied);
+    const baseG = (3.5 + Math.min(overdueDays * 0.4, 2.5)) * wf.gMult;
+    const gForce = Math.max(2.2, Number((baseG - reliefApplied * 0.04).toFixed(1)));
     return {
-      gravity: 100,
+      gravity,
       gForce,
+      thrustRelief,
       status: '已逾期',
       tier: 'overdue',
       remainDays,
@@ -117,10 +124,14 @@ function calcGravity(task, nowMs = Date.now()) {
     const hours = Math.floor(safeMs / 3600000);
     const mins = Math.floor((safeMs % 3600000) / 60000);
     const dayProgress = Math.min(1, Math.max(0, 1 - safeMs / MS_PER_DAY));
-    const gForce = Number(((3.0 + dayProgress * 0.8) * wf.gMult).toFixed(1));
+    const reliefApplied = Math.round(thrustRelief * 0.7);
+    const gravity = Math.max(60, 100 - reliefApplied);
+    const baseG = (3.0 + dayProgress * 0.8) * wf.gMult;
+    const gForce = Math.max(1.8, Number((baseG - reliefApplied * 0.04).toFixed(1)));
     return {
-      gravity: 100,
+      gravity,
       gForce,
+      thrustRelief,
       status: '已到期',
       tier: 'critical',
       remainDays: 0,
@@ -146,6 +157,9 @@ function calcGravity(task, nowMs = Date.now()) {
     const relief = Math.round(Math.min(1, task.libProgressRatio) * 12);
     raw = Math.max(raw - relief, Math.round(floor * 0.75));
   }
+  if (thrustRelief > 0) {
+    raw = Math.max(raw - thrustRelief, Math.max(5, Math.round(floor * 0.45)));
+  }
 
   const gravity = Math.min(99, Math.max(1, Math.round(raw)));
   const gForce = Number((0.4 + Math.pow(gravity / 100, 1.6) * 2.4 * wf.gMult).toFixed(1));
@@ -167,6 +181,7 @@ function calcGravity(task, nowMs = Date.now()) {
   return {
     gravity,
     gForce,
+    thrustRelief,
     status: '进行中',
     tier,
     remainDays,

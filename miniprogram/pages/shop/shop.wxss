@@ -54,6 +54,286 @@
   font-size: var(--font-sm);
 }
 
+/* 吉祥物养成 & 试衣间舞台 */
+.dressing-stage {
+  padding: 26rpx 24rpx 22rpx;
+  margin-bottom: var(--spacing-xl);
+  background: linear-gradient(180deg, #fff5f8 0%, #ffffff 100%);
+  border: 3rpx solid #f6dde6;
+}
+
+.stage-top {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 18rpx;
+}
+
+.stage-avatar-wrap {
+  width: 240rpx;
+  height: 240rpx;
+  background: radial-gradient(circle at 50% 45%, #fff9fb 0%, #ffeef4 100%);
+  border: 3rpx solid #ffd4e2;
+  border-radius: 34rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stage-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.stage-lv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8rpx;
+}
+
+.stage-lv-pill {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, #ff7aa2 0%, #ffb347 100%);
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+}
+
+.stage-exp-text {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #8c7280;
+}
+
+.stage-exp-track {
+  height: 16rpx;
+  background: #f8e9ef;
+  border-radius: 999rpx;
+  overflow: hidden;
+}
+
+.stage-exp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff7aa2 0%, #ffd166 100%);
+  border-radius: 999rpx;
+  transition: width 0.35s ease;
+}
+
+.stage-tip {
+  font-size: 22rpx;
+  color: #5e4452;
+  line-height: 1.5;
+}
+
+.feed-row {
+  display: flex;
+  gap: 14rpx;
+  margin-bottom: 12rpx;
+}
+
+.feed-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  padding: 14rpx 12rpx;
+  border-radius: 999rpx;
+  background: #fff6d6;
+  border: 2rpx solid #ffe08a;
+  color: #a66200;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.feed-btn-lg {
+  background: linear-gradient(135deg, #ffd166 0%, #ffb347 100%);
+  border-color: #f59e0b;
+  color: #ffffff;
+  box-shadow: 0 4rpx 0 #e08e0b;
+}
+
+.feed-icon {
+  width: 34rpx;
+  height: 34rpx;
+  flex-shrink: 0;
+}
+
+.earn-guide {
+  display: block;
+  text-align: center;
+  font-size: 20rpx;
+  color: #9e8693;
+  font-weight: 600;
+}
+
+/* 吉祥物专属装备区 */
+.gear-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14rpx;
+}
+
+.gear-item {
+  background: var(--color-card);
+  border: 3rpx solid #f6dde6;
+  border-radius: 24rpx;
+  padding: 16rpx 12rpx;
+  box-shadow: 0 6rpx 0 #f7e1ea;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  text-align: center;
+}
+
+.gear-owned {
+  border-color: #ffd4e2;
+}
+
+.gear-equipped {
+  border-color: #9ce7cc;
+  box-shadow: 0 6rpx 0 #ccf4e5;
+  background: linear-gradient(180deg, #f3fdf9 0%, #ffffff 100%);
+}
+
+.gear-preview-box {
+  position: relative;
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 22rpx;
+  background: #fff7fa;
+  border: 2rpx solid #f6dde6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gear-img {
+  width: 92rpx;
+  height: 92rpx;
+}
+
+.gear-lv-hint {
+  position: absolute;
+  top: -8rpx;
+  right: -8rpx;
+  font-size: 16rpx;
+  font-weight: 800;
+  color: #7c52d9;
+  background: #f4eeff;
+  border: 2rpx solid #dccbff;
+  padding: 2rpx 8rpx;
+  border-radius: 999rpx;
+}
+
+.gear-name {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #4a3540;
+}
+
+.gear-desc {
+  font-size: 18rpx;
+  color: #8c7280;
+  line-height: 1.35;
+  flex: 1;
+}
+
+.gear-btn {
+  width: 100%;
+  padding: 8rpx 4rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 800;
+  text-align: center;
+}
+
+.gear-btn-buy {
+  background: #fff0f4;
+  color: #e04574;
+  border: 2rpx solid #ffc9d9;
+}
+
+.gear-btn-ready {
+  background: #ebf5ff;
+  color: #3182ce;
+  border: 2rpx solid #c2e0ff;
+}
+
+.gear-btn-on {
+  background: #34c79a;
+  color: #ffffff;
+}
+
+/* 反重力推进券 */
+.voucher-item {
+  background: var(--color-card);
+  border-radius: 26rpx;
+  border: 3rpx solid #ffd4e2;
+  padding: 22rpx 24rpx;
+  box-shadow: 0 6rpx 0 #f7e1ea;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14rpx;
+}
+
+.voucher-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.voucher-title-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.voucher-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.voucher-name {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #4a3540;
+}
+
+.voucher-desc {
+  font-size: 22rpx;
+  color: #8c7280;
+}
+
+.voucher-btn {
+  padding: 12rpx 22rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #ff7aa2 0%, #ffb347 100%);
+  color: #ffffff;
+  font-size: 24rpx;
+  font-weight: 800;
+  box-shadow: 0 4rpx 0 #e66b8c;
+  white-space: nowrap;
+}
+
+.skin-switch-btn {
+  width: 100%;
+  padding: 12rpx 0;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  background: #fff0f4;
+  color: #e04574;
+  border: 2rpx solid #ffc9d9;
+}
+
 /* 分区 */
 .section {
   margin-bottom: var(--spacing-xl);
@@ -344,4 +624,56 @@
 .theme-mint .supplement-phase {
   color: #348296;
   background: #e8f7fa;
+}
+
+.theme-mint .dressing-stage {
+  background: linear-gradient(180deg, #effafd 0%, #ffffff 100%);
+  border-color: #cde6ea;
+}
+
+.theme-mint .stage-avatar-wrap {
+  background: radial-gradient(circle at 50% 45%, #ffffff 0%, #e7f6f9 100%);
+  border-color: #b4e1ea;
+}
+
+.theme-mint .stage-lv-pill,
+.theme-mint .voucher-btn {
+  background: linear-gradient(135deg, #56b4ca 0%, #7ad3b8 100%);
+  box-shadow: 0 4rpx 0 #3f92a8;
+}
+
+.theme-mint .stage-exp-track {
+  background: #e3f3f6;
+}
+
+.theme-mint .stage-exp-fill {
+  background: linear-gradient(90deg, #56b4ca 0%, #7ad3b8 100%);
+}
+
+.theme-mint .stage-tip,
+.theme-mint .gear-name,
+.theme-mint .voucher-name {
+  color: #2d4a53;
+}
+
+.theme-mint .gear-item,
+.theme-mint .voucher-item {
+  border-color: #cde6ea;
+  box-shadow: 0 6rpx 0 #d6edf0;
+}
+
+.theme-mint .gear-preview-box {
+  background: #f2fafb;
+  border-color: #cde6ea;
+}
+
+.theme-mint .gear-btn-buy,
+.theme-mint .skin-switch-btn {
+  background: #e8f7fa;
+  color: #348296;
+  border-color: #b2dee7;
+}
+
+.theme-mint .gear-btn-on {
+  background: #56b4ca;
 }

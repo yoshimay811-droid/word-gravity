@@ -1,0 +1,272 @@
+/* components/mascot-avatar（组件样式隔离，全字面量色值与 rpx） */
+:host {
+  display: inline-block;
+}
+
+.mascot-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.size-sm {
+  width: 96rpx;
+  height: 96rpx;
+}
+
+.size-md {
+  width: 144rpx;
+  height: 144rpx;
+}
+
+.size-lg {
+  width: 240rpx;
+  height: 240rpx;
+}
+
+.mascot-rig {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.mascot-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  display: block;
+}
+
+.gear-layer {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* ====== 分层装备定位（berry 奶油熊 vs mint 垂耳狗）====== */
+.theme-berry .gear-cape {
+  z-index: 1;
+  top: 38%;
+  left: 4%;
+  width: 66%;
+  height: 56%;
+}
+
+.theme-mint .gear-cape {
+  z-index: 1;
+  top: 44%;
+  left: 18%;
+  width: 64%;
+  height: 52%;
+}
+
+.theme-berry .gear-goggles {
+  z-index: 3;
+  top: 20%;
+  left: 16%;
+  width: 46%;
+  height: 22%;
+}
+
+.theme-mint .gear-goggles {
+  z-index: 3;
+  top: 31%;
+  left: 26%;
+  width: 46%;
+  height: 22%;
+}
+
+.theme-berry .gear-helmet {
+  z-index: 4;
+  top: -8%;
+  left: 5%;
+  width: 68%;
+  height: 68%;
+}
+
+.theme-mint .gear-helmet {
+  z-index: 4;
+  top: 2%;
+  left: 15%;
+  width: 68%;
+  height: 68%;
+}
+
+/* 压扁形态下的装备同步贴合 */
+.mood-squashed.theme-berry .gear-cape,
+.mood-squashed.theme-mint .gear-cape {
+  top: 64%;
+  left: 14%;
+  width: 72%;
+  height: 30%;
+}
+
+.mood-squashed.theme-berry .gear-goggles,
+.mood-squashed.theme-mint .gear-goggles {
+  top: 58%;
+  left: 23%;
+  width: 52%;
+  height: 14%;
+}
+
+.mood-squashed.theme-berry .gear-helmet,
+.mood-squashed.theme-mint .gear-helmet {
+  top: 42%;
+  left: 14%;
+  width: 72%;
+  height: 46%;
+}
+
+/* ====== 重力状态动效 ====== */
+/* 1. 正常/微重力：悠闲漂浮喝奶茶 */
+.mood-chill .mascot-rig {
+  animation: mascot-float 3.2s ease-in-out infinite;
+}
+
+@keyframes mascot-float {
+  0%, 100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-10rpx) rotate(2deg);
+  }
+}
+
+/* 2. 超载未打卡：重力压扁贴地发抖 */
+.mood-squashed .mascot-rig {
+  transform-origin: center bottom;
+  animation: mascot-squash-tremble 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes mascot-squash-tremble {
+  0% {
+    transform: translateY(6rpx) scaleX(1.06) scaleY(0.94) rotate(-1deg);
+  }
+  100% {
+    transform: translateY(8rpx) scaleX(1.1) scaleY(0.9) rotate(1deg);
+  }
+}
+
+/* 3. 打卡/释压瞬间：弹性回弹 */
+.mood-bounce .mascot-rig {
+  transform-origin: center bottom;
+  animation: mascot-bounce-up 1.1s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
+}
+
+@keyframes mascot-bounce-up {
+  0% {
+    transform: translateY(28rpx) scaleX(1.32) scaleY(0.55);
+  }
+  40% {
+    transform: translateY(-22rpx) scaleX(0.88) scaleY(1.16);
+  }
+  68% {
+    transform: translateY(4rpx) scaleX(1.06) scaleY(0.94);
+  }
+  100% {
+    transform: translateY(0) scaleX(1) scaleY(1);
+  }
+}
+
+/* 4. 任务全清 + 已打卡：欢呼跳跃 */
+.mood-cheer .mascot-rig {
+  animation: mascot-cheer-jump 1.3s ease-in-out infinite;
+}
+
+@keyframes mascot-cheer-jump {
+  0%, 100% {
+    transform: translateY(0) rotate(-2deg) scale(1);
+  }
+  35% {
+    transform: translateY(-16rpx) rotate(3deg) scale(1.05);
+  }
+  65% {
+    transform: translateY(-4rpx) rotate(-3deg) scale(1.02);
+  }
+}
+
+/* 装饰粒子 */
+.fx-gravity {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.fx-arrow {
+  position: absolute;
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #ff4d6d;
+  animation: arrow-press 0.9s ease-in-out infinite;
+}
+
+.fx-arrow.a1 {
+  top: 2rpx;
+  left: 10%;
+}
+
+.fx-arrow.a2 {
+  top: 4rpx;
+  right: 10%;
+  animation-delay: 0.35s;
+}
+
+.theme-mint .fx-arrow {
+  color: #3b96ad;
+}
+
+@keyframes arrow-press {
+  0%, 100% { transform: translateY(-4rpx); opacity: 0.5; }
+  50% { transform: translateY(6rpx); opacity: 1; }
+}
+
+.fx-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.fx-dot {
+  position: absolute;
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #ffd166;
+  animation: dot-twinkle 1.4s ease-in-out infinite;
+}
+
+.fx-dot.d1 {
+  top: 6rpx;
+  left: 6rpx;
+  background: #ff7aa2;
+}
+
+.fx-dot.d2 {
+  top: 10rpx;
+  right: 8rpx;
+  background: #ffd166;
+  animation-delay: 0.35s;
+}
+
+.fx-dot.d3 {
+  bottom: 16rpx;
+  right: 4rpx;
+  background: #5ce0b8;
+  animation-delay: 0.7s;
+}
+
+.theme-mint .fx-dot.d1 {
+  background: #56b4ca;
+}
+
+.theme-mint .fx-dot.d3 {
+  background: #7ad3b8;
+}
+
+@keyframes dot-twinkle {
+  0%, 100% { transform: scale(0.6); opacity: 0.4; }
+  50% { transform: scale(1.2); opacity: 1; }
+}

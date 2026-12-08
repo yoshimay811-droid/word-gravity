@@ -49,6 +49,7 @@
       <text class="nearest-tag">最近死线</text>
       <text class="nearest-title">{{telemetry.nearestTask.title}}</text>
       <text class="nearest-time">{{telemetry.nearestTask.countdownText}}</text>
+      <view class="nearest-focus-btn" catchtap="onFocusNearest">🚀 推进</view>
     </view>
   </view>
 
@@ -78,7 +79,7 @@
 
       <!-- 重力球体 -->
       <view
-        class="orbit-orb orb-{{item.tier}}"
+        class="orbit-orb orb-{{item.tier}} {{item.recentlyThrust ? 'orb-thrust' : ''}}"
         wx:for="{{orbitBalls}}"
         wx:key="taskId"
         data-id="{{item.taskId}}"
@@ -128,6 +129,7 @@
           bind:edit="onEditTask"
           bind:delete="onDeleteTask"
           bind:study="onStudyLinkedLib"
+          bind:focus="onFocusTask"
         />
       </view>
     </view>
@@ -148,6 +150,7 @@
           bind:edit="onEditTask"
           bind:delete="onDeleteTask"
           bind:study="onStudyLinkedLib"
+          bind:focus="onFocusTask"
         />
       </view>
     </view>

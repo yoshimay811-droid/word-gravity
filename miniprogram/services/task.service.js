@@ -139,6 +139,8 @@ function enrichTask(rawTask, libProgressMap, nowMs) {
     libProgressPct = Math.round(libProgressRatio * 100);
   }
 
+  const thrustRelief = Math.min(35, Math.max(0, Number(rawTask.thrust_relief) || 0));
+
   const calc = calcGravity(
     {
       enddate: rawTask.enddate,
@@ -146,6 +148,7 @@ function enrichTask(rawTask, libProgressMap, nowMs) {
       is_finish: rawTask.is_finish,
       weight,
       libProgressRatio,
+      thrustRelief,
     },
     nowMs
   );
@@ -174,6 +177,10 @@ function enrichTask(rawTask, libProgressMap, nowMs) {
     libTargetCount,
     libProgressPct,
     dailySuggestWords,
+    thrustRelief: calc.thrustRelief,
+    focusMinutes: Number(rawTask.focus_minutes) || 0,
+    boosterCount: Number(rawTask.booster_count) || 0,
+    lastThrustAt: rawTask.last_thrust_at || null,
     status: calc.status,
     gravity: calc.gravity,
     gForce: calc.gForce,
@@ -209,7 +216,7 @@ function sortTasks(tasks) {
  * @param {Array} activeTasks
  * @returns {Array}
  */
-function buildOrbitBalls(activeTasks) {
+function buildOrbitBalls(activeTasks, nowMs = Date.now()) {
   const picked = activeTasks.slice(0, 8);
   const count = picked.length;
   if (count === 0) return [];
@@ -218,9 +225,7 @@ function buildOrbitBalls(activeTasks) {
   return picked.map((t, idx) => {
     const leftPct = lanes[idx] !== undefined ? lanes[idx] : 50;
     const sizeRpx = 76 + Math.round((t.gravity / 100) * 44);
-    const topPct = t.tier === 'overdue'
-      ? 78
-      : Math.min(74, Math.max(14, 14 + Math.round((t.gravity / 100) * 60)));
+    const topPct = Math.min(78, Math.max(14, 14 + Math.round((t.gravity / 100) * 64)));
     const rawTitle = String(t.title || '');
     const shortTitle = rawTitle.length > 5 ? `${rawTitle.slice(0, 5)}…` : rawTitle;
 
@@ -230,6 +235,8 @@ function buildOrbitBalls(activeTasks) {
       gravity: t.gravity,
       gForce: t.gForce,
       tier: t.tier,
+      thrustRelief: t.thrustRelief,
+      recentlyThrust: !!(t.lastThrustAt && nowMs - t.lastThrustAt < 60000),
       leftPct,
       topPct,
       sizeRpx,
@@ -269,7 +276,7 @@ function getCabinOverview(nowMs = Date.now()) {
   );
   const finishedTasks = tasks.filter((t) => t.isFinish);
   const telemetry = calcCabinTelemetry(tasks);
-  const orbitBalls = buildOrbitBalls(activeTasks);
+  const orbitBalls = buildOrbitBalls(activeTasks, nowMs);
 
   return {
     tasks,
@@ -461,14 +468,76 @@ function getGravity(taskId) {
   };
 }
 
+/**
+ * 为指定任务注入反重力推力减压（番茄钟专注 / 背词推进器）
+ * @param {string} taskId
+ * @param {object} opts - { reliefDelta, focusMinutesDelta, boosterDelta }
+ * @returns {object}
+ */
+function applyThrust(taskId, { reliefDelta = 0, focusMinutesDelta = 0, boosterDelta = 0 } = {}) {
+  const userId = storage.getUserId();
+  const taskTable = storage.getBizTable('task');
+  const index = taskTable.findIndex(
+    (t) => t.task_id === taskId && t.user_id === userId
+  );
+  if (index === -1) {
+    return { success: false, task: null, oldGravity: 0, newGravity: 0, actualDelta: 0, message: '任务不存在' };
+  }
+  const nowMs = Date.now();
+  const libProgressMap = buildLibProgressMap(userId);
+  const before = enrichTask(taskTable[index], libProgressMap, nowMs);
+
+  if (before.isFinish) {
+    return { success: false, task: before, oldGravity: 0, newGravity: 0, actualDelta: 0, message: '任务已完成释压' };
+  }
+
+  const prevRelief = Math.min(35, Math.max(0, Number(taskTable[index].thrust_relief) || 0));
+  const nextRelief = Math.min(35, prevRelief + Math.max(0, Math.round(Number(reliefDelta) || 0)));
+  taskTable[index].thrust_relief = nextRelief;
+  taskTable[index].focus_minutes = (Number(taskTable[index].focus_minutes) || 0) + Math.max(0, Math.round(Number(focusMinutesDelta) || 0));
+  taskTable[index].booster_count = (Number(taskTable[index].booster_count) || 0) + Math.max(0, Math.round(Number(boosterDelta) || 0));
+  taskTable[index].last_thrust_at = nowMs;
+  storage.setBizTable('task', taskTable);
+
+  const after = enrichTask(taskTable[index], libProgressMap, nowMs);
+  const actualDelta = Math.max(0, before.gravity - after.gravity);
+
+  return {
+    success: true,
+    task: after,
+    oldGravity: before.gravity,
+    newGravity: after.gravity,
+    actualDelta,
+    message: actualDelta > 0
+      ? `反重力推进生效！重力 ${before.gravity}% → ${after.gravity}%`
+      : '反重力推进已记录',
+  };
+}
+
+/**
+ * 获取单个增强任务详情
+ * @param {string} taskId
+ * @returns {object|null}
+ */
+function getTaskById(taskId) {
+  const userId = storage.getUserId();
+  const taskTable = storage.getBizTable('task');
+  const raw = taskTable.find((t) => t.task_id === taskId && t.user_id === userId);
+  if (!raw) return null;
+  const libProgressMap = buildLibProgressMap(userId);
+  return enrichTask(raw, libProgressMap, Date.now());
+}
+
 module.exports = {
   TASK_TYPES,
   WEIGHT_LEVELS,
   normalizeTaskType,
   getTasks,
   getCabinOverview,
+  getTaskById,
   createTask,
   updateTask,
+  applyThrust,
   finishTask,
   reopenTask,
   deleteTask,

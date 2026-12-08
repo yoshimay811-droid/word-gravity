@@ -4,6 +4,7 @@
  */
 const taskService = require('../../services/task.service');
 const userService = require('../../services/user.service');
+const focusService = require('../../services/focus.service');
 const { calcGravity, getTodayStr } = require('../../utils/gravity');
 const { getLibraries } = require('../../config/libraries');
 const themeUtil = require('../../utils/theme');
@@ -82,6 +83,16 @@ Page({
     themeUtil.applyThemeToPage(this);
     this.refresh();
     this.startTicker();
+    const evt = focusService.consumePendingThrusterEvent();
+    if (evt) {
+      if (this._bannerTimer) clearTimeout(this._bannerTimer);
+      this.setData({
+        releaseBanner: `🚀 推进器生效！「${evt.title}」重力 -${evt.actualDelta}%（当前 ${evt.newGravity}%）`,
+      });
+      this._bannerTimer = setTimeout(() => {
+        this.setData({ releaseBanner: '' });
+      }, 3000);
+    }
     if (!this._vibratedThisVisit && this.data.telemetry.cabinLevel === 'overload') {
       this._vibratedThisVisit = true;
       if (typeof wx.vibrateShort === 'function') {
@@ -385,6 +396,18 @@ Page({
         }
       },
     });
+  },
+
+  onFocusTask(e) {
+    const task = e.detail;
+    if (!task || !task.taskId) return;
+    wx.navigateTo({ url: `/pages/focus/focus?taskId=${task.taskId}` });
+  },
+
+  onFocusNearest() {
+    const nearest = this.data.telemetry.nearestTask;
+    if (!nearest || !nearest.taskId) return;
+    wx.navigateTo({ url: `/pages/focus/focus?taskId=${nearest.taskId}` });
   },
 
   onStudyLinkedLib(e) {

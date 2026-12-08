@@ -1,0 +1,41 @@
+<view class="mascot-stage size-{{size}} mood-{{mood}} theme-{{theme}}">
+  <!-- 重力超载压扁粒子 -->
+  <view class="fx-gravity" wx:if="{{mood === 'squashed'}}">
+    <text class="fx-arrow a1">↓</text>
+    <text class="fx-arrow a2">↓</text>
+  </view>
+
+  <!-- 欢呼 / 弹起星光粒子 -->
+  <view class="fx-sparkles" wx:if="{{mood === 'cheer' || mood === 'bounce'}}">
+    <view class="fx-dot d1"></view>
+    <view class="fx-dot d2"></view>
+    <view class="fx-dot d3"></view>
+  </view>
+
+  <!-- 分层穿戴骨架 -->
+  <view class="mascot-rig">
+    <image
+      wx:if="{{gear.cape}}"
+      class="gear-layer gear-cape"
+      src="/assets/gear/gear-cape.png"
+      mode="aspectFit"
+    />
+    <image
+      class="mascot-body"
+      src="{{bodySrc}}"
+      mode="aspectFit"
+    />
+    <image
+      wx:if="{{gear.goggles}}"
+      class="gear-layer gear-goggles"
+      src="/assets/gear/gear-goggles.png"
+      mode="aspectFit"
+    />
+    <image
+      wx:if="{{gear.helmet}}"
+      class="gear-layer gear-helmet"
+      src="/assets/gear/gear-helmet.png"
+      mode="aspectFit"
+    />
+  </view>
+</view>

@@ -22,7 +22,10 @@
   <view class="telemetry-row card-fg">
     <view class="countdown-block">
       <text class="countdown-text">{{task.countdownText}}</text>
-      <text class="date-text">截止 {{task.enddate}}</text>
+      <view class="date-meta-row">
+        <text class="date-text">截止 {{task.enddate}}</text>
+        <text class="thrust-chip" wx:if="{{!task.isFinish && task.thrustRelief > 0}}">🚀 已推进 -{{task.thrustRelief}}%</text>
+      </view>
     </view>
     <view class="gravity-readout">
       <view class="gravity-pct-wrap">
@@ -56,7 +59,8 @@
 
   <!-- 操作栏 -->
   <view class="task-actions card-fg" wx:if="{{!task.isFinish}}">
-    <view class="btn-finish" bindtap="onFinish">✓ 完成释压</view>
+    <view class="btn-focus" bindtap="onFocus">🚀 反重力专注</view>
+    <view class="btn-finish" bindtap="onFinish">✓ 释压</view>
     <view class="btn-edit" bindtap="onEdit">编辑</view>
     <view class="btn-delete" bindtap="onDelete">删除</view>
   </view>

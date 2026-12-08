@@ -1,4 +1,4 @@
-<view class="page-container index-page {{themeClass}}">
+<view class="page-container index-page {{themeClass}} {{displayMood === 'squashed' ? 'mascot-squashed-pad' : ''}}">
   <!-- 顶部问候区（带主题图案底纹 + 萌宠吉祥物 + 一键切换主题） -->
   <view class="greeting-card gradient-card has-pattern">
     <image class="card-bg card-bg-hero" src="{{themeAssets.bg.sweets}}" mode="aspectFill" />
@@ -12,8 +12,23 @@
             </view>
           </view>
           <text class="greeting-sub">今天也要一起加油背单词哦</text>
+          <view class="mascot-speech-bubble" wx:if="{{mascotSpeech}}">
+            <text>{{mascotSpeech}}</text>
+          </view>
         </view>
-        <image class="greeting-mascot" src="{{themeAssets.mascots.hello}}" mode="aspectFit" />
+        <view class="mascot-hero-box" wx:if="{{displayMood !== 'squashed'}}" bindtap="onMascotTap">
+          <mascot-avatar
+            theme="{{themeKey}}"
+            mood="{{displayMood}}"
+            gear="{{mascotProfile.equippedGear}}"
+            size="md"
+            level="{{mascotProfile.level}}"
+          />
+          <text class="mascot-lv-tag">Lv.{{mascotProfile.level}} 装扮 ›</text>
+        </view>
+        <view class="mascot-dropped-tag" wx:else bindtap="onRescueMascotTap">
+          <text>已跌落底部 ↓</text>
+        </view>
       </view>
       <!-- 断签轻提示（非弹窗） -->
       <view class="streak-tip" wx:if="{{streakWarning}}">
@@ -176,8 +191,26 @@
       </view>
       <view class="quick-meta card-fg">
         <text class="quick-text">星星商店</text>
-        <text class="quick-sub">皮肤与成就徽章</text>
+        <text class="quick-sub">投喂装扮与道具</text>
       </view>
     </view>
+  </view>
+
+  <!-- 重力超载 + 今日未打卡：吉祥物被压扁贴在屏幕底部求救 -->
+  <view class="squashed-sos-dock" wx:if="{{displayMood === 'squashed'}}" bindtap="onRescueMascotTap">
+    <view class="sos-mascot-wrap">
+      <mascot-avatar
+        theme="{{themeKey}}"
+        mood="squashed"
+        gear="{{mascotProfile.equippedGear}}"
+        size="sm"
+        level="{{mascotProfile.level}}"
+      />
+    </view>
+    <view class="sos-text-wrap">
+      <text class="sos-title">↓↓↓ 重力超载！被压扁啦求救！</text>
+      <text class="sos-sub">完成今日打卡或进重力舱释压就能弹起来</text>
+    </view>
+    <view class="sos-btn">去救援 ›</view>
   </view>
 </view>

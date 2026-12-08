@@ -13,6 +13,7 @@
 const wordService = require('../../services/word.service');
 const userService = require('../../services/user.service');
 const wordbookService = require('../../services/wordbook.service');
+const focusService = require('../../services/focus.service');
 const { getLibrary, loadLibWords } = require('../../config/libraries');
 const themeUtil = require('../../utils/theme');
 
@@ -53,16 +54,27 @@ Page({
     dailyNewCount: 30,       // 用户当前默认生词量（默认 30）
     shuffleMode: 'sequence',  // 背诵顺序：sequence 顺序 / shuffle 乱序
     preview: null,           // 选择后预览：{ newCount, reviewCount, progressDenominator, wordbookCount }
+    focusTaskId: '',
+    boosterCharge: 0,
+    boosterPerCycle: 20,
+    boosterPct: 0,
+    boosterTargetTitle: '',
+    boosterBlast: '',
   },
 
   async onLoad(options) {
     const libType = options.lib || 'gaokao';
     const isReview = options.isReview === 'true';
+    const focusTaskId = (options && options.taskId) || '';
+    if (focusTaskId) {
+      focusService.setActiveTargetTask(focusTaskId);
+    }
     const user = userService.getUserInfo();
 
     this.setData({
       libType,
       isReviewMode: isReview,
+      focusTaskId,
       libName: getLibName(libType),
       sessionStartTime: Date.now(),
       dailyNewCount: user.dailyNewWordCount,
@@ -97,6 +109,7 @@ Page({
 
   async onShow() {
     themeUtil.applyThemeToPage(this);
+    this.syncBoosterBar();
     // 仅在"尚未开始会话"时补加载（首次进来 / 从别处切回且未初始化）
     // 进行中（sessionReady=true）不刷新，避免重置用户正在背的词
     if (this.data.isReviewMode) {
@@ -107,6 +120,25 @@ Page({
       // 学习模式未开始 → 展示选择区（含进度 0/待选）
       this.updatePreview();
     }
+  },
+
+  onUnload() {
+    if (this._blastTimer) {
+      clearTimeout(this._blastTimer);
+      this._blastTimer = null;
+    }
+  },
+
+  syncBoosterBar() {
+    const st = focusService.getFocusState();
+    const target = focusService.resolveTargetTask(this.data.focusTaskId, this.data.libType);
+    const pct = Math.min(100, Math.round((st.wordCharge / st.wordsPerBooster) * 100));
+    this.setData({
+      boosterCharge: st.wordCharge,
+      boosterPerCycle: st.wordsPerBooster,
+      boosterPct: pct,
+      boosterTargetTitle: target ? target.title : '',
+    });
   },
 
   /**
@@ -407,7 +439,24 @@ Page({
       isReview: isReviewMode || currentWord.isReview,
       stayMs,
       libType,
+      focusTaskId: this.data.focusTaskId,
     });
+
+    this.syncBoosterBar();
+    if (res && res.boosterResult && res.boosterResult.boosterFired) {
+      const br = res.boosterResult;
+      if (typeof wx.vibrateShort === 'function') {
+        wx.vibrateShort({ type: 'medium' });
+      }
+      const msg = br.targetTask
+        ? `🚀 推进器点火！「${br.targetTask.title}」重力 ${br.oldGravity}% → ${br.newGravity}% · +${br.gainedStars}⭐`
+        : `🚀 推进器充能满 20 词发射成功！+${br.gainedStars}⭐`;
+      if (this._blastTimer) clearTimeout(this._blastTimer);
+      this.setData({ boosterBlast: msg });
+      this._blastTimer = setTimeout(() => {
+        this.setData({ boosterBlast: '' });
+      }, 3200);
+    }
 
     // 标记反馈
     let feedback = '';

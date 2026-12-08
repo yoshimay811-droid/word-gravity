@@ -11,15 +11,20 @@
  *   出参：{ badges: Array }
  *   说明：5 个成就徽章，含达成状态（基于打卡/词库/生词本数据计算）
  *
- * - redeemSkin(skinId)
+ * - redeemSkin(skinId) / equipSkin(skinId)
  *   入参：skinId（string）
- *   出参：{ success: boolean, message: string }
- *   说明：MVP 阶段只返回「兑换功能开发中」，不扣星、不发放；皮肤切换二期开启
+ *   出参：{ success: boolean, message: string, newStarCount?: number }
+ *   说明：真实扣星兑换皮肤并切换当前佩戴皮肤
+ *
+ * - redeemBoosterVoucher()
+ *   说明：扣星立即为当前最高危活跃任务减压 -15%
  *
  * 兑换、扣星、皮肤切换逻辑全部在本层，页面只调用。
  */
 
 const storage = require('../utils/storage');
+const userService = require('./user.service');
+const taskService = require('./task.service');
 
 // 6 款皮肤（价格 = 星星数；CSS 渐变预览，不用图片素材）
 const SKINS = [
@@ -111,12 +116,12 @@ const BADGES = [
   },
 ];
 
-// 补签卡条目（二期开放，仅展示）
-const SUPPLEMENT_CARD = {
-  id: 'supplement_card',
-  name: '补签卡',
-  price: 20,
-  phase: '二期开放',
+// 反重力推进券（真实可用道具：立即为最高危任务减压 -15%）
+const BOOSTER_VOUCHER = {
+  id: 'antigravity_voucher',
+  name: '反重力推进券',
+  price: 3,
+  desc: '立即为当前最高危活跃任务减压 -15%',
 };
 
 /**
@@ -168,12 +173,16 @@ function getSkins() {
   const userId = storage.getUserId();
   const userTable = storage.getBizTable('user');
   const user = userTable.find((u) => u.user_id === userId);
-  const ownedSkins = (user && user.owned_skins) || ['stardust_white']; // 默认皮肤
+  const ownedSkins = (user && Array.isArray(user.owned_skins) && user.owned_skins.length > 0)
+    ? user.owned_skins
+    : ['stardust_white'];
+  const equippedSkin = (user && user.equipped_skin) || ownedSkins[0] || 'stardust_white';
   const skins = SKINS.map((skin) => ({
     ...skin,
     owned: ownedSkins.includes(skin.id),
+    equipped: equippedSkin === skin.id,
   }));
-  return { skins, ownedSkins };
+  return { skins, ownedSkins, equippedSkin };
 }
 
 /**
@@ -204,19 +213,121 @@ function getBadges() {
 }
 
 /**
- * 兑换皮肤（MVP 预留，不真实扣星）
+ * 佩戴已拥有的皮肤
  * @param {string} skinId
- * @returns {object} { success: boolean, message: string }
+ * @returns {object}
+ */
+function equipSkin(skinId) {
+  const skin = SKINS.find((s) => s.id === skinId);
+  if (!skin) {
+    return { success: false, message: '皮肤不存在' };
+  }
+  const { user } = userService.initUser();
+  const userId = user.user_id;
+  const userTable = storage.getBizTable('user');
+  const idx = userTable.findIndex((u) => u.user_id === userId);
+  if (idx === -1) {
+    return { success: false, message: '用户不存在' };
+  }
+  const owned = Array.isArray(userTable[idx].owned_skins) && userTable[idx].owned_skins.length > 0
+    ? userTable[idx].owned_skins
+    : ['stardust_white'];
+  if (!owned.includes(skinId)) {
+    return { success: false, message: '请先兑换该皮肤' };
+  }
+  userTable[idx].owned_skins = owned;
+  userTable[idx].equipped_skin = skinId;
+  storage.setBizTable('user', userTable);
+  return { success: true, equippedSkin: skinId, message: `已切换卡片皮肤「${skin.name}」` };
+}
+
+/**
+ * 真实兑换皮肤（扣星 + 写入 owned_skins + 自动佩戴）
+ * @param {string} skinId
+ * @returns {object} { success: boolean, message: string, newStarCount?: number }
  */
 function redeemSkin(skinId) {
-  // 二期开启：扣星 + 写入 owned_skins + 皮肤切换
-  // MVP 阶段只返回开发中提示
-  return { success: false, message: '兑换功能开发中' };
+  const skin = SKINS.find((s) => s.id === skinId);
+  if (!skin) {
+    return { success: false, message: '皮肤不存在' };
+  }
+  const { user } = userService.initUser();
+  const userId = user.user_id;
+  const userTable = storage.getBizTable('user');
+  const idx = userTable.findIndex((u) => u.user_id === userId);
+  if (idx === -1) {
+    return { success: false, message: '用户不存在' };
+  }
+
+  const owned = Array.isArray(userTable[idx].owned_skins) && userTable[idx].owned_skins.length > 0
+    ? userTable[idx].owned_skins.slice()
+    : ['stardust_white'];
+
+  if (owned.includes(skinId)) {
+    return equipSkin(skinId);
+  }
+
+  if (skin.price > 0) {
+    const sub = userService.subtractStars(skin.price);
+    if (!sub.success) {
+      return { success: false, message: `需要 ${skin.price} ⭐，当前星星不足` };
+    }
+  }
+
+  const freshTable = storage.getBizTable('user');
+  const freshIdx = freshTable.findIndex((u) => u.user_id === userId);
+  const freshOwned = Array.isArray(freshTable[freshIdx].owned_skins) && freshTable[freshIdx].owned_skins.length > 0
+    ? freshTable[freshIdx].owned_skins.slice()
+    : ['stardust_white'];
+  if (!freshOwned.includes(skinId)) {
+    freshOwned.push(skinId);
+  }
+  freshTable[freshIdx].owned_skins = freshOwned;
+  freshTable[freshIdx].equipped_skin = skinId;
+  storage.setBizTable('user', freshTable);
+
+  return {
+    success: true,
+    newStarCount: freshTable[freshIdx].star_count,
+    message: `兑换并佩戴「${skin.name}」成功 ✨`,
+  };
+}
+
+/**
+ * 兑换并使用反重力推进券（立即为当前最高危活跃任务减压 -15%）
+ * @returns {object}
+ */
+function redeemBoosterVoucher() {
+  const { tasks } = taskService.getTasks();
+  const topTask = tasks.find((t) => !t.isFinish);
+  if (!topTask) {
+    return { success: false, message: '当前重力舱为空，暂无需要减压的任务~' };
+  }
+
+  const sub = userService.subtractStars(BOOSTER_VOUCHER.price);
+  if (!sub.success) {
+    return { success: false, message: `需要 ${BOOSTER_VOUCHER.price} ⭐，当前星星不足` };
+  }
+
+  const thrustRes = taskService.applyThrust(topTask.taskId, {
+    reliefDelta: 15,
+    boosterDelta: 1,
+  });
+
+  return {
+    success: true,
+    newStarCount: sub.newStarCount,
+    task: thrustRes.task,
+    actualDelta: thrustRes.actualDelta,
+    message: `🚀 推进券生效！「${topTask.title}」重力 ${thrustRes.oldGravity}% → ${thrustRes.newGravity}%`,
+  };
 }
 
 module.exports = {
   getSkins,
   getBadges,
   redeemSkin,
-  SUPPLEMENT_CARD,
+  equipSkin,
+  redeemBoosterVoucher,
+  BOOSTER_VOUCHER,
 };

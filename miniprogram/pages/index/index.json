@@ -1,6 +1,7 @@
 {
   "usingComponents": {
     "star-bar": "/components/star-bar/star-bar",
-    "progress-bar": "/components/progress-bar/progress-bar"
+    "progress-bar": "/components/progress-bar/progress-bar",
+    "mascot-avatar": "/components/mascot-avatar/mascot-avatar"
   }
 }

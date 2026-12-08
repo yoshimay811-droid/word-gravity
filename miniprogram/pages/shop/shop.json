@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "星星商店",
-  "usingComponents": {}
+  "usingComponents": {
+    "mascot-avatar": "/components/mascot-avatar/mascot-avatar"
+  }
 }

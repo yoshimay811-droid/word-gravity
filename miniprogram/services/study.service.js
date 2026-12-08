@@ -69,7 +69,7 @@ function genRecordId(userId) {
  * @param {object} params - { wordId, result, isReview, stayMs, libType, sessionId }
  * @returns {object}
  */
-function submitWordResult({ wordId, result, isReview, stayMs, libType, sessionId }) {
+function submitWordResult({ wordId, result, isReview, stayMs, libType, sessionId, focusTaskId }) {
   const userId = storage.getUserId();
   const now = Date.now();
   const todayStr = new Date(now);
@@ -214,6 +214,17 @@ function submitWordResult({ wordId, result, isReview, stayMs, libType, sessionId
     });
   });
 
+  // 7. 累计刷词反重力推进器充能（满 20 词发射一次推进器并奖励星星）
+  let boosterResult = null;
+  try {
+    boosterResult = require('./focus.service').recordWordForBooster({
+      libType,
+      taskId: focusTaskId || '',
+    });
+  } catch (err) {
+    console.warn('[study.service] recordWordForBooster 失败:', err);
+  }
+
   return {
     success: true,
     addedToWordbook,
@@ -221,6 +232,7 @@ function submitWordResult({ wordId, result, isReview, stayMs, libType, sessionId
     riskResult,
     risks: triggeredRisks,
     logId: logResult.logId,
+    boosterResult,
   };
 }
 

@@ -106,5 +106,8 @@ Component({
     onStudy() {
       this.triggerEvent('study', this.data.task);
     },
+    onFocus() {
+      this.triggerEvent('focus', this.data.task);
+    },
   },
 });

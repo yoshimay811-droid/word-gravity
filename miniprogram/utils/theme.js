@@ -32,6 +32,9 @@ const THEMES = {
       zeroG: '/assets/mascots/mascot-zero-g.png',
       celebrate: '/assets/mascots/mascot-celebrate.png',
       sleep: '/assets/mascots/mascot-sleep.png',
+      milktea: '/assets/mascots/mascot-milktea.png',
+      squashed: '/assets/mascots/mascot-squashed.png',
+      cheer: '/assets/mascots/mascot-cheer.png',
     },
     icons: {
       wordbook: '/assets/icons/wordbook.png',
@@ -43,6 +46,8 @@ const THEMES = {
       gift: '/assets/icons/gift.png',
       star: '/assets/icons/star.png',
       archive: '/assets/icons/archive.png',
+      thruster: '/assets/icons/thruster.png',
+      treat: '/assets/icons/treat.png',
     },
   },
   mint: {
@@ -67,6 +72,9 @@ const THEMES = {
       zeroG: '/assets/mascots-mint/mascot-zero-g.png',
       celebrate: '/assets/mascots-mint/mascot-celebrate.png',
       sleep: '/assets/mascots-mint/mascot-sleep.png',
+      milktea: '/assets/mascots-mint/mascot-milktea.png',
+      squashed: '/assets/mascots-mint/mascot-squashed.png',
+      cheer: '/assets/mascots-mint/mascot-cheer.png',
     },
     icons: {
       wordbook: '/assets/icons-mint/wordbook.png',
@@ -78,6 +86,8 @@ const THEMES = {
       gift: '/assets/icons-mint/gift.png',
       star: '/assets/icons-mint/star.png',
       archive: '/assets/icons-mint/archive.png',
+      thruster: '/assets/icons-mint/thruster.png',
+      treat: '/assets/icons/treat.png',
     },
   },
 };

@@ -362,3 +362,98 @@
   border-color: #cde6ea;
   box-shadow: 0 4rpx 0 #d6edf0;
 }
+
+/* 20词反重力推进器充能条 */
+.booster-strip {
+  background: #ffffff;
+  border: 2rpx solid #ffd4e2;
+  border-radius: 22rpx;
+  padding: 14rpx 20rpx;
+  margin-bottom: var(--spacing-md);
+  box-shadow: 0 4rpx 0 #f7e1ea;
+}
+
+.booster-strip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+  margin-bottom: 8rpx;
+}
+
+.booster-strip-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.booster-mini-icon {
+  width: 30rpx;
+  height: 30rpx;
+  flex-shrink: 0;
+}
+
+.booster-strip-label {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #5e4452;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.booster-strip-num {
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #ff6b95;
+  white-space: nowrap;
+}
+
+.booster-strip-track {
+  height: 10rpx;
+  background: #f8e9ef;
+  border-radius: 999rpx;
+  overflow: hidden;
+}
+
+.booster-strip-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff7aa2 0%, #ffd166 100%);
+  border-radius: 999rpx;
+  transition: width 0.3s ease;
+}
+
+.booster-blast-toast {
+  background: linear-gradient(135deg, #e8fbf4 0%, #fff6d6 100%);
+  border: 2rpx solid #9ce7cc;
+  color: #166e53;
+  border-radius: 20rpx;
+  padding: 14rpx 20rpx;
+  margin-bottom: var(--spacing-md);
+  font-size: 24rpx;
+  font-weight: 800;
+  text-align: center;
+}
+
+.theme-mint .booster-strip {
+  border-color: #bfe4ea;
+  box-shadow: 0 4rpx 0 #d6edf0;
+}
+
+.theme-mint .booster-strip-label {
+  color: #2d4a53;
+}
+
+.theme-mint .booster-strip-num {
+  color: #348296;
+}
+
+.theme-mint .booster-strip-track {
+  background: #e3f3f6;
+}
+
+.theme-mint .booster-strip-fill {
+  background: linear-gradient(90deg, #56b4ca 0%, #7ad3b8 100%);
+}

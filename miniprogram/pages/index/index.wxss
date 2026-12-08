@@ -139,9 +139,102 @@
   min-width: 0;
 }
 
-.greeting-mascot {
-  width: 120rpx;
-  height: 120rpx;
+.mascot-hero-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+  flex-shrink: 0;
+}
+
+.mascot-lv-tag {
+  font-size: 18rpx;
+  font-weight: 800;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.28);
+  border: 2rpx solid rgba(255, 255, 255, 0.65);
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+}
+
+.mascot-speech-bubble {
+  margin-top: 8rpx;
+  display: inline-block;
+  padding: 6rpx 14rpx;
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.24);
+  border: 2rpx solid rgba(255, 255, 255, 0.5);
+  font-size: 20rpx;
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1.4;
+}
+
+.mascot-dropped-tag {
+  padding: 12rpx 18rpx;
+  border-radius: 22rpx;
+  background: rgba(255, 255, 255, 0.3);
+  border: 2rpx dashed rgba(255, 255, 255, 0.8);
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.mascot-squashed-pad {
+  padding-bottom: 240rpx;
+}
+
+/* 屏幕底部求救停靠栏 */
+.squashed-sos-dock {
+  position: fixed;
+  left: 20rpx;
+  right: 20rpx;
+  bottom: 18rpx;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  padding: 14rpx 20rpx;
+  background: linear-gradient(135deg, #fff0f4 0%, #ffe3ea 100%);
+  border: 3rpx solid #ff7aa2;
+  border-radius: 30rpx;
+  box-shadow: 0 8rpx 0 #ffc2d4, 0 12rpx 28rpx rgba(255, 92, 124, 0.28);
+}
+
+.sos-mascot-wrap {
+  flex-shrink: 0;
+}
+
+.sos-text-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.sos-title {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #d9264e;
+}
+
+.sos-sub {
+  font-size: 20rpx;
+  color: #8c5a6c;
+  font-weight: 600;
+}
+
+.sos-btn {
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #ff5c7c 0%, #ff8fab 100%);
+  color: #ffffff;
+  font-size: 22rpx;
+  font-weight: 800;
+  box-shadow: 0 4rpx 0 #d9385a;
+  white-space: nowrap;
   flex-shrink: 0;
 }
 
@@ -625,4 +718,23 @@
 .theme-mint .qi-shop {
   background: #eef9f7;
   border-color: #bde7de;
+}
+
+.theme-mint .squashed-sos-dock {
+  background: linear-gradient(135deg, #edf8fb 0%, #fceef1 100%);
+  border-color: #56b4ca;
+  box-shadow: 0 8rpx 0 #bfe4ea, 0 12rpx 28rpx rgba(86, 180, 202, 0.25);
+}
+
+.theme-mint .sos-title {
+  color: #2d4a53;
+}
+
+.theme-mint .sos-sub {
+  color: #55757e;
+}
+
+.theme-mint .sos-btn {
+  background: linear-gradient(135deg, #56b4ca 0%, #7ad3b8 100%);
+  box-shadow: 0 4rpx 0 #3f92a8;
 }

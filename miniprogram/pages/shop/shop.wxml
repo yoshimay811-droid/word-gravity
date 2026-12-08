@@ -13,12 +13,105 @@
     </view>
   </view>
 
+  <!-- 吉祥物投喂升级 & 试衣间 -->
+  <view class="dressing-stage card has-pattern">
+    <image class="card-bg card-bg-soft" src="{{themeAssets.bg.animals}}" mode="aspectFill" />
+    <view class="stage-top card-fg">
+      <view class="stage-avatar-wrap">
+        <mascot-avatar
+          theme="{{themeKey}}"
+          mood="{{previewMood}}"
+          gear="{{mascotProfile.equippedGear}}"
+          size="lg"
+          level="{{mascotProfile.level}}"
+        />
+      </view>
+      <view class="stage-info">
+        <view class="stage-lv-row">
+          <text class="stage-lv-pill">Lv.{{mascotProfile.level}}</text>
+          <text class="stage-exp-text">
+            {{mascotProfile.level >= mascotProfile.maxLevel ? '已满级 MAX' : mascotProfile.exp + ' / ' + mascotProfile.nextLevelExp + ' 成长'}}
+          </text>
+        </view>
+        <view class="stage-exp-track">
+          <view class="stage-exp-fill" style="width: {{mascotProfile.expPercent}}%;"></view>
+        </view>
+        <text class="stage-tip">{{mascotTip}}</text>
+      </view>
+    </view>
+
+    <!-- 投喂操作按钮 -->
+    <view class="feed-row card-fg">
+      <view class="feed-btn" data-amt="0.5" bindtap="onFeedTap">
+        <image class="feed-icon" src="{{themeAssets.icons.treat}}" mode="aspectFit" />
+        <text>投喂 0.5⭐ (+5 成长)</text>
+      </view>
+      <view class="feed-btn feed-btn-lg" data-amt="1" bindtap="onFeedTap">
+        <image class="feed-icon" src="{{themeAssets.icons.treat}}" mode="aspectFit" />
+        <text>投喂 1⭐ (+10 成长)</text>
+      </view>
+    </view>
+    <text class="earn-guide card-fg">赚星途径：每日打卡 +1⭐ · 25分钟专注 +1⭐ · 背满20词推进 +0.5⭐</text>
+  </view>
+
+  <!-- 吉祥物专属装备区 -->
+  <view class="section">
+    <view class="section-title">🛸 吉祥物宇航装备（可穿戴 / 升级免费解锁）</view>
+    <view class="gear-grid">
+      <view
+        class="gear-item {{gear.equipped ? 'gear-equipped' : (gear.owned ? 'gear-owned' : '')}}"
+        wx:for="{{mascotProfile.gearList}}"
+        wx:for-item="gear"
+        wx:key="id"
+      >
+        <view class="gear-preview-box">
+          <image class="gear-img" src="{{gear.icon}}" mode="aspectFit" />
+          <text class="gear-lv-hint" wx:if="{{!gear.owned}}">Lv.{{gear.unlockLevel}} 赠</text>
+        </view>
+        <text class="gear-name">{{gear.name}}</text>
+        <text class="gear-desc">{{gear.desc}}</text>
+        <view
+          class="gear-btn {{gear.equipped ? 'gear-btn-on' : (gear.owned ? 'gear-btn-ready' : 'gear-btn-buy')}}"
+          data-id="{{gear.id}}"
+          data-owned="{{gear.owned}}"
+          bindtap="onGearTap"
+        >
+          <text wx:if="{{gear.equipped}}">✓ 穿戴中（卸下）</text>
+          <text wx:elif="{{gear.owned}}">点击穿戴</text>
+          <text wx:else>{{gear.price}} ⭐ 解锁</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 反重力推进券（立即可用道具） -->
+  <view class="section">
+    <view class="section-title">🚀 重力舱补给道具</view>
+    <view class="voucher-item has-pattern">
+      <image class="card-bg card-bg-soft" src="{{themeAssets.bg.gravity}}" mode="aspectFill" />
+      <view class="voucher-left card-fg">
+        <view class="voucher-title-row">
+          <image class="icon-md" src="{{themeAssets.icons.thruster}}" mode="aspectFit" />
+          <view class="voucher-meta">
+            <text class="voucher-name">{{voucher.name}}</text>
+            <text class="voucher-desc">{{voucher.desc}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="voucher-right card-fg">
+        <view class="voucher-btn" bindtap="onRedeemVoucher">
+          <text>{{voucher.price}} ⭐ 使用</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
   <!-- 卡片皮肤区 -->
   <view class="section">
     <view class="section-title">🎨 卡片皮肤</view>
     <view class="skin-grid">
       <view
-        class="skin-item {{skin.owned ? 'skin-owned' : ''}}"
+        class="skin-item {{skin.equipped ? 'skin-owned' : ''}}"
         wx:for="{{skins}}"
         wx:for-item="skin"
         wx:key="id"
@@ -32,10 +125,12 @@
             <text class="skin-price" wx:else>{{skin.price}} ⭐</text>
           </view>
         </view>
-        <!-- 已解锁标识 / 兑换按钮 -->
-        <view class="skin-owned-tag" wx:if="{{skin.owned}}">✓ 已解锁</view>
+        <view class="skin-owned-tag" wx:if="{{skin.equipped}}">✓ 佩戴中</view>
+        <view class="skin-redeem" wx:elif="{{skin.owned}}">
+          <button class="btn skin-switch-btn" data-id="{{skin.id}}" bindtap="onRedeemSkin">切换佩戴</button>
+        </view>
         <view class="skin-redeem" wx:else>
-          <button class="btn btn-primary skin-btn" data-id="{{skin.id}}" bindtap="onRedeemSkin">兑换</button>
+          <button class="btn btn-primary skin-btn" data-id="{{skin.id}}" bindtap="onRedeemSkin">兑换佩戴</button>
         </view>
       </view>
     </view>
@@ -63,25 +158,6 @@
           <text wx:if="{{badge.achieved}}">已达成</text>
           <text wx:else>未达成</text>
         </view>
-      </view>
-    </view>
-  </view>
-
-  <!-- 补签卡条目（二期开放，仅展示） -->
-  <view class="section">
-    <view class="section-title">补签卡</view>
-    <view class="supplement-item has-pattern">
-      <image class="card-bg card-bg-soft" src="{{themeAssets.bg.animals}}" mode="aspectFill" />
-      <view class="supplement-left card-fg">
-        <view class="supplement-name-row">
-          <image class="icon-sm" src="{{themeAssets.icons.calendar}}" mode="aspectFit" />
-          <text class="supplement-name">{{supplementCard.name}}</text>
-        </view>
-        <text class="supplement-phase">{{supplementCard.phase}}</text>
-      </view>
-      <view class="supplement-right card-fg">
-        <text class="supplement-price">{{supplementCard.price}} 星/张</text>
-        <text class="supplement-note">仅展示</text>
       </view>
     </view>
   </view>

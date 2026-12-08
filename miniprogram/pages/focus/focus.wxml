@@ -1,0 +1,130 @@
+<view class="page-container focus-page {{themeClass}}">
+  <!-- 顶部目标任务横幅 -->
+  <view class="target-card card has-pattern" wx:if="{{task}}">
+    <image class="card-bg card-bg-soft" src="{{themeAssets.bg.gravity}}" mode="aspectFill" />
+    <view class="target-top card-fg">
+      <view class="target-badge-row">
+        <text class="focus-pill">🚀 反重力推进舱</text>
+        <text class="thrust-accum-pill" wx:if="{{task.thrustRelief > 0}}">已累计减压 -{{task.thrustRelief}}%</text>
+      </view>
+      <text class="target-title">{{task.title}}</text>
+      <view class="target-meta-row">
+        <text class="target-countdown">{{task.countdownText}}</text>
+        <text class="target-gravity">当前重力 {{task.gravity}}% · {{task.gForce}}G</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="target-card card" wx:else>
+    <text class="empty-target-title">暂无活跃任务</text>
+    <text class="empty-target-sub">可以先去重力舱注入截止任务，再开启推进专注</text>
+  </view>
+
+  <!-- 实时轨道推力视界仓 -->
+  <view class="chamber-card card has-pattern">
+    <image class="card-bg card-bg-soft" src="{{themeAssets.bg.gravity}}" mode="aspectFill" />
+    <view class="chamber-stage card-fg {{status === 'running' ? 'stage-thrusting' : ''}}">
+      <view class="orbit-ring ring-outer"></view>
+      <view class="orbit-ring ring-inner"></view>
+      <view class="chamber-safe-line">
+        <text class="safe-text">↑ 安全轨道区</text>
+      </view>
+      <view class="chamber-danger-line">
+        <text class="danger-text">↓ 100% 临界撞击面</text>
+      </view>
+
+      <!-- 动态上浮任务球 + 推进尾焰 -->
+      <view class="chamber-orb-wrap" style="top: {{orbTopPct}}%;">
+        <view class="chamber-orb {{status === 'running' ? 'orb-active' : ''}} {{blastAnim ? 'orb-blasted' : ''}}">
+          <text class="orb-pct">{{task ? task.gravity : 0}}%</text>
+          <text class="orb-lbl">{{status === 'running' ? '上推中' : '目标球'}}</text>
+        </view>
+        <view class="thruster-plume" wx:if="{{status === 'running' || blastAnim}}">
+          <image class="plume-rocket" src="{{themeAssets.icons.thruster}}" mode="aspectFit" />
+          <view class="plume-sparks">
+            <view class="spark s1"></view>
+            <view class="spark s2"></view>
+            <view class="spark s3"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 推力点火横幅 -->
+    <view class="blast-banner card-fg" wx:if="{{blastText}}">
+      <text>{{blastText}}</text>
+    </view>
+
+    <!-- 倒计时与反切屏指示 -->
+    <view class="clock-section card-fg">
+      <text class="clock-time">{{timeText}}</text>
+      <view class="guard-pill {{unbroken ? 'guard-ok' : 'guard-warn'}}">
+        <text wx:if="{{status === 'idle'}}">选择专注时长 · 期间不切屏持续产生推力</text>
+        <text wx:elif="{{status === 'running' && unbroken}}">🔒 专注锁定中 · 实时推力 +{{liveThrustPct}}%</text>
+        <text wx:elif="{{status === 'running'}}">⚡ 推进恢复中（切屏 {{awayCount}} 次 · 当前 +{{liveThrustPct}}%）</text>
+        <text wx:elif="{{status === 'paused'}}">⏸ 已暂停推进</text>
+        <text wx:else>✨ 本次推进结算完成</text>
+      </view>
+      <text class="away-warn-text" wx:if="{{awayWarn}}">{{awayWarn}}</text>
+
+      <!-- 时长选择胶囊 -->
+      <view class="duration-row" wx:if="{{status === 'idle'}}">
+        <view
+          class="dur-chip {{selectedMinutes === item ? 'dur-active' : ''}}"
+          wx:for="{{durationOptions}}"
+          wx:key="*this"
+          data-mins="{{item}}"
+          bindtap="onSelectDuration"
+        >{{item}} 分钟</view>
+      </view>
+
+      <!-- 进度条 -->
+      <view class="focus-progress-track" wx:if="{{status === 'running' || status === 'paused'}}">
+        <view class="focus-progress-fill" style="width: {{progressPct}}%;"></view>
+      </view>
+
+      <!-- 操作按钮组 -->
+      <view class="focus-actions">
+        <view class="focus-btn btn-launch" wx:if="{{status === 'idle'}}" bindtap="onStartFocus">
+          🚀 点火开启反重力推进
+        </view>
+        <block wx:elif="{{status === 'running'}}">
+          <view class="focus-btn btn-sub" bindtap="onPauseFocus">⏸ 暂停</view>
+          <view class="focus-btn btn-settle" bindtap="onEarlySettle">✨ 结算推力</view>
+        </block>
+        <block wx:elif="{{status === 'paused'}}">
+          <view class="focus-btn btn-launch" bindtap="onResumeFocus">▶ 继续推进</view>
+          <view class="focus-btn btn-sub" bindtap="onEarlySettle">结束</view>
+        </block>
+        <block wx:else>
+          <view class="focus-btn btn-launch" bindtap="onAgainFocus">🔄 再推一轮</view>
+          <view class="focus-btn btn-finish-task" wx:if="{{task && !task.isFinish}}" bindtap="onFinishTaskNow">✓ 直接完成任务</view>
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <!-- 20 词刷词推进器联动卡 -->
+  <view class="booster-card card has-pattern">
+    <image class="card-bg card-bg-soft" src="{{themeAssets.bg.sweets}}" mode="aspectFill" />
+    <view class="booster-head card-fg">
+      <view class="booster-title-row">
+        <image class="icon-md" src="{{themeAssets.icons.thruster}}" mode="aspectFit" />
+        <view class="booster-title-meta">
+          <text class="booster-title">背满 20 词 = 发射推进器</text>
+          <text class="booster-sub">再背 {{focusState.wordsToNext}} 词自动点火 · 减压 -6% 并奖 0.5⭐</text>
+        </view>
+      </view>
+      <text class="booster-count">{{focusState.wordCharge}}/{{focusState.wordsPerBooster}}</text>
+    </view>
+    <view class="booster-track card-fg">
+      <view class="booster-fill" style="width: {{boosterFillPct}}%;"></view>
+    </view>
+    <view class="booster-foot card-fg">
+      <text class="booster-stats">累计已发射 {{focusState.totalBoostersFired}} 次 · 今日专注 {{focusState.todayFocusMinutes}} 分钟</text>
+      <view class="booster-go-btn" bindtap="onGoStudyBooster">去刷词发射 ›</view>
+    </view>
+  </view>
+
+  <view class="back-cabin-btn" bindtap="onBackCabin">← 返回任务重力舱</view>
+</view>

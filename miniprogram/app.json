@@ -6,6 +6,7 @@
     "pages/checkin/checkin",
     "pages/wordbook/wordbook",
     "pages/gravity/gravity",
+    "pages/focus/focus",
     "pages/stats/stats",
     "pages/shop/shop",
     "pages/reading/reading",

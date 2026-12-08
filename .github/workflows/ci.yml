@@ -77,7 +77,7 @@ jobs:
           done
 
           echo "=== 校验 miniprogram/ 子目录与入口文件 ==="
-          for dir in assets/tabbar components config pages services utils wordlib wordlib2 wordlib3; do
+          for dir in assets/tabbar assets/gear components config pages services utils wordlib wordlib2 wordlib3; do
             if [ -d "miniprogram/$dir" ]; then
               echo "  ✅ miniprogram/$dir"
             else
@@ -105,7 +105,7 @@ jobs:
           done
 
           echo "=== 校验 miniprogram/services/ ==="
-          for f in log.js checkin.service.js study.service.js user.service.js task.service.js stats.service.js word.service.js wordbook.service.js reading.service.js practice.service.js offline.practice.js shop.js; do
+          for f in log.js checkin.service.js study.service.js user.service.js task.service.js stats.service.js word.service.js wordbook.service.js reading.service.js practice.service.js offline.practice.js focus.service.js mascot.service.js shop.js; do
             if [ -f "miniprogram/services/$f" ]; then
               echo "  ✅ miniprogram/services/$f"
             else
@@ -115,7 +115,7 @@ jobs:
           done
 
           echo "=== 校验 miniprogram/pages/ ==="
-          for page in index lib-select study checkin wordbook gravity stats shop reading warmup exercise; do
+          for page in index lib-select study checkin wordbook gravity stats shop reading warmup exercise focus; do
             for ext in js wxml wxss json; do
               f="miniprogram/pages/$page/$page.$ext"
               if [ -f "$f" ]; then
@@ -128,7 +128,7 @@ jobs:
           done
 
           echo "=== 校验 miniprogram/components/ ==="
-          for comp in word-card checkin-calendar task-card star-bar progress-bar; do
+          for comp in word-card checkin-calendar task-card star-bar progress-bar mascot-avatar; do
             for ext in js wxml wxss json; do
               f="miniprogram/components/$comp/$comp.$ext"
               if [ -f "$f" ]; then
@@ -160,7 +160,8 @@ jobs:
               'pages/shop/shop',
               'pages/reading/reading',
               'pages/warmup/warmup',
-              'pages/exercise/exercise'
+              'pages/exercise/exercise',
+              'pages/focus/focus'
             ];
             expectedPages.forEach(p => {
               if (!pages.includes(p)) {
@@ -186,7 +187,7 @@ jobs:
                 process.exit(1);
               }
             });
-            console.log('  ✅ miniprogramRoot、11 个页面、3 个分包与 4 项 tabBar 校验通过');
+            console.log('  ✅ miniprogramRoot、12 个页面、3 个分包与 4 项 tabBar 校验通过');
           "
 
           echo ""

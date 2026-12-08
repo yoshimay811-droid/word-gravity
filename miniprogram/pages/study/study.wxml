@@ -39,6 +39,27 @@
     </view>
   </view>
 
+  <!-- 20词推进器充能条（存在活跃任务或已累计充能时展示） -->
+  <view class="booster-strip" wx:if="{{boosterTargetTitle || boosterCharge > 0}}">
+    <view class="booster-strip-top">
+      <view class="booster-strip-left">
+        <image class="booster-mini-icon" src="{{themeAssets.icons.thruster}}" mode="aspectFit" />
+        <text class="booster-strip-label">
+          {{boosterTargetTitle ? '推进目标：' + boosterTargetTitle : '刷词反重力推进器'}}
+        </text>
+      </view>
+      <text class="booster-strip-num">{{boosterCharge}}/{{boosterPerCycle}} 词</text>
+    </view>
+    <view class="booster-strip-track">
+      <view class="booster-strip-fill" style="width: {{boosterPct}}%;"></view>
+    </view>
+  </view>
+
+  <!-- 推进器点火弹窗横幅 -->
+  <view class="booster-blast-toast" wx:if="{{boosterBlast}}">
+    <text>{{boosterBlast}}</text>
+  </view>
+
   <!-- 学习量选择区（学习模式、会话未开始） -->
   <view class="batch-pick has-pattern" wx:if="{{!sessionReady && !isReviewMode}}">
     <image class="card-bg card-bg-soft" src="{{themeAssets.bg.animals}}" mode="aspectFill" />

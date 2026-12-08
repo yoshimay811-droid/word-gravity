@@ -296,6 +296,23 @@
   color: #9e8693;
 }
 
+.date-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  flex-wrap: wrap;
+}
+
+.thrust-chip {
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #e04574;
+  background: #fff0f4;
+  border: 2rpx solid #ffc9d9;
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+}
+
 .gravity-readout {
   display: flex;
   align-items: baseline;
@@ -459,19 +476,28 @@
   gap: 12rpx;
 }
 
+.btn-focus,
 .btn-finish,
 .btn-reopen,
 .btn-edit,
 .btn-delete {
   text-align: center;
-  padding: 14rpx 20rpx;
+  padding: 14rpx 16rpx;
   border-radius: 999rpx;
-  font-size: 24rpx;
+  font-size: 23rpx;
   font-weight: 700;
+  white-space: nowrap;
+}
+
+.btn-focus {
+  flex: 1.25;
+  background: linear-gradient(135deg, #ff7aa2 0%, #ffb347 100%);
+  color: #ffffff;
+  box-shadow: 0 4rpx 0 #e66b8c;
 }
 
 .btn-finish {
-  flex: 1;
+  flex: 0.9;
   background: linear-gradient(135deg, #34c79a 0%, #5ce0b8 100%);
   color: #ffffff;
   box-shadow: 0 4rpx 0 #1fa37b;
@@ -600,4 +626,15 @@
   background: #fdf2f4;
   color: #d45b68;
   border-color: #f3c4ca;
+}
+
+.theme-mint .thrust-chip {
+  color: #348296;
+  background: #e8f7fa;
+  border-color: #b2dee7;
+}
+
+.theme-mint .btn-focus {
+  background: linear-gradient(135deg, #56b4ca 0%, #7ad3b8 100%);
+  box-shadow: 0 4rpx 0 #3f92a8;
 }

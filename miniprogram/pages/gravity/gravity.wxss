@@ -292,6 +292,17 @@
   white-space: nowrap;
 }
 
+.nearest-focus-btn {
+  font-size: 20rpx;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, #ff7aa2 0%, #ffb347 100%);
+  padding: 6rpx 14rpx;
+  border-radius: 999rpx;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 /* 释压成功提示横幅 */
 .release-banner {
   background: #e8fbf4;
@@ -408,7 +419,12 @@
   padding: 4rpx;
   box-sizing: border-box;
   border: 3rpx solid rgba(255, 255, 255, 0.85);
+  transition: top 0.65s ease;
   animation: orb-bob 3.2s ease-in-out infinite;
+}
+
+.orb-thrust {
+  box-shadow: 0 0 0 6rpx rgba(255, 214, 102, 0.65), 0 10rpx 22rpx rgba(255, 122, 162, 0.45);
 }
 
 .orb-low {
@@ -1036,4 +1052,8 @@
 .theme-mint .modal-confirm {
   background: linear-gradient(135deg, #56b4ca 0%, #7ad3b8 100%);
   box-shadow: 0 6rpx 0 #3f92a8;
+}
+
+.theme-mint .nearest-focus-btn {
+  background: linear-gradient(135deg, #56b4ca 0%, #7ad3b8 100%);
 }
