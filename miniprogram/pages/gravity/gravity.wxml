@@ -1,49 +1,204 @@
-<view class="page-container gravity-page">
-  <!-- 页头 -->
-  <view class="gravity-header">
-    <text class="gravity-title">🎯 任务重力舱</text>
-    <text class="gravity-sub">越接近截止日期，重力值越高</text>
+<view class="gravity-cabin level-{{telemetry.cabinLevel}}">
+  <!-- 超载警戒斜纹条 -->
+  <view class="cabin-hazard-bar" wx:if="{{telemetry.cabinLevel === 'overload'}}"></view>
+
+  <!-- 顶部舱压 HUD 仪表盘 -->
+  <view class="cabin-hud">
+    <view class="hud-top">
+      <view class="hud-g-block">
+        <text class="hud-caption">CABIN GRAVITY</text>
+        <view class="hud-g-row">
+          <text class="hud-g-num">{{telemetry.totalGText}}</text>
+          <text class="hud-g-unit">G</text>
+        </view>
+      </view>
+      <view class="hud-level-pill pill-{{telemetry.cabinLevel}}">
+        <view class="pill-dot"></view>
+        <text>{{telemetry.levelLabel}}</text>
+      </view>
+    </view>
+
+    <text class="hud-sub">{{telemetry.levelSub}}</text>
+
+    <!-- 舱压能级条 -->
+    <view class="hud-gauge-track">
+      <view class="hud-gauge-fill fill-{{telemetry.cabinLevel}}" style="width: {{telemetry.gaugePercent}}%;"></view>
+      <view class="hud-gauge-tick" style="left: 44%;"></view>
+      <view class="hud-gauge-tick" style="left: 80%;"></view>
+    </view>
+
+    <!-- 三项遥测指标 -->
+    <view class="hud-stats-row">
+      <view class="hud-stat">
+        <text class="stat-val">{{telemetry.activeCount}}</text>
+        <text class="stat-lbl">活跃任务</text>
+      </view>
+      <view class="hud-stat">
+        <text class="stat-val stat-warn">{{telemetry.criticalCount}}</text>
+        <text class="stat-lbl">高危临期</text>
+      </view>
+      <view class="hud-stat">
+        <text class="stat-val stat-danger">{{telemetry.overdueCount}}</text>
+        <text class="stat-lbl">已逾期</text>
+      </view>
+    </view>
+
+    <!-- 最近死线警示条 -->
+    <view class="hud-nearest" wx:if="{{telemetry.nearestTask}}">
+      <text class="nearest-tag">最近死线</text>
+      <text class="nearest-title">{{telemetry.nearestTask.title}}</text>
+      <text class="nearest-time">{{telemetry.nearestTask.countdownText}}</text>
+    </view>
   </view>
 
-  <!-- 新增任务按钮 -->
-  <view class="add-task-bar">
-    <button class="btn btn-primary add-btn" bindtap="onShowAdd">
-      <text>＋ 新增任务</text>
-    </button>
+  <!-- 释压成功提示横幅 -->
+  <view class="release-banner" wx:if="{{releaseBanner}}">
+    <text>{{releaseBanner}}</text>
   </view>
 
-  <!-- 任务列表 -->
-  <view class="task-list" wx:if="{{tasks.length > 0}}">
-    <task-card
-      wx:for="{{tasks}}"
-      wx:key="taskId"
-      task="{{item}}"
-      bind:finish="onFinishTask"
-      bind:delete="onDeleteTask"
-    />
+  <!-- 2D 重力视界窗（球体按重力大小缩放与下坠） -->
+  <view class="gravity-well" wx:if="{{orbitBalls.length > 0}}">
+    <view class="well-head">
+      <text class="well-title">重力视界窗 · 点击球体定位任务</text>
+      <text class="well-hint">越向下越危险</text>
+    </view>
+    <view class="well-stage">
+      <!-- 刻度线 -->
+      <view class="well-line line-mid">
+        <text class="line-label">50% 承压</text>
+      </view>
+      <view class="well-line line-warn">
+        <text class="line-label warn-text">80% 警戒线</text>
+      </view>
+      <view class="well-horizon">
+        <text class="horizon-label">100% 临界撞击面</text>
+      </view>
+
+      <!-- 重力球体 -->
+      <view
+        class="orbit-orb orb-{{item.tier}}"
+        wx:for="{{orbitBalls}}"
+        wx:key="taskId"
+        data-id="{{item.taskId}}"
+        bindtap="onOrbTap"
+        style="left: {{item.leftPct}}%; top: {{item.topPct}}%; width: {{item.sizeRpx}}rpx; height: {{item.sizeRpx}}rpx; animation-delay: {{item.animDelay}};"
+      >
+        <text class="orb-pct">{{item.gravity}}%</text>
+        <text class="orb-name">{{item.shortTitle}}</text>
+      </view>
+    </view>
   </view>
 
-  <!-- 空状态 -->
-  <view class="empty-state" wx:else>
-    <text class="emoji">🗂️</text>
-    <text class="title">暂无任务</text>
-    <text class="desc">点击「新增任务」添加截止日期\n系统会自动计算重力值</text>
+  <!-- 操作栏 + 筛选 -->
+  <view class="control-bar">
+    <view class="inject-btn" bindtap="onShowAdd">
+      <text>＋ 注入新任务</text>
+    </view>
+    <view class="filter-pills" wx:if="{{activeTasks.length > 0}}">
+      <view
+        class="filter-pill {{filterMode === 'all' ? 'filter-active' : ''}}"
+        data-mode="all"
+        bindtap="onFilterTap"
+      >全部</view>
+      <view
+        class="filter-pill {{filterMode === 'critical' ? 'filter-active' : ''}}"
+        data-mode="critical"
+        bindtap="onFilterTap"
+      >仅看高危</view>
+    </view>
   </view>
 
-  <!-- 新增任务弹窗 -->
+  <!-- 活跃任务分区列表 -->
+  <block wx:if="{{activeTasks.length > 0}}">
+    <!-- 临界超载区 -->
+    <view class="task-zone" wx:if="{{criticalTasks.length > 0}}">
+      <view class="zone-header">
+        <view class="zone-dot dot-red"></view>
+        <text class="zone-title">临界超载区（{{criticalTasks.length}}）</text>
+      </view>
+      <view id="card-{{item.taskId}}" wx:for="{{criticalTasks}}" wx:key="taskId">
+        <task-card
+          task="{{item}}"
+          highlighted="{{highlightedId === item.taskId}}"
+          releasing="{{releasingId === item.taskId}}"
+          bind:finish="onFinishTask"
+          bind:edit="onEditTask"
+          bind:delete="onDeleteTask"
+          bind:study="onStudyLinkedLib"
+        />
+      </view>
+    </view>
+
+    <!-- 下坠承压区 -->
+    <view class="task-zone" wx:if="{{normalTasks.length > 0 && filterMode === 'all'}}">
+      <view class="zone-header">
+        <view class="zone-dot dot-amber"></view>
+        <text class="zone-title">下坠承压区（{{normalTasks.length}}）</text>
+      </view>
+      <view id="card-{{item.taskId}}" wx:for="{{normalTasks}}" wx:key="taskId">
+        <task-card
+          task="{{item}}"
+          highlighted="{{highlightedId === item.taskId}}"
+          releasing="{{releasingId === item.taskId}}"
+          bind:finish="onFinishTask"
+          bind:edit="onEditTask"
+          bind:delete="onDeleteTask"
+          bind:study="onStudyLinkedLib"
+        />
+      </view>
+    </view>
+
+    <!-- 仅看高危但当前没有高危任务 -->
+    <view class="filter-empty" wx:if="{{filterMode === 'critical' && criticalTasks.length === 0}}">
+      <text class="filter-empty-text">当前没有临界高危任务，继续保持节奏</text>
+    </view>
+  </block>
+
+  <!-- 零重力空状态 -->
+  <view class="empty-cabin" wx:else>
+    <text class="empty-emoji">🛸</text>
+    <text class="empty-title">0G 失重静默状态</text>
+    <text class="empty-desc">暂无进行中的截止日期任务\n点击上方「注入新任务」开启重力倒计时</text>
+  </view>
+
+  <!-- 已释压档案（默认折叠） -->
+  <view class="archive-section" wx:if="{{finishedTasks.length > 0}}">
+    <view class="archive-toggle" bindtap="onToggleFinished">
+      <text class="archive-label">📦 已释压档案（{{finishedTasks.length}}）</text>
+      <text class="archive-arrow">{{showFinished ? '收起 ▲' : '展开 ▼'}}</text>
+    </view>
+    <view class="archive-list" wx:if="{{showFinished}}">
+      <view id="card-{{item.taskId}}" wx:for="{{finishedTasks}}" wx:key="taskId">
+        <task-card
+          task="{{item}}"
+          bind:reopen="onReopenTask"
+          bind:delete="onDeleteTask"
+        />
+      </view>
+    </view>
+  </view>
+
+  <!-- 新增 / 编辑任务弹窗 -->
   <view class="modal-mask" wx:if="{{showAddModal}}">
-    <!-- 点遮罩空白区关闭：只在遮罩层 catchtap，内容区 catchtouchmove 阻止滚动穿透 -->
     <view class="modal-backdrop" bindtap="onHideAdd"></view>
-    <view class="modal-content" catchtouchmove="noop">
-      <view class="modal-title">新增任务</view>
+    <scroll-view class="modal-content" scroll-y catchtouchmove="noop">
+      <view class="modal-header">
+        <text class="modal-title">{{editingTaskId ? '调整重力参数' : '注入重力任务'}}</text>
+        <text class="modal-close" bindtap="onHideAdd">✕</text>
+      </view>
 
       <!-- 任务标题 -->
       <view class="form-group">
-        <text class="form-label">任务标题 *</text>
+        <view class="label-row">
+          <text class="form-label">任务标题 *</text>
+          <text class="len-counter">{{titleLen}}/40</text>
+        </view>
         <input
           class="form-input"
-          placeholder="例如：完成六级真题"
+          placeholder="例如：完成六级真题 / 期末答辩"
+          placeholder-class="input-placeholder"
           value="{{newTask.title}}"
+          maxlength="40"
           cursor-spacing="80"
           confirm-type="done"
           bindinput="onTitleInput"
@@ -51,41 +206,81 @@
         />
       </view>
 
-      <!-- 截止日期 -->
+      <!-- 截止日期 + 快捷选项 -->
       <view class="form-group">
         <text class="form-label">截止日期 *</text>
-        <picker
-          mode="date"
-          value="{{newTask.enddate}}"
-          bindchange="onDateChange"
-        >
+        <view class="quick-date-row">
+          <view
+            class="quick-chip {{newTask.enddate === item.date ? 'chip-active' : ''}}"
+            wx:for="{{quickDates}}"
+            wx:key="label"
+            data-date="{{item.date}}"
+            bindtap="onQuickDateTap"
+          >{{item.label}}</view>
+        </view>
+        <picker mode="date" value="{{newTask.enddate}}" bindchange="onDateChange">
           <view class="date-picker-display">
-            <text wx:if="{{newTask.enddate}}">{{newTask.enddate}}</text>
-            <text wx:else class="date-placeholder">请选择日期</text>
+            <text wx:if="{{newTask.enddate}}">📅 {{newTask.enddate}}</text>
+            <text wx:else class="date-placeholder">或点此选择自定义日期</text>
           </view>
         </picker>
+      </view>
+
+      <!-- 重力权重 -->
+      <view class="form-group">
+        <text class="form-label">任务体量（影响 G 值压迫）</text>
+        <view class="chip-row">
+          <view
+            class="select-chip {{newTask.weight === item.key ? 'chip-active' : ''}}"
+            wx:for="{{weightLevels}}"
+            wx:key="key"
+            data-weight="{{item.key}}"
+            bindtap="onWeightTap"
+          >{{item.badge}}</view>
+        </view>
       </view>
 
       <!-- 任务类型 -->
       <view class="form-group">
-        <text class="form-label">任务类型（可选）</text>
-        <picker
-          mode="selector"
-          range="{{taskTypes}}"
-          value="{{selectedTypeIndex}}"
-          bindchange="onTypeChange"
-        >
-          <view class="date-picker-display">
-            <text>{{selectedType}}</text>
-          </view>
-        </picker>
+        <text class="form-label">任务类型</text>
+        <view class="chip-row">
+          <view
+            class="select-chip {{newTask.taskType === item ? 'chip-active' : ''}}"
+            wx:for="{{taskTypes}}"
+            wx:key="*this"
+            data-type="{{item}}"
+            bindtap="onTypeTap"
+          >{{item}}</view>
+        </view>
+      </view>
+
+      <!-- 关联词库 -->
+      <view class="form-group">
+        <text class="form-label">关联备考词库（可选 · 刷词可同步减压）</text>
+        <view class="chip-row">
+          <view
+            class="select-chip {{newTask.linkedLib === item.code ? 'chip-active' : ''}}"
+            wx:for="{{libOptions}}"
+            wx:key="code"
+            data-code="{{item.code}}"
+            bindtap="onLibTap"
+          >{{item.emoji}} {{item.name}}</view>
+        </view>
+      </view>
+
+      <!-- 实时重力预览条 -->
+      <view class="preview-strip preview-{{previewGravity.tier}}" wx:if="{{previewGravity}}">
+        <text class="preview-left">预计初始舱压：{{previewGravity.gravity}}%（{{previewGravity.gForce}}G）</text>
+        <text class="preview-right">{{previewGravity.countdownText}}</text>
       </view>
 
       <!-- 操作按钮 -->
       <view class="modal-actions">
-        <button class="btn btn-ghost modal-cancel" bindtap="onHideAdd">取消</button>
-        <button class="btn btn-primary modal-confirm" bindtap="onConfirmAdd">确认添加</button>
+        <view class="modal-btn modal-cancel" bindtap="onHideAdd">取消</view>
+        <view class="modal-btn modal-confirm" bindtap="onConfirmAdd">
+          {{editingTaskId ? '保存调整' : '确认注入'}}
+        </view>
       </view>
-    </view>
+    </scroll-view>
   </view>
 </view>

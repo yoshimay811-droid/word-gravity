@@ -1,104 +1,300 @@
 /**
  * pages/gravity/gravity
- * 任务重力舱：任务列表（渐变卡片 + 重力百分比 + 剩余天数）
- * 新增任务弹窗（标题 + enddate）、标记完成、逾期红色提示
+ * 深空任务重力舱：全局 G 值仪表盘、2D 重力视界球体、分级警戒列表、词库联动与释压动效
  */
 const taskService = require('../../services/task.service');
+const userService = require('../../services/user.service');
+const { calcGravity, getTodayStr } = require('../../utils/gravity');
+const { getLibraries } = require('../../config/libraries');
+
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+function buildQuickDates() {
+  const presets = [
+    { label: '今天', offset: 0 },
+    { label: '明天', offset: 1 },
+    { label: '3天后', offset: 3 },
+    { label: '7天后', offset: 7 },
+    { label: '30天后', offset: 30 },
+  ];
+  const now = Date.now();
+  return presets.map((p) => ({
+    label: p.label,
+    date: getTodayStr(now + p.offset * MS_PER_DAY),
+  }));
+}
+
+function defaultForm() {
+  return {
+    title: '',
+    enddate: '',
+    taskType: taskService.TASK_TYPES[0],
+    weight: 'normal',
+    linkedLib: '',
+  };
+}
 
 Page({
   data: {
-    tasks: [],
-    showAddModal: false,
-    newTask: {
-      title: '',
-      enddate: '',
-      taskType: '',
+    activeTasks: [],
+    criticalTasks: [],
+    normalTasks: [],
+    finishedTasks: [],
+    orbitBalls: [],
+    telemetry: {
+      activeCount: 0,
+      finishedCount: 0,
+      overdueCount: 0,
+      criticalCount: 0,
+      maxGravity: 0,
+      totalG: 0,
+      totalGText: '0.0',
+      cabinLevel: 'calm',
+      levelLabel: '0G 微重力',
+      levelSub: '舱内静默，暂无截止压力',
+      gaugePercent: 0,
+      nearestTask: null,
     },
+    showFinished: false,
+    filterMode: 'all',
+    highlightedId: '',
+    releasingId: '',
+    releaseBanner: '',
+    showAddModal: false,
+    editingTaskId: '',
+    submitting: false,
+    newTask: defaultForm(),
+    titleLen: 0,
+    quickDates: buildQuickDates(),
     taskTypes: taskService.TASK_TYPES,
-    selectedType: taskService.TASK_TYPES[0],
-    selectedTypeIndex: 0,
+    weightLevels: taskService.WEIGHT_LEVELS,
+    libOptions: [{ code: '', name: '不关联词库', emoji: '—' }].concat(
+      getLibraries().map((l) => ({ code: l.code, name: l.name, emoji: l.emoji }))
+    ),
+    previewGravity: null,
   },
 
   onShow() {
     this.refresh();
+    this.startTicker();
+    if (!this._vibratedThisVisit && this.data.telemetry.cabinLevel === 'overload') {
+      this._vibratedThisVisit = true;
+      if (typeof wx.vibrateShort === 'function') {
+        wx.vibrateShort({ type: 'heavy' });
+      }
+    }
   },
 
-  /**
-   * 刷新任务列表
-   */
+  onHide() {
+    this.clearTimers();
+    this._vibratedThisVisit = false;
+  },
+
+  onUnload() {
+    this.clearTimers();
+  },
+
+  startTicker() {
+    if (this._timer) clearInterval(this._timer);
+    this._timer = setInterval(() => {
+      this.refresh();
+    }, 30000);
+  },
+
+  clearTimers() {
+    if (this._timer) {
+      clearInterval(this._timer);
+      this._timer = null;
+    }
+    if (this._releaseTimer) {
+      clearTimeout(this._releaseTimer);
+      this._releaseTimer = null;
+    }
+    if (this._highlightTimer) {
+      clearTimeout(this._highlightTimer);
+      this._highlightTimer = null;
+    }
+    if (this._bannerTimer) {
+      clearTimeout(this._bannerTimer);
+      this._bannerTimer = null;
+    }
+  },
+
   refresh() {
-    const { tasks } = taskService.getTasks();
-    this.setData({ tasks });
+    const overview = taskService.getCabinOverview();
+    this.setData({
+      activeTasks: overview.activeTasks,
+      criticalTasks: overview.criticalTasks,
+      normalTasks: overview.normalTasks,
+      finishedTasks: overview.finishedTasks,
+      telemetry: overview.telemetry,
+      orbitBalls: overview.orbitBalls,
+    });
   },
 
-  /**
-   * 阻止弹窗内容区滚动穿透的空事件处理
-   */
   noop() {},
 
-  /**
-   * 打开新增任务弹窗
-   */
-  onShowAdd() {
-    this._draftTitle = this.data.newTask.title || '';
-    this.setData({ showAddModal: true });
+  onFilterTap(e) {
+    const mode = e.currentTarget.dataset.mode;
+    if (!mode || mode === this.data.filterMode) return;
+    this.setData({ filterMode: mode });
   },
 
-  /**
-   * 关闭新增任务弹窗
-   */
+  onToggleFinished() {
+    this.setData({ showFinished: !this.data.showFinished });
+  },
+
+  onOrbTap(e) {
+    const taskId = e.currentTarget.dataset.id;
+    if (!taskId) return;
+    if (typeof wx.vibrateShort === 'function') {
+      wx.vibrateShort({ type: 'light' });
+    }
+
+    // 若当前仅看高危而点击了普通球体，切回全部以便滚动定位
+    const isNormal = this.data.normalTasks.some((t) => t.taskId === taskId);
+    if (isNormal && this.data.filterMode === 'critical') {
+      this.setData({ filterMode: 'all' });
+    }
+
+    if (this._highlightTimer) clearTimeout(this._highlightTimer);
+    this.setData({ highlightedId: taskId });
+
+    wx.pageScrollTo({
+      selector: `#card-${taskId}`,
+      duration: 300,
+    });
+
+    this._highlightTimer = setTimeout(() => {
+      this.setData({ highlightedId: '' });
+    }, 1600);
+  },
+
+  updatePreviewGravity(nextTask) {
+    const target = nextTask || this.data.newTask;
+    if (!target.enddate) {
+      this.setData({ previewGravity: null });
+      return;
+    }
+    const calc = calcGravity({
+      enddate: target.enddate,
+      create_time: Date.now(),
+      is_finish: false,
+      weight: target.weight || 'normal',
+    });
+    this.setData({
+      previewGravity: {
+        gravity: calc.gravity,
+        gForce: calc.gForce,
+        tier: calc.tier,
+        countdownText: calc.countdownText,
+      },
+    });
+  },
+
+  onShowAdd() {
+    const form = defaultForm();
+    this._draftTitle = '';
+    this.setData({
+      showAddModal: true,
+      editingTaskId: '',
+      submitting: false,
+      newTask: form,
+      titleLen: 0,
+      quickDates: buildQuickDates(),
+      previewGravity: null,
+    });
+  },
+
+  onEditTask(e) {
+    const task = e.detail;
+    if (!task || !task.taskId) return;
+    const form = {
+      title: task.title || '',
+      enddate: task.enddate || '',
+      taskType: task.taskType || taskService.TASK_TYPES[0],
+      weight: task.weight || 'normal',
+      linkedLib: task.linkedLib || '',
+    };
+    this._draftTitle = form.title;
+    this.setData({
+      showAddModal: true,
+      editingTaskId: task.taskId,
+      submitting: false,
+      newTask: form,
+      titleLen: form.title.length,
+      quickDates: buildQuickDates(),
+    });
+    this.updatePreviewGravity(form);
+  },
+
   onHideAdd() {
     this._draftTitle = '';
     this.setData({
       showAddModal: false,
-      newTask: { title: '', enddate: '', taskType: '' },
-      selectedType: taskService.TASK_TYPES[0],
-      selectedTypeIndex: 0,
+      editingTaskId: '',
+      submitting: false,
+      newTask: defaultForm(),
+      titleLen: 0,
+      previewGravity: null,
     });
   },
 
-  /**
-   * 输入任务标题过程同步到实例变量（不触发 setData，避免打断输入）
-   */
   onTitleInput(e) {
-    this._draftTitle = e.detail.value;
+    const val = e.detail.value || '';
+    this._draftTitle = val;
+    this.setData({ titleLen: val.length });
   },
 
-  /**
-   * 输入任务标题
-   * 说明：不在 input 的 value 上绑 newTask.title（避免每次 setData 重渲染打断输入），
-   * 只在 blur 时把输入值落到 newTask.title，输入过程中本地保留。
-   */
   onTitleBlur(e) {
-    this._draftTitle = e.detail.value;
-    this.setData({ 'newTask.title': e.detail.value });
+    const val = e.detail.value || '';
+    this._draftTitle = val;
+    this.setData({
+      'newTask.title': val,
+      titleLen: val.length,
+    });
   },
 
-  /**
-   * 输入截止日期
-   */
+  onQuickDateTap(e) {
+    const date = e.currentTarget.dataset.date;
+    if (!date) return;
+    const next = { ...this.data.newTask, enddate: date };
+    this.setData({ 'newTask.enddate': date });
+    this.updatePreviewGravity(next);
+  },
+
   onDateChange(e) {
-    this.setData({ 'newTask.enddate': e.detail.value });
+    const date = e.detail.value;
+    const next = { ...this.data.newTask, enddate: date };
+    this.setData({ 'newTask.enddate': date });
+    this.updatePreviewGravity(next);
   },
 
-  /**
-   * 选择任务类型
-   * 注意：picker selector 的 e.detail.value 是下标数字（0/1/2…），
-   * 必须按下标取中文名，不能直接存数字（否则卡片会显示成 0/1/2）。
-   */
-  onTypeChange(e) {
-    const idx = Number(e.detail.value);
-    const type = this.data.taskTypes[idx] || '';
-    this.setData({ selectedType: type, selectedTypeIndex: idx });
+  onTypeTap(e) {
+    const type = e.currentTarget.dataset.type;
+    if (!type) return;
+    this.setData({ 'newTask.taskType': type });
   },
 
-  /**
-   * 确认新增任务
-   */
+  onWeightTap(e) {
+    const weight = e.currentTarget.dataset.weight;
+    if (!weight) return;
+    const next = { ...this.data.newTask, weight };
+    this.setData({ 'newTask.weight': weight });
+    this.updatePreviewGravity(next);
+  },
+
+  onLibTap(e) {
+    const code = e.currentTarget.dataset.code;
+    this.setData({ 'newTask.linkedLib': code === undefined ? '' : code });
+  },
+
   onConfirmAdd() {
-    const title = (this._draftTitle !== undefined ? this._draftTitle : this.data.newTask.title) || '';
-    const { enddate } = this.data.newTask;
-    if (!title.trim()) {
+    if (this.data.submitting) return;
+    const title = this._draftTitle !== undefined ? this._draftTitle : this.data.newTask.title;
+    const { enddate, taskType, weight, linkedLib } = this.data.newTask;
+
+    if (!title || !title.trim()) {
       wx.showToast({ title: '请输入任务标题', icon: 'none' });
       return;
     }
@@ -107,44 +303,108 @@ Page({
       return;
     }
 
-    const res = taskService.createTask({
-      title,
-      enddate,
-      taskType: this.data.selectedType,
-    });
+    this.setData({ submitting: true });
+
+    const payload = { title, enddate, taskType, weight, linkedLib };
+    const res = this.data.editingTaskId
+      ? taskService.updateTask(this.data.editingTaskId, payload)
+      : taskService.createTask(payload);
 
     if (res.success) {
-      wx.showToast({ title: '任务创建成功', icon: 'success' });
+      if (typeof wx.vibrateShort === 'function') {
+        wx.vibrateShort({ type: 'light' });
+      }
       this._draftTitle = '';
       this.setData({
         showAddModal: false,
-        newTask: { title: '', enddate: '', taskType: '' },
-        selectedType: taskService.TASK_TYPES[0],
-        selectedTypeIndex: 0,
+        editingTaskId: '',
+        submitting: false,
+        newTask: defaultForm(),
+        titleLen: 0,
+        previewGravity: null,
       });
       this.refresh();
+      wx.showToast({ title: res.message, icon: 'success' });
     } else {
+      this.setData({ submitting: false });
       wx.showToast({ title: res.message, icon: 'none' });
     }
   },
 
-  /**
-   * 标记任务完成
-   */
   onFinishTask(e) {
     const task = e.detail;
-    taskService.finishTask(task.taskId);
-    this.refresh();
-    wx.showToast({ title: '任务已完成 🎉', icon: 'success' });
+    if (!task || !task.taskId || this.data.releasingId) return;
+
+    if (typeof wx.vibrateShort === 'function') {
+      wx.vibrateShort({ type: 'medium' });
+    }
+    this.setData({ releasingId: task.taskId });
+
+    this._releaseTimer = setTimeout(() => {
+      const res = taskService.finishTask(task.taskId);
+      this.setData({ releasingId: '' });
+      this.refresh();
+      if (res.success) {
+        const banner = `✨ 已释压 -${res.droppedGravity}% · 当前舱压 ${this.data.telemetry.totalGText}G`;
+        if (this._bannerTimer) clearTimeout(this._bannerTimer);
+        this.setData({ releaseBanner: banner });
+        this._bannerTimer = setTimeout(() => {
+          this.setData({ releaseBanner: '' });
+        }, 2500);
+      }
+    }, 360);
   },
 
-  /**
-   * 删除任务
-   */
+  onReopenTask(e) {
+    const task = e.detail;
+    if (!task || !task.taskId) return;
+    const res = taskService.reopenTask(task.taskId);
+    if (res.success) {
+      this.refresh();
+      wx.showToast({ title: '已重新投入轨道', icon: 'none' });
+    }
+  },
+
   onDeleteTask(e) {
     const task = e.detail;
-    taskService.deleteTask(task.taskId);
-    this.refresh();
-    wx.showToast({ title: '任务已删除', icon: 'none' });
+    if (!task || !task.taskId) return;
+    wx.showModal({
+      title: '确认移除任务',
+      content: `确定要将「${task.title}」移出重力舱吗？`,
+      confirmColor: '#ef4444',
+      success: (modalRes) => {
+        if (modalRes.confirm) {
+          taskService.deleteTask(task.taskId);
+          this.refresh();
+          wx.showToast({ title: '已移出重力舱', icon: 'none' });
+        }
+      },
+    });
+  },
+
+  onStudyLinkedLib(e) {
+    const task = e.detail;
+    if (!task || !task.linkedLib) return;
+
+    const user = userService.getUserInfo();
+    if (user.currentLib === task.linkedLib) {
+      wx.navigateTo({ url: `/pages/study/study?lib=${task.linkedLib}` });
+      return;
+    }
+
+    wx.showModal({
+      title: '切换激活词库',
+      content: `背词进度仅对当前激活词库生效。是否将词库切换为「${task.linkedLibName}」并开始刷词减压？（原词库进度会保留）`,
+      confirmText: '切换并刷词',
+      confirmColor: '#1a7a6b',
+      success: (res) => {
+        if (res.confirm) {
+          const switchRes = userService.setCurrentLib(task.linkedLib);
+          if (switchRes.success) {
+            wx.navigateTo({ url: `/pages/study/study?lib=${task.linkedLib}` });
+          }
+        }
+      },
+    });
   },
 });

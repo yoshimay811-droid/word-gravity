@@ -1,12 +1,11 @@
 /**
  * components/task-card
- * 任务重力卡片组件
+ * 深空重力舱任务卡片组件
  *
- * 功能：展示单个任务的重力值、渐变色、剩余天数、状态
- * Props：
- * - task: object（taskId / title / enddate / taskType / gravity / remainDays / status / isFinish）
- * - onFinish: 事件回调（标记完成）
- * - onDelete: 事件回调（删除任务）
+ * Props:
+ * - task: object (taskId / title / enddate / taskType / weight / weightBadge / gravity / gForce / tier / countdownText / linkedLib ...)
+ * - highlighted: boolean (从顶部重力球定位跳转时短暂高亮)
+ * - releasing: boolean (完成释压时的失重弹射动画)
  */
 Component({
   properties: {
@@ -14,60 +13,76 @@ Component({
       type: Object,
       value: {},
     },
+    highlighted: {
+      type: Boolean,
+      value: false,
+    },
+    releasing: {
+      type: Boolean,
+      value: false,
+    },
   },
 
   data: {
-    gradientClass: '',
-    statusClass: '',
-    progressWidth: '0%',
-    remainText: '',
+    tierClass: 'tier-low',
+    statusClass: 'status-normal',
     statusText: '进行中',
+    progressWidth: '0%',
+    isCritical: false,
+    showWeightBadge: false,
   },
 
   observers: {
-    'task.gravity, task.status, task.remainDays, task.isFinish': function (gravity, status, remainDays, isFinish) {
-      let gradientClass = '';
-      let statusClass = '';
-      let progressWidth = '0%';
-      let remainText = '';
+    'task.gravity, task.status, task.remainDays, task.isFinish, task.tier, task.weight': function (
+      gravity,
+      status,
+      remainDays,
+      isFinish,
+      tier,
+      weight
+    ) {
+      let resolvedTier = tier || 'low';
+      let statusClass = 'status-normal';
       let statusText = '进行中';
+      let progressWidth = `${Math.min(100, Math.max(0, Number(gravity) || 0))}%`;
 
       if (isFinish) {
-        gradientClass = 'task-finished';
-        statusClass = 'status-finished';
-        progressWidth = '100%';
-        remainText = '已完成';
-        statusText = '已完成';
-      } else if (status === '已逾期') {
-        gradientClass = 'task-overdue';
+        resolvedTier = 'done';
+        statusClass = 'status-done';
+        statusText = '已释压';
+        progressWidth = '0%';
+      } else if (status === '已逾期' || resolvedTier === 'overdue') {
+        resolvedTier = 'overdue';
         statusClass = 'status-overdue';
-        progressWidth = '100%';
-        remainText = '已逾期';
         statusText = '已逾期';
-      } else if (status === '已到期') {
-        gradientClass = 'task-due';
-        statusClass = 'status-due';
         progressWidth = '100%';
-        remainText = '今天到期';
+      } else if (status === '已到期') {
+        resolvedTier = 'critical';
+        statusClass = 'status-due';
         statusText = '今天到期';
-      } else if (gravity >= 80) {
-        gradientClass = 'task-high';
-        statusClass = 'status-active';
-        progressWidth = `${gravity}%`;
-        remainText = `剩余 ${remainDays} 天`;
-      } else if (gravity >= 50) {
-        gradientClass = 'task-medium';
-        statusClass = 'status-active';
-        progressWidth = `${gravity}%`;
-        remainText = `剩余 ${remainDays} 天`;
-      } else {
-        gradientClass = 'task-low';
-        statusClass = 'status-active';
-        progressWidth = `${gravity}%`;
-        remainText = `剩余 ${remainDays} 天`;
+        progressWidth = '100%';
+      } else if (resolvedTier === 'critical' || gravity >= 80) {
+        resolvedTier = 'critical';
+        statusClass = 'status-critical';
+        statusText = '临界警戒';
+      } else if (resolvedTier === 'high' || gravity >= 55) {
+        resolvedTier = 'high';
+        statusClass = 'status-high';
+        statusText = '高压逼近';
+      } else if (resolvedTier === 'medium' || gravity >= 30) {
+        resolvedTier = 'medium';
+        statusClass = 'status-medium';
+        statusText = '重力爬升';
       }
 
-      this.setData({ gradientClass, statusClass, progressWidth, remainText, statusText });
+      this.setData({
+        tierClass: `tier-${resolvedTier}`,
+        statusClass,
+        statusText,
+        progressWidth,
+        isCritical: !isFinish && (resolvedTier === 'overdue' || resolvedTier === 'critical'),
+        showWeightBadge: !!weight && weight !== 'normal',
+      });
     },
   },
 
@@ -75,8 +90,17 @@ Component({
     onFinish() {
       this.triggerEvent('finish', this.data.task);
     },
+    onEdit() {
+      this.triggerEvent('edit', this.data.task);
+    },
     onDelete() {
       this.triggerEvent('delete', this.data.task);
+    },
+    onReopen() {
+      this.triggerEvent('reopen', this.data.task);
+    },
+    onStudy() {
+      this.triggerEvent('study', this.data.task);
     },
   },
 });

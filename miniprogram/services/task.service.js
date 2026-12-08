@@ -1,44 +1,46 @@
 /**
  * services/task.service.js
- * 任务重力舱服务层（mock 实现）
+ * 任务重力舱服务层（本地持久化 + 词库联动 + 舱体遥测）
  *
  * 接口清单：
- * - getTasks()
- *   入参：无（自动取当前用户）
- *   出参：{ tasks: Array }
- *   每项：{ taskId, title, enddate, taskType, createTime, isFinish, status, gravity, remainDays }
- *   说明：获取任务列表，服务层计算好重力值返回，前端不自行计算
- *
- * - createTask({ title, enddate, taskType })
- *   入参：title（string，必填），enddate（'YYYY-MM-DD'，必填），taskType（string，可选）
- *   出参：{ success: boolean, task: object, message: string }
- *   说明：创建新任务
- *
+ * - getTasks(nowMs)
+ * - getCabinOverview(nowMs)
+ * - createTask({ title, enddate, taskType, weight, linkedLib, targetWords })
+ * - updateTask(taskId, { title, enddate, taskType, weight, linkedLib, targetWords })
  * - finishTask(taskId)
- *   入参：taskId（string）
- *   出参：{ success: boolean, task: object, message: string }
- *   说明：标记任务完成，完成后不再参与重力计算
- *
+ * - reopenTask(taskId)
  * - deleteTask(taskId)
- *   入参：taskId（string）
- *   出参：{ success: boolean, message: string }
- *   说明：删除任务
- *
  * - getGravity(taskId)
- *   入参：taskId（string）
- *   出参：{ gravity: number, status: string, remainDays: number }
- *   说明：获取单个任务的重力值（由服务层算好返回）
  */
 
 const storage = require('../utils/storage');
-const { calcGravity } = require('../utils/gravity');
+const { calcGravity, calcCabinTelemetry } = require('../utils/gravity');
+const { getLibrary } = require('../config/libraries');
 
-// 任务类型（单一配置源：新增弹窗选项与展示映射共用）
 const TASK_TYPES = ['考试', '作业', '项目', '复习', '其他'];
 
+const WEIGHT_LEVELS = [
+  { key: 'light', label: '轻任务', badge: '🪶 轻', factor: 0.85 },
+  { key: 'normal', label: '标准', badge: '⚖️ 标准', factor: 1.0 },
+  { key: 'critical', label: '核心死线', badge: '🔥 核心', factor: 1.35 },
+];
+
+const MAX_TITLE_LEN = 40;
+
+const LANE_TABLE = {
+  1: [50],
+  2: [32, 68],
+  3: [22, 50, 78],
+  4: [17, 39, 61, 83],
+  5: [14, 32, 50, 68, 86],
+  6: [14, 28, 43, 57, 72, 86],
+  7: [13, 25, 37, 50, 63, 75, 87],
+  8: [12, 23, 34, 45, 56, 67, 78, 88],
+};
+
 /**
- * 归一化任务类型：兼容历史脏数据（数字下标/数字字符串）→ 中文名
- * @param {*} raw - 存储的 task_type 原始值
+ * 归一化任务类型：兼容历史数字下标
+ * @param {*} raw
  * @returns {string}
  */
 function normalizeTaskType(raw) {
@@ -52,52 +54,245 @@ function normalizeTaskType(raw) {
 }
 
 /**
- * 获取任务列表（含重力值）
+ * 归一化权重档位
+ * @param {string} raw
+ * @returns {string}
+ */
+function normalizeWeight(raw) {
+  return WEIGHT_LEVELS.some((w) => w.key === raw) ? raw : 'normal';
+}
+
+/**
+ * 读取当前用户在各词库的学习进度映射
+ * @param {string} userId
  * @returns {object}
  */
-function getTasks() {
-  const userId = storage.getUserId();
-  const taskTable = storage.getBizTable('task');
-  const userTasks = taskTable.filter((t) => t.user_id === userId);
+function buildLibProgressMap(userId) {
+  const list = storage.getBizTable('libProgress');
+  const map = {};
+  list.forEach((item) => {
+    if (item.user_id === userId && item.lib_type) {
+      map[item.lib_type] = item;
+    }
+  });
+  return map;
+}
 
-  const tasks = userTasks.map((t) => {
-    const { gravity, status, remainDays } = calcGravity({
-      enddate: t.enddate,
-      create_time: t.create_time,
-      is_finish: t.is_finish,
-    });
+/**
+ * 校验任务表单入参
+ * @param {object} params
+ * @returns {{ valid: boolean, message: string, data?: object }}
+ */
+function validateTaskInput({ title, enddate, taskType, weight, linkedLib, targetWords }) {
+  const cleanTitle = typeof title === 'string' ? title.trim() : '';
+  if (!cleanTitle) {
+    return { valid: false, message: '任务标题不能为空' };
+  }
+  if (cleanTitle.length > MAX_TITLE_LEN) {
+    return { valid: false, message: `任务标题不能超过 ${MAX_TITLE_LEN} 个字` };
+  }
+  if (!enddate || !/^\d{4}-\d{2}-\d{2}$/.test(enddate)) {
+    return { valid: false, message: '截止日期格式应为 YYYY-MM-DD' };
+  }
+
+  const safeWeight = normalizeWeight(weight);
+  const safeLib = linkedLib && getLibrary(linkedLib) ? linkedLib : '';
+  const safeTarget = safeLib && Number(targetWords) > 0 ? Math.floor(Number(targetWords)) : 0;
+
+  return {
+    valid: true,
+    message: '',
+    data: {
+      title: cleanTitle,
+      enddate,
+      taskType: taskType || '',
+      weight: safeWeight,
+      linkedLib: safeLib,
+      targetWords: safeTarget,
+    },
+  };
+}
+
+/**
+ * 将原始存储任务映射为视图层增强对象
+ * @param {object} rawTask
+ * @param {object} libProgressMap
+ * @param {number} nowMs
+ * @returns {object}
+ */
+function enrichTask(rawTask, libProgressMap, nowMs) {
+  const weight = normalizeWeight(rawTask.weight);
+  const weightConf = WEIGHT_LEVELS.find((w) => w.key === weight) || WEIGHT_LEVELS[1];
+  const linkedLib = rawTask.linked_lib || '';
+  const libConf = linkedLib ? getLibrary(linkedLib) : null;
+
+  let libLearnedCount = 0;
+  let libTargetCount = 0;
+  let libProgressRatio = 0;
+  let libProgressPct = 0;
+
+  if (linkedLib && libConf) {
+    const progress = libProgressMap[linkedLib];
+    libLearnedCount = progress ? (progress.learned_count || 0) : 0;
+    libTargetCount = rawTask.target_words > 0 ? rawTask.target_words : (libConf.size || 0);
+    libProgressRatio = libTargetCount > 0 ? Math.min(1, libLearnedCount / libTargetCount) : 0;
+    libProgressPct = Math.round(libProgressRatio * 100);
+  }
+
+  const calc = calcGravity(
+    {
+      enddate: rawTask.enddate,
+      create_time: rawTask.create_time,
+      is_finish: rawTask.is_finish,
+      weight,
+      libProgressRatio,
+    },
+    nowMs
+  );
+
+  let dailySuggestWords = 0;
+  if (linkedLib && libConf && !rawTask.is_finish) {
+    const remainWords = Math.max(0, libTargetCount - libLearnedCount);
+    dailySuggestWords = Math.max(0, Math.ceil(remainWords / Math.max(calc.remainDays, 1)));
+  }
+
+  return {
+    taskId: rawTask.task_id,
+    title: rawTask.title,
+    enddate: rawTask.enddate,
+    taskType: normalizeTaskType(rawTask.task_type),
+    createTime: rawTask.create_time,
+    isFinish: !!rawTask.is_finish,
+    finishedAt: rawTask.finished_at || null,
+    weight,
+    weightBadge: weightConf.badge,
+    linkedLib: libConf ? linkedLib : '',
+    linkedLibName: libConf ? libConf.name : '',
+    linkedLibEmoji: libConf ? libConf.emoji : '',
+    libLearnedCount,
+    libTargetCount,
+    libProgressPct,
+    dailySuggestWords,
+    status: calc.status,
+    gravity: calc.gravity,
+    gForce: calc.gForce,
+    tier: calc.tier,
+    remainDays: calc.remainDays,
+    overdueDays: calc.overdueDays,
+    countdownText: calc.countdownText,
+  };
+}
+
+/**
+ * 排序任务：未完成优先（逾期置顶 → 重力降序 → 剩余天数升序 → G值降序），已完成按完成时间倒序
+ * @param {Array} tasks
+ * @returns {Array}
+ */
+function sortTasks(tasks) {
+  return tasks.slice().sort((a, b) => {
+    if (a.isFinish !== b.isFinish) return a.isFinish ? 1 : -1;
+    if (a.isFinish && b.isFinish) {
+      return (b.finishedAt || b.createTime || 0) - (a.finishedAt || a.createTime || 0);
+    }
+    const aOver = a.status === '已逾期' ? 1 : 0;
+    const bOver = b.status === '已逾期' ? 1 : 0;
+    if (aOver !== bOver) return bOver - aOver;
+    if (b.gravity !== a.gravity) return b.gravity - a.gravity;
+    if (a.remainDays !== b.remainDays) return a.remainDays - b.remainDays;
+    return b.gForce - a.gForce;
+  });
+}
+
+/**
+ * 构建 2D 重力视界球体数据（最多取前 8 个最高压力活跃任务）
+ * @param {Array} activeTasks
+ * @returns {Array}
+ */
+function buildOrbitBalls(activeTasks) {
+  const picked = activeTasks.slice(0, 8);
+  const count = picked.length;
+  if (count === 0) return [];
+
+  const lanes = LANE_TABLE[count] || LANE_TABLE[8];
+  return picked.map((t, idx) => {
+    const leftPct = lanes[idx] !== undefined ? lanes[idx] : 50;
+    const sizeRpx = 76 + Math.round((t.gravity / 100) * 44);
+    const topPct = t.tier === 'overdue'
+      ? 78
+      : Math.min(74, Math.max(14, 14 + Math.round((t.gravity / 100) * 60)));
+    const rawTitle = String(t.title || '');
+    const shortTitle = rawTitle.length > 5 ? `${rawTitle.slice(0, 5)}…` : rawTitle;
+
     return {
-      taskId: t.task_id,
-      title: t.title,
-      enddate: t.enddate,
-      taskType: normalizeTaskType(t.task_type),
-      createTime: t.create_time,
-      isFinish: t.is_finish,
-      status,
-      gravity,
-      remainDays,
+      taskId: t.taskId,
+      shortTitle,
+      gravity: t.gravity,
+      gForce: t.gForce,
+      tier: t.tier,
+      leftPct,
+      topPct,
+      sizeRpx,
+      animDelay: `${(idx * 0.45).toFixed(2)}s`,
     };
   });
+}
 
-  // 按重力值降序排列
-  tasks.sort((a, b) => b.gravity - a.gravity);
+/**
+ * 获取任务列表（含重力值与关联词库数据）
+ * @param {number} [nowMs]
+ * @returns {{ tasks: Array }}
+ */
+function getTasks(nowMs = Date.now()) {
+  const userId = storage.getUserId();
+  const taskTable = storage.getBizTable('task');
+  const libProgressMap = buildLibProgressMap(userId);
+  const userTasks = taskTable.filter((t) => t.user_id === userId);
+  const enriched = userTasks.map((t) => enrichTask(t, libProgressMap, nowMs));
 
-  return { tasks };
+  return { tasks: sortTasks(enriched) };
+}
+
+/**
+ * 获取重力舱完整视图数据（分区任务 + 全局遥测 + 视界球体）
+ * @param {number} [nowMs]
+ * @returns {object}
+ */
+function getCabinOverview(nowMs = Date.now()) {
+  const { tasks } = getTasks(nowMs);
+  const activeTasks = tasks.filter((t) => !t.isFinish);
+  const criticalTasks = activeTasks.filter(
+    (t) => t.tier === 'overdue' || t.tier === 'critical'
+  );
+  const normalTasks = activeTasks.filter(
+    (t) => t.tier !== 'overdue' && t.tier !== 'critical'
+  );
+  const finishedTasks = tasks.filter((t) => t.isFinish);
+  const telemetry = calcCabinTelemetry(tasks);
+  const orbitBalls = buildOrbitBalls(activeTasks);
+
+  return {
+    tasks,
+    activeTasks,
+    criticalTasks,
+    normalTasks,
+    finishedTasks,
+    telemetry,
+    orbitBalls,
+  };
 }
 
 /**
  * 创建任务
- * @param {object} params - { title, enddate, taskType }
+ * @param {object} params
  * @returns {object}
  */
-function createTask({ title, enddate, taskType }) {
-  if (!title || !title.trim()) {
-    return { success: false, task: null, message: '任务标题不能为空' };
-  }
-  if (!enddate || !/^\d{4}-\d{2}-\d{2}$/.test(enddate)) {
-    return { success: false, task: null, message: '截止日期格式应为 YYYY-MM-DD' };
+function createTask(params) {
+  const check = validateTaskInput(params || {});
+  if (!check.valid) {
+    return { success: false, task: null, message: check.message };
   }
 
+  const { title, enddate, taskType, weight, linkedLib, targetWords } = check.data;
   const userId = storage.getUserId();
   const taskId = `task_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
   const now = Date.now();
@@ -105,11 +300,15 @@ function createTask({ title, enddate, taskType }) {
   const task = {
     task_id: taskId,
     user_id: userId,
-    title: title.trim(),
+    title,
     enddate,
-    task_type: taskType || '',
+    task_type: taskType,
+    weight,
+    linked_lib: linkedLib,
+    target_words: targetWords,
     create_time: now,
     is_finish: false,
+    finished_at: null,
     status: '进行中',
   };
 
@@ -117,12 +316,48 @@ function createTask({ title, enddate, taskType }) {
   taskTable.push(task);
   storage.setBizTable('task', taskTable);
 
-  return { success: true, task, message: '任务创建成功' };
+  return { success: true, task, message: '任务已注入重力舱' };
 }
 
 /**
- * 标记任务完成
- * @param {string} taskId - 任务 id
+ * 更新已有任务
+ * @param {string} taskId
+ * @param {object} params
+ * @returns {object}
+ */
+function updateTask(taskId, params) {
+  const check = validateTaskInput(params || {});
+  if (!check.valid) {
+    return { success: false, task: null, message: check.message };
+  }
+
+  const userId = storage.getUserId();
+  const taskTable = storage.getBizTable('task');
+  const index = taskTable.findIndex(
+    (t) => t.task_id === taskId && t.user_id === userId
+  );
+  if (index === -1) {
+    return { success: false, task: null, message: '任务不存在' };
+  }
+
+  const { title, enddate, taskType, weight, linkedLib, targetWords } = check.data;
+  taskTable[index] = {
+    ...taskTable[index],
+    title,
+    enddate,
+    task_type: taskType,
+    weight,
+    linked_lib: linkedLib,
+    target_words: targetWords,
+  };
+  storage.setBizTable('task', taskTable);
+
+  return { success: true, task: taskTable[index], message: '任务参数已更新' };
+}
+
+/**
+ * 标记任务完成（释压）
+ * @param {string} taskId
  * @returns {object}
  */
 function finishTask(taskId) {
@@ -133,29 +368,53 @@ function finishTask(taskId) {
   );
 
   if (index === -1) {
-    return { success: false, task: null, message: '任务不存在' };
+    return { success: false, task: null, droppedGravity: 0, message: '任务不存在' };
   }
+
+  const libProgressMap = buildLibProgressMap(userId);
+  const before = enrichTask(taskTable[index], libProgressMap, Date.now());
+  const droppedGravity = before.gravity;
 
   taskTable[index].is_finish = true;
   taskTable[index].status = '已完成';
+  taskTable[index].finished_at = Date.now();
   storage.setBizTable('task', taskTable);
-
-  const { gravity, status } = calcGravity({
-    enddate: taskTable[index].enddate,
-    create_time: taskTable[index].create_time,
-    is_finish: true,
-  });
 
   return {
     success: true,
-    task: { ...taskTable[index], gravity, status },
-    message: '任务已完成，不再参与重力计算',
+    task: { ...taskTable[index], gravity: 0, status: '已完成' },
+    droppedGravity,
+    message: '已释压，不再参与重力计算',
   };
 }
 
 /**
+ * 重新激活已完成任务
+ * @param {string} taskId
+ * @returns {object}
+ */
+function reopenTask(taskId) {
+  const userId = storage.getUserId();
+  const taskTable = storage.getBizTable('task');
+  const index = taskTable.findIndex(
+    (t) => t.task_id === taskId && t.user_id === userId
+  );
+
+  if (index === -1) {
+    return { success: false, task: null, message: '任务不存在' };
+  }
+
+  taskTable[index].is_finish = false;
+  taskTable[index].status = '进行中';
+  taskTable[index].finished_at = null;
+  storage.setBizTable('task', taskTable);
+
+  return { success: true, task: taskTable[index], message: '任务已重新激活' };
+}
+
+/**
  * 删除任务
- * @param {string} taskId - 任务 id
+ * @param {string} taskId
  * @returns {object}
  */
 function deleteTask(taskId) {
@@ -177,31 +436,40 @@ function deleteTask(taskId) {
 
 /**
  * 获取单个任务重力值
- * @param {string} taskId - 任务 id
- * @returns {object} { gravity, status, remainDays }
+ * @param {string} taskId
+ * @returns {object}
  */
 function getGravity(taskId) {
   const userId = storage.getUserId();
   const taskTable = storage.getBizTable('task');
-  const task = taskTable.find((t) => t.task_id === taskId && t.user_id === userId);
+  const raw = taskTable.find((t) => t.task_id === taskId && t.user_id === userId);
 
-  if (!task) {
-    return { gravity: 0, status: '不存在', remainDays: 0 };
+  if (!raw) {
+    return { gravity: 0, gForce: 0, status: '不存在', tier: 'low', remainDays: 0 };
   }
 
-  return calcGravity({
-    enddate: task.enddate,
-    create_time: task.create_time,
-    is_finish: task.is_finish,
-  });
+  const libProgressMap = buildLibProgressMap(userId);
+  const enriched = enrichTask(raw, libProgressMap, Date.now());
+  return {
+    gravity: enriched.gravity,
+    gForce: enriched.gForce,
+    status: enriched.status,
+    tier: enriched.tier,
+    remainDays: enriched.remainDays,
+    countdownText: enriched.countdownText,
+  };
 }
 
 module.exports = {
   TASK_TYPES,
+  WEIGHT_LEVELS,
   normalizeTaskType,
   getTasks,
+  getCabinOverview,
   createTask,
+  updateTask,
   finishTask,
+  reopenTask,
   deleteTask,
   getGravity,
 };

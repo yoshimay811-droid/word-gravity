@@ -23,6 +23,25 @@
     </view>
   </view>
 
+  <!-- 重力舱压迫警报条（存在未完成任务时显示） -->
+  <view
+    class="gravity-alert-bar alert-{{gravityAlert.cabinLevel}}"
+    wx:if="{{gravityAlert}}"
+    bindtap="onGravityTap"
+  >
+    <view class="alert-left">
+      <view class="alert-dot"></view>
+      <view class="alert-g-badge">{{gravityAlert.totalGText}}G</view>
+      <view class="alert-text-wrap">
+        <text class="alert-level">{{gravityAlert.levelLabel}} · {{gravityAlert.activeCount}} 项进行中</text>
+        <text class="alert-nearest" wx:if="{{gravityAlert.nearest}}">
+          {{gravityAlert.nearest.title}} · {{gravityAlert.nearest.countdownText}}
+        </text>
+      </view>
+    </view>
+    <text class="alert-arrow">进舱 ›</text>
+  </view>
+
   <!-- 生词资产入口 -->
   <view class="wordbook-banner card" bindtap="onWordbookTap">
     <view class="wb-banner-left">

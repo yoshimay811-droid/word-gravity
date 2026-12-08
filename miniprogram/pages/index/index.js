@@ -11,6 +11,7 @@ const wordService = require('../../services/word.service');
 const wordbookService = require('../../services/wordbook.service');
 const checkinService = require('../../services/checkin.service');
 const statsService = require('../../services/stats.service');
+const taskService = require('../../services/task.service');
 const rules = require('../../config/rules');
 const { getLibrary } = require('../../config/libraries');
 
@@ -21,6 +22,7 @@ Page({
     canCheckin: false,
     todayChecked: false,
     streakWarning: false,
+    gravityAlert: null,
     // 当前激活词库
     currentLib: {
       code: 'gaokao',
@@ -72,12 +74,19 @@ Page({
     // 断签警告（连续天数 ≥ 3 且今天未打卡）
     const streakWarning = user.continueCheckinDays >= 3 && !todayChecked;
 
+    // 重力舱压迫提醒（存在活跃任务时在首页首屏露出）
+    const cabin = taskService.getCabinOverview();
+    const gravityAlert = cabin.telemetry.activeCount > 0
+      ? { ...cabin.telemetry, nearest: cabin.telemetry.nearestTask }
+      : null;
+
     this.setData({
       user,
       wordbookCount: wordbookAll.total,
       canCheckin,
       todayChecked,
       streakWarning,
+      gravityAlert,
       currentLib,
     });
   },
