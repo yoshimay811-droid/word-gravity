@@ -1,95 +1,161 @@
-/* 星星与连续天数展示条样式 */
+/* 星星与连续天数展示条（奶油草莓卡通风，组件隔离用字面量） */
+:host {
+  display: block;
+  width: 100%;
+}
+
 .star-bar {
   display: flex;
   align-items: center;
-  gap: var(--spacing-lg);
-  background: var(--color-card);
-  border-radius: var(--radius-md);
-  padding: var(--spacing-md) var(--spacing-lg);
-  box-shadow: var(--shadow-sm);
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 26rpx;
+  padding: 20rpx 24rpx;
+  border: 3rpx solid #ffe3ec;
+  box-shadow: 0 6rpx 0 #f7d6e2, 0 10rpx 20rpx rgba(255, 133, 168, 0.14);
+  box-sizing: border-box;
 }
 
 .star-section {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
+  gap: 4rpx;
 }
 
 .star-row {
   display: flex;
-  gap: var(--spacing-xs);
+  gap: 6rpx;
 }
 
 .star-item {
-  font-size: 32rpx;
+  font-size: 30rpx;
+  line-height: 1.1;
 }
 
 .star-item .star-icon {
-  color: var(--color-accent);
+  color: #ffae2b;
 }
 
 .star-item.empty .star-icon {
-  color: #ddd;
+  color: #ecdde3;
 }
 
 .star-item.half .star-icon {
-  color: var(--color-accent);
-  opacity: 0.7;
+  color: #ffae2b;
+  opacity: 0.72;
 }
 
 .star-count {
   display: flex;
   align-items: baseline;
-  gap: var(--spacing-xs);
+  gap: 8rpx;
 }
 
 .star-count-num {
-  font-size: var(--font-xl);
-  font-weight: 700;
-  color: var(--color-accent);
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #4a3540;
 }
 
 .star-count-label {
-  font-size: var(--font-xs);
-  color: var(--color-text-secondary);
+  font-size: 22rpx;
+  color: #8c7280;
+  font-weight: 600;
 }
 
 .continue-section {
   display: flex;
   align-items: baseline;
-  gap: var(--spacing-xs);
-  background: #fff3e0;
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--radius-md);
+  gap: 6rpx;
+  background: linear-gradient(135deg, #fff6d6 0%, #ffe9b3 100%);
+  border: 2rpx solid #ffd470;
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
 }
 
 .continue-icon {
-  font-size: var(--font-md);
+  font-size: 26rpx;
 }
 
 .continue-num {
-  font-size: var(--font-xl);
-  font-weight: 700;
-  color: var(--color-warning);
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #e67e00;
 }
 
 .continue-label {
-  font-size: var(--font-xs);
-  color: var(--color-text-secondary);
+  font-size: 22rpx;
+  color: #a66200;
+  font-weight: 700;
 }
 
 .streak-warning {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  font-size: var(--font-xs);
-  color: var(--color-danger);
+  gap: 8rpx;
+  font-size: 22rpx;
+  color: #e04569;
+  background: #fff0f4;
+  border: 2rpx solid #ffc4d4;
+  padding: 8rpx 16rpx;
+  border-radius: 14rpx;
+  box-sizing: border-box;
 }
 
 .warning-icon {
-  font-size: var(--font-md);
+  font-size: 24rpx;
 }
 
 .warning-text {
-  color: var(--color-danger);
+  color: #e04569;
+  font-weight: 600;
+}
+
+/* 青蓝浅绿冷色调主题 */
+.star-bar.theme-mint {
+  border-color: #cde6ea;
+  box-shadow: 0 6rpx 0 #d6edf0, 0 10rpx 20rpx rgba(93, 178, 201, 0.14);
+}
+
+.theme-mint .star-item .star-icon,
+.theme-mint .star-item.half .star-icon {
+  color: #4da8bf;
+}
+
+.theme-mint .star-item.empty .star-icon {
+  color: #d6eaee;
+}
+
+.theme-mint .star-count-num {
+  color: #2d4a53;
+}
+
+.theme-mint .star-count-label {
+  color: #68868f;
+}
+
+.theme-mint .continue-section {
+  background: linear-gradient(135deg, #e6f7f5 0%, #d4f0e8 100%);
+  border-color: #9ddbc8;
+}
+
+.theme-mint .continue-num {
+  color: #2f8f83;
+}
+
+.theme-mint .continue-label {
+  color: #2c6e66;
+}
+
+.theme-mint .streak-warning {
+  color: #d45b68;
+  background: #fdf2f4;
+  border-color: #f3c4ca;
+}
+
+.theme-mint .warning-text {
+  color: #d45b68;
 }

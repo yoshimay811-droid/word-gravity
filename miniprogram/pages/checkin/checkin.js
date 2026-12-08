@@ -6,9 +6,13 @@ const userService = require('../../services/user.service');
 const checkinService = require('../../services/checkin.service');
 const statsService = require('../../services/stats.service');
 const rules = require('../../config/rules');
+const themeUtil = require('../../utils/theme');
 
 Page({
   data: {
+    themeKey: 'berry',
+    themeClass: 'theme-berry',
+    themeAssets: themeUtil.getThemeConfig('berry'),
     user: null,
     calendar: {
       year: new Date().getFullYear(),
@@ -20,6 +24,7 @@ Page({
   },
 
   onShow() {
+    themeUtil.applyThemeToPage(this);
     this.refresh();
   },
 

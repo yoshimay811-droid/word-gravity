@@ -3,11 +3,17 @@
  * 趁热打铁：取当日已学词，请求后端 AI 生成短文 + 4 道四选一选择题，现场作答与判分。
  */
 const readingService = require('../../services/reading.service');
+const themeUtil = require('../../utils/theme');
+
+const _initTheme = themeUtil.getThemeConfig();
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 
 Page({
   data: {
+    themeKey: _initTheme.key,
+    themeClass: _initTheme.className,
+    themeAssets: _initTheme,
     loading: true,
     loadError: '',
     source: '',
@@ -23,6 +29,10 @@ Page({
 
   onLoad() {
     this.init();
+  },
+
+  onShow() {
+    themeUtil.applyThemeToPage(this);
   },
 
   /**

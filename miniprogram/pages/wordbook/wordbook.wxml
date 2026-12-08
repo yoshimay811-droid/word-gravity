@@ -1,12 +1,16 @@
-<view class="page-container wordbook-page">
+<view class="page-container wordbook-page {{themeClass}}">
   <!-- 页头 -->
-  <view class="wb-header">
-    <view class="wb-title-row">
-      <text class="wb-title">📖 专属生词本</text>
+  <view class="wb-header has-pattern">
+    <image class="card-bg card-bg-hero" src="{{themeAssets.bg.animals}}" mode="aspectFill" />
+    <view class="wb-title-row card-fg">
+      <view class="wb-title-left">
+        <image class="icon-md" src="{{themeAssets.icons.wordbook}}" mode="aspectFit" />
+        <text class="wb-title">专属生词本</text>
+      </view>
       <text class="wb-total">共 {{totalCount}} 个生词</text>
     </view>
     <!-- 各词库生词数展示（隔离） -->
-    <view class="wb-lib-summary">
+    <view class="wb-lib-summary card-fg">
       <view class="wb-lib-badge" wx:for="{{libTabs}}" wx:key="code">
         <text class="wb-badge-name">{{item.name}}</text>
         <text class="wb-badge-count">{{item.count}}</text>
@@ -31,14 +35,15 @@
   <!-- 复习按钮 -->
   <view class="review-bar" wx:if="{{words.length > 0}}">
     <button class="btn btn-primary review-btn" bindtap="onReviewTap">
-      <text>📖 开始复习（{{words.length}} 个生词）</text>
+      <text>开始复习（{{words.length}} 个生词）</text>
     </button>
   </view>
 
   <!-- 生词列表 -->
   <view class="word-list" wx:if="{{words.length > 0}}">
-    <view class="word-item card" wx:for="{{words}}" wx:key="word_id">
-      <view class="word-item-top">
+    <view class="word-item card has-pattern" wx:for="{{words}}" wx:key="word_id">
+      <image class="card-bg card-bg-soft" src="{{themeAssets.bg.sweets}}" mode="aspectFill" />
+      <view class="word-item-top card-fg">
         <view class="word-item-main">
           <text class="word-en">{{item.word_en}}</text>
           <text class="word-zh-small">{{item.word_zh}}</text>
@@ -51,12 +56,12 @@
         </view>
       </view>
       <!-- 音节 -->
-      <view class="word-syl-row" wx:if="{{item.syllable}}">
+      <view class="word-syl-row card-fg" wx:if="{{item.syllable}}">
         <text class="syl-label">音节</text>
         <text class="syl-value">{{item.syllable}}</text>
       </view>
       <!-- 短语 -->
-      <view class="word-phrase-row" wx:if="{{item.phrase && item.phrase.length > 0}}">
+      <view class="word-phrase-row card-fg" wx:if="{{item.phrase && item.phrase.length > 0}}">
         <text class="phrase-label">短语</text>
         <view class="phrase-list">
           <text class="phrase-item" wx:for="{{item.phrase}}" wx:for-item="ph" wx:key="*this">
@@ -68,9 +73,10 @@
   </view>
 
   <!-- 空状态 -->
-  <view class="empty-state" wx:else>
-    <text class="emoji">🌟</text>
-    <text class="title">暂无生词</text>
-    <text class="desc">背词时点击「不认识」，单词会自动加入这里\n各词库生词独立保存，互不影响</text>
+  <view class="empty-state has-pattern" wx:else>
+    <image class="card-bg card-bg-soft" src="{{themeAssets.bg.sweets}}" mode="aspectFill" />
+    <image class="empty-mascot card-fg" src="{{themeAssets.mascots.sleep}}" mode="aspectFit" />
+    <text class="title card-fg">暂无生词</text>
+    <text class="desc card-fg">背词时点击「不认识」，单词会自动加入这里\n各词库生词独立保存，互不影响</text>
   </view>
 </view>

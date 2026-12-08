@@ -1,12 +1,13 @@
-<view class="word-card {{expanded ? 'word-card-expanded' : ''}}">
+<view class="word-card {{expanded ? 'word-card-expanded' : ''}} {{theme === 'mint' ? 'theme-mint' : ''}}">
+  <image class="card-bg" src="{{theme === 'mint' ? '/assets/bg/bg-toys.png' : '/assets/bg/bg-sweets.png'}}" mode="aspectFill" />
   <!-- 英文单词区（始终显示，用规范化后的 wordEn，含兜底占位） -->
-  <view class="word-en-block">
+  <view class="word-en-block card-fg">
     <view class="word-en">{{wordEn}}</view>
     <view class="word-syllable {{!expanded ? 'hidden' : ''}}" wx:if="{{syllable}}">{{syllable}}</view>
   </view>
 
   <!-- 展开区：中文释义 + 短语 -->
-  <view class="word-detail-block {{expanded ? '' : 'hidden' }}">
+  <view class="word-detail-block card-fg {{expanded ? '' : 'hidden' }}">
     <view class="word-zh">{{wordZh}}</view>
     <view class="word-phrases" wx:if="{{phrases.length > 0}}">
       <view class="phrase-item" wx:for="{{phrases}}" wx:key="*this">
@@ -17,7 +18,7 @@
   </view>
 
   <!-- 操作按钮区（始终显示：未展开时点击展开释义，展开后点击确认并进入下一词） -->
-  <view class="word-actions">
+  <view class="word-actions card-fg">
     <view class="btn-known" bindtap="onKnown">
       <text class="btn-icon">✓</text>
       <text>认识</text>
@@ -29,7 +30,7 @@
   </view>
 
   <!-- 展开提示 -->
-  <view class="expand-hint" wx:if="{{expanded}}">
+  <view class="expand-hint card-fg" wx:if="{{expanded}}">
     <text class="hint-text">点击任意按钮进入下一词 →</text>
   </view>
 </view>

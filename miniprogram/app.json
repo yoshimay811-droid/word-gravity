@@ -13,15 +13,15 @@
     "pages/exercise/exercise"
   ],
   "window": {
-    "backgroundColor": "#f0faf5",
+    "backgroundColor": "#fff5f7",
     "backgroundTextStyle": "dark",
-    "navigationBarBackgroundColor": "#1a7a6b",
+    "navigationBarBackgroundColor": "#ff8fab",
     "navigationBarTitleText": "word-gravity",
     "navigationBarTextStyle": "white"
   },
   "tabBar": {
-    "color": "#888888",
-    "selectedColor": "#1a7a6b",
+    "color": "#a8949e",
+    "selectedColor": "#ff6b95",
     "backgroundColor": "#ffffff",
     "borderStyle": "black",
     "list": [

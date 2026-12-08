@@ -1,11 +1,15 @@
-<view class="page-container shop-page">
+<view class="page-container shop-page {{themeClass}}">
   <!-- 顶部星星总数 -->
-  <view class="shop-header gradient-card">
-    <view class="shop-title">⭐ 星星商店</view>
-    <view class="shop-star-count">
+  <view class="shop-header gradient-card has-pattern">
+    <image class="card-bg card-bg-hero" src="{{themeAssets.bg.sweets}}" mode="aspectFill" />
+    <view class="shop-title-row card-fg">
+      <image class="icon-md" src="{{themeAssets.icons.shop}}" mode="aspectFit" />
+      <text class="shop-title">星星商店</text>
+    </view>
+    <view class="shop-star-count card-fg">
       <text class="star-label">当前星星</text>
       <text class="star-num">{{starCount}}</text>
-      <text class="star-unit">⭐</text>
+      <image class="icon-sm" src="{{themeAssets.icons.star}}" mode="aspectFit" />
     </view>
   </view>
 
@@ -42,17 +46,20 @@
     <view class="section-title">🏅 成就徽章</view>
     <view class="badge-list">
       <view
-        class="badge-item {{badge.achieved ? 'badge-achieved' : 'badge-locked'}}"
+        class="badge-item has-pattern {{badge.achieved ? 'badge-achieved' : 'badge-locked'}}"
         wx:for="{{badges}}"
         wx:for-item="badge"
         wx:key="id"
       >
-        <text class="badge-emoji">{{badge.emoji}}</text>
-        <view class="badge-meta">
+        <image class="card-bg card-bg-soft" src="{{themeAssets.bg.sweets}}" mode="aspectFill" />
+        <view class="badge-emoji card-fg">
+          <image class="icon-md" src="{{badge.icon}}" mode="aspectFit" />
+        </view>
+        <view class="badge-meta card-fg">
           <text class="badge-name">{{badge.name}}</text>
           <text class="badge-desc">{{badge.desc}}</text>
         </view>
-        <view class="badge-status">
+        <view class="badge-status card-fg">
           <text wx:if="{{badge.achieved}}">已达成</text>
           <text wx:else>未达成</text>
         </view>
@@ -62,14 +69,18 @@
 
   <!-- 补签卡条目（二期开放，仅展示） -->
   <view class="section">
-    <view class="section-title">📌 补签卡</view>
-    <view class="supplement-item">
-      <view class="supplement-left">
-        <text class="supplement-name">{{supplementCard.name}}</text>
+    <view class="section-title">补签卡</view>
+    <view class="supplement-item has-pattern">
+      <image class="card-bg card-bg-soft" src="{{themeAssets.bg.animals}}" mode="aspectFill" />
+      <view class="supplement-left card-fg">
+        <view class="supplement-name-row">
+          <image class="icon-sm" src="{{themeAssets.icons.calendar}}" mode="aspectFit" />
+          <text class="supplement-name">{{supplementCard.name}}</text>
+        </view>
         <text class="supplement-phase">{{supplementCard.phase}}</text>
       </view>
-      <view class="supplement-right">
-        <text class="supplement-price">{{supplementCard.price}} ⭐/张</text>
+      <view class="supplement-right card-fg">
+        <text class="supplement-price">{{supplementCard.price}} 星/张</text>
         <text class="supplement-note">仅展示</text>
       </view>
     </view>

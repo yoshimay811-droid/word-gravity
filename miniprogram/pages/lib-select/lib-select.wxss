@@ -1,23 +1,28 @@
-/* 词库选择页样式 */
+/* 词库选择页样式：奶油草莓 × 马卡龙卡通手账风 */
 .lib-select-page {
-  padding: var(--spacing-lg);
+  padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-xxl);
 }
 
 .page-header {
-  margin-bottom: var(--spacing-xl);
+  background: linear-gradient(135deg, #ff85a8 0%, #ffa8bd 52%, #ffc2b4 100%);
+  border: 3rpx solid rgba(255, 255, 255, 0.75);
+  border-radius: 32rpx;
+  padding: 28rpx;
+  margin-bottom: var(--spacing-lg);
+  box-shadow: 0 10rpx 0 #f3b5c8, 0 16rpx 28rpx rgba(255, 133, 168, 0.25);
 }
 
 .page-title {
   font-size: var(--font-xxl);
-  font-weight: 700;
-  color: var(--color-text);
+  font-weight: 800;
+  color: #ffffff;
   display: block;
 }
 
 .page-sub {
-  font-size: var(--font-sm);
-  color: var(--color-text-secondary);
-  margin-top: var(--spacing-xs);
+  font-size: 24rpx;
+  color: #fff6f8;
+  margin-top: 6rpx;
   display: block;
 }
 
@@ -25,18 +30,19 @@
 .lib-card-list {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-lg);
+  gap: 22rpx;
 }
 
 .lib-select-card {
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-xl);
-  color: #fff;
+  border-radius: 32rpx;
+  padding: 30rpx;
+  color: #ffffff;
   position: relative;
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
-  box-shadow: var(--shadow-md);
+  border: 3rpx solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 8rpx 0 rgba(168, 138, 152, 0.28), 0 14rpx 28rpx rgba(255, 143, 171, 0.16);
 }
 
 .lib-card-content {
@@ -46,18 +52,20 @@
 .lib-card-top-row {
   display: flex;
   align-items: center;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-lg);
+  gap: 18rpx;
+  margin-bottom: 22rpx;
 }
 
 .lib-emoji-wrap {
-  width: 72rpx;
-  height: 72rpx;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: var(--radius-md);
+  width: 80rpx;
+  height: 80rpx;
+  background: rgba(255, 255, 255, 0.28);
+  border: 2rpx solid rgba(255, 255, 255, 0.45);
+  border-radius: 22rpx;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .lib-emoji {
@@ -68,54 +76,113 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
+  gap: 4rpx;
 }
 
 .lib-name {
   font-size: var(--font-xl);
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .lib-desc {
-  font-size: var(--font-xs);
-  opacity: 0.85;
+  font-size: 22rpx;
+  opacity: 0.94;
+  line-height: 1.4;
 }
 
 .status-badge {
-  background: rgba(255, 255, 255, 0.25);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border-radius: var(--radius-sm);
-  font-size: var(--font-xs);
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
   white-space: nowrap;
 }
 
 .status-active {
-  background: rgba(255, 255, 255, 0.35);
+  background: #ffffff;
+}
+
+.status-active .badge-text {
+  color: #ff6b95;
 }
 
 .status-frozen {
-  background: rgba(0, 0, 0, 0.15);
+  background: rgba(74, 53, 64, 0.22);
 }
 
 .badge-text {
-  font-size: var(--font-xs);
-  font-weight: 600;
-  color: #fff;
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #ffffff;
 }
 
 /* 词库卡片状态 */
 .lib-select-card.lib-frozen {
-  opacity: 0.7;
+  opacity: 0.92;
 }
 
 .lib-select-card.lib-active {
-  box-shadow: 0 8rpx 32rpx rgba(26, 122, 107, 0.4);
+  box-shadow: 0 10rpx 0 rgba(255, 122, 162, 0.45), 0 16rpx 34rpx rgba(255, 122, 162, 0.26);
 }
 
-/* 操作提示 */
+/* 进度区 */
+.lib-progress-block {
+  margin-bottom: 18rpx;
+}
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+
+.progress-label {
+  font-size: 22rpx;
+  opacity: 0.92;
+}
+
+.progress-num {
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.mini-progress-track {
+  height: 14rpx;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 999rpx;
+  overflow: hidden;
+}
+
+.mini-progress-fill {
+  height: 100%;
+  background: #ffffff;
+  border-radius: 999rpx;
+  transition: width 0.3s;
+}
+
+/* 生词数与操作提示 */
+.lib-wb-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.lib-wb-icon {
+  font-size: var(--font-sm);
+}
+
+.lib-wb-text {
+  flex: 1;
+  font-size: 24rpx;
+  opacity: 0.95;
+}
+
 .lib-wb-action {
-  font-size: var(--font-xs);
-  opacity: 0.9;
+  font-size: 22rpx;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.28);
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
 }
 
 /* 确认弹窗 */
@@ -125,7 +192,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(74, 53, 64, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -133,37 +200,39 @@
 }
 
 .confirm-box {
-  width: 640rpx;
-  background: var(--color-card);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-xl);
+  width: 630rpx;
+  background: #fffafc;
+  border: 4rpx solid #ffd1e0;
+  border-radius: 34rpx;
+  padding: 36rpx;
+  box-shadow: 0 12rpx 0 #f4d6e3;
 }
 
 .confirm-title {
   font-size: var(--font-xl);
-  font-weight: 700;
+  font-weight: 800;
   color: var(--color-text);
   display: block;
   text-align: center;
-  margin-bottom: var(--spacing-lg);
+  margin-bottom: 20rpx;
 }
 
 .confirm-body {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
-  margin-bottom: var(--spacing-lg);
+  gap: 12rpx;
+  margin-bottom: 28rpx;
 }
 
 .confirm-line {
-  font-size: var(--font-sm);
+  font-size: 26rpx;
   color: var(--color-text-secondary);
   line-height: 1.6;
 }
 
 .confirm-actions {
   display: flex;
-  gap: var(--spacing-md);
+  gap: 16rpx;
 }
 
 .confirm-cancel {
@@ -174,73 +243,16 @@
   flex: 1;
 }
 
-/* 进度区 */
-.lib-progress-block {
-  margin-bottom: var(--spacing-md);
-}
-
-.progress-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--spacing-xs);
-}
-
-.progress-label {
-  font-size: var(--font-xs);
-  opacity: 0.85;
-}
-
-.progress-num {
-  font-size: var(--font-sm);
-  font-weight: 600;
-}
-
-.mini-progress-track {
-  height: 10rpx;
-  background: rgba(255, 255, 255, 0.25);
-  border-radius: 5rpx;
-  overflow: hidden;
-}
-
-.mini-progress-fill {
-  height: 100%;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 5rpx;
-  transition: width 0.3s;
-}
-
-/* 生词数 */
-.lib-wb-row {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-}
-
-.lib-wb-icon {
-  font-size: var(--font-sm);
-}
-
-.lib-wb-text {
-  font-size: var(--font-sm);
-  opacity: 0.9;
-}
-
-/* 箭头 */
-.lib-card-arrow {
-  font-size: var(--font-xxl);
-  opacity: 0.6;
-}
-
 /* 提示 */
 .lib-tip {
   display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
+  align-items: flex-start;
+  gap: 12rpx;
   margin-top: var(--spacing-xl);
-  padding: var(--spacing-md);
-  background: var(--color-primary-light);
-  border-radius: var(--radius-md);
+  padding: 20rpx 22rpx;
+  background: #fff0f4;
+  border: 2rpx solid #ffc9d9;
+  border-radius: 22rpx;
 }
 
 .tip-icon {
@@ -248,6 +260,40 @@
 }
 
 .tip-text {
-  font-size: var(--font-xs);
-  color: var(--color-primary-dark);
+  font-size: 22rpx;
+  color: #b8446b;
+  line-height: 1.55;
+}
+
+/* 青蓝浅绿冷色调主题 */
+.theme-mint .page-header {
+  background: linear-gradient(135deg, #5cb4ca 0%, #7ecfc2 54%, #a8e0c4 100%);
+  box-shadow: 0 10rpx 0 #95d3d5, 0 16rpx 28rpx rgba(92, 180, 202, 0.25);
+}
+
+.theme-mint .page-sub {
+  color: #effcf9;
+}
+
+.theme-mint .status-active .badge-text {
+  color: #348296;
+}
+
+.theme-mint .lib-select-card.lib-active {
+  box-shadow: 0 10rpx 0 rgba(86, 180, 202, 0.35), 0 16rpx 34rpx rgba(86, 180, 202, 0.22);
+}
+
+.theme-mint .confirm-box {
+  background: #f6fbfc;
+  border-color: #b4e1ea;
+  box-shadow: 0 12rpx 0 #cde6ea;
+}
+
+.theme-mint .lib-tip {
+  background: #e8f7fa;
+  border-color: #b2dee7;
+}
+
+.theme-mint .tip-text {
+  color: #348296;
 }

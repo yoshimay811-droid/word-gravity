@@ -1,45 +1,53 @@
-<view class="page-container stats-page">
+<view class="page-container stats-page {{themeClass}}">
   <!-- 页头 -->
-  <view class="stats-header">
-    <text class="stats-title">📊 学习轨迹</text>
+  <view class="stats-header has-pattern">
+    <image class="card-bg card-bg-hero" src="{{themeAssets.bg.animals}}" mode="aspectFill" />
+    <view class="stats-title-row card-fg">
+      <image class="icon-md" src="{{themeAssets.icons.stats}}" mode="aspectFit" />
+      <text class="stats-title">学习轨迹</text>
+    </view>
   </view>
 
   <!-- 核心指标卡片 -->
   <view class="metrics-grid">
-    <view class="metric-card">
-      <text class="metric-emoji">📚</text>
-      <view class="metric-value-row">
+    <view class="metric-card has-pattern">
+      <image class="card-bg card-bg-soft" src="{{themeAssets.bg.animals}}" mode="aspectFill" />
+      <image class="icon-md card-fg" src="/assets/icons/lib-gaokao.png" mode="aspectFit" />
+      <view class="metric-value-row card-fg">
         <text class="metric-value">{{totalWordsLearned}}</text>
         <text class="metric-unit">词</text>
       </view>
-      <text class="metric-label">累计背词</text>
+      <text class="metric-label card-fg">累计背词</text>
     </view>
 
-    <view class="metric-card">
-      <text class="metric-emoji">📖</text>
-      <view class="metric-value-row">
+    <view class="metric-card has-pattern">
+      <image class="card-bg card-bg-soft" src="{{themeAssets.bg.sweets}}" mode="aspectFill" />
+      <image class="icon-md card-fg" src="{{themeAssets.icons.wordbook}}" mode="aspectFit" />
+      <view class="metric-value-row card-fg">
         <text class="metric-value">{{wordbookCount}}</text>
         <text class="metric-unit">个</text>
       </view>
-      <text class="metric-label">专属生词</text>
+      <text class="metric-label card-fg">专属生词</text>
     </view>
 
-    <view class="metric-card">
-      <text class="metric-emoji">🔥</text>
-      <view class="metric-value-row">
+    <view class="metric-card has-pattern">
+      <image class="card-bg card-bg-soft" src="{{themeAssets.bg.sweets}}" mode="aspectFill" />
+      <image class="icon-md card-fg" src="/assets/icons/badge-fire.png" mode="aspectFit" />
+      <view class="metric-value-row card-fg">
         <text class="metric-value">{{continueDays}}</text>
         <text class="metric-unit">天</text>
       </view>
-      <text class="metric-label">连续打卡</text>
+      <text class="metric-label card-fg">连续打卡</text>
     </view>
 
-    <view class="metric-card">
-      <text class="metric-emoji">⭐</text>
-      <view class="metric-value-row">
+    <view class="metric-card has-pattern">
+      <image class="card-bg card-bg-soft" src="{{themeAssets.bg.gravity}}" mode="aspectFill" />
+      <image class="icon-md card-fg" src="{{themeAssets.icons.star}}" mode="aspectFit" />
+      <view class="metric-value-row card-fg">
         <text class="metric-value">{{starCount}}</text>
         <text class="metric-unit">颗</text>
       </view>
-      <text class="metric-label">星星总数</text>
+      <text class="metric-label card-fg">星星总数</text>
     </view>
   </view>
 
@@ -47,18 +55,24 @@
   <view class="section">
     <text class="section-title">各词库背词分布</text>
     <view class="lib-dist-list">
-      <view class="lib-dist-item" wx:for="{{libDist}}" wx:key="code">
-        <view class="lib-dist-header">
-          <text class="lib-emoji">{{item.emoji}}</text>
+      <view class="lib-dist-item has-pattern" wx:for="{{libDist}}" wx:key="code">
+        <image class="card-bg card-bg-soft" src="{{themeAssets.bg.sweets}}" mode="aspectFill" />
+        <view class="lib-dist-header card-fg">
+          <view class="lib-emoji">
+            <image class="icon-sm" src="{{item.icon}}" mode="aspectFit" />
+          </view>
           <text class="lib-name">{{item.name}}</text>
           <text class="lib-count">{{item.count}} / {{item.total}}</text>
         </view>
-        <progress-bar
-          label=""
-          current="{{item.count}}"
-          total="{{item.total}}"
-          showPercent="{{true}}"
-        />
+        <view class="card-fg">
+          <progress-bar
+            label=""
+            current="{{item.count}}"
+            total="{{item.total}}"
+            showPercent="{{true}}"
+            theme="{{themeKey}}"
+          />
+        </view>
       </view>
     </view>
   </view>
@@ -71,6 +85,7 @@
       month="{{calendar.month}}"
       checkedDates="{{checkedDates}}"
       continueDays="{{continueDays}}"
+      theme="{{themeKey}}"
       bind:change="onCalendarChange"
     />
   </view>

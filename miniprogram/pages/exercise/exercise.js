@@ -4,11 +4,14 @@
  */
 const readingService = require('../../services/reading.service');
 const practiceService = require('../../services/practice.service');
+const themeUtil = require('../../utils/theme');
+
+const _initTheme = themeUtil.getThemeConfig();
 
 const TYPE_META = {
-  semantic: { title: '语义练习 · 语境选词', icon: '🧩' },
-  grammar: { title: '语法练习 · 词形与介词', icon: '🔧' },
-  spelling: { title: '拼写辨析 · 形近拼写', icon: '✍️' },
+  semantic: { title: '语义练习 · 语境选词', icon: '🧩', iconImg: '/assets/icons/ex-semantic.png' },
+  grammar: { title: '语法练习 · 词形与介词', icon: '🔧', iconImg: '/assets/icons/ex-grammar.png' },
+  spelling: { title: '拼写辨析 · 形近拼写', icon: '✍️', iconImg: '/assets/icons/ex-spelling.png' },
 };
 
 const KIND_LABEL = {
@@ -21,6 +24,9 @@ const KIND_LABEL = {
 
 Page({
   data: {
+    themeKey: _initTheme.key,
+    themeClass: _initTheme.className,
+    themeAssets: _initTheme,
     type: 'semantic',
     meta: TYPE_META.semantic,
     loading: true,
@@ -44,6 +50,10 @@ Page({
       showKindTag: type === 'grammar',
     });
     this.init();
+  },
+
+  onShow() {
+    themeUtil.applyThemeToPage(this);
   },
 
   async init() {

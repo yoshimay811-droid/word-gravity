@@ -1,10 +1,11 @@
-<view class="gravity-cabin level-{{telemetry.cabinLevel}}">
+<view class="gravity-cabin level-{{telemetry.cabinLevel}} {{themeClass}}">
   <!-- 超载警戒斜纹条 -->
   <view class="cabin-hazard-bar" wx:if="{{telemetry.cabinLevel === 'overload'}}"></view>
 
   <!-- 顶部舱压 HUD 仪表盘 -->
-  <view class="cabin-hud">
-    <view class="hud-top">
+  <view class="cabin-hud has-pattern">
+    <image class="card-bg card-bg-soft" src="{{themeAssets.bg.gravity}}" mode="aspectFill" />
+    <view class="hud-top card-fg">
       <view class="hud-g-block">
         <text class="hud-caption">CABIN GRAVITY</text>
         <view class="hud-g-row">
@@ -18,17 +19,17 @@
       </view>
     </view>
 
-    <text class="hud-sub">{{telemetry.levelSub}}</text>
+    <text class="hud-sub card-fg">{{telemetry.levelSub}}</text>
 
     <!-- 舱压能级条 -->
-    <view class="hud-gauge-track">
+    <view class="hud-gauge-track card-fg">
       <view class="hud-gauge-fill fill-{{telemetry.cabinLevel}}" style="width: {{telemetry.gaugePercent}}%;"></view>
       <view class="hud-gauge-tick" style="left: 44%;"></view>
       <view class="hud-gauge-tick" style="left: 80%;"></view>
     </view>
 
     <!-- 三项遥测指标 -->
-    <view class="hud-stats-row">
+    <view class="hud-stats-row card-fg">
       <view class="hud-stat">
         <text class="stat-val">{{telemetry.activeCount}}</text>
         <text class="stat-lbl">活跃任务</text>
@@ -44,7 +45,7 @@
     </view>
 
     <!-- 最近死线警示条 -->
-    <view class="hud-nearest" wx:if="{{telemetry.nearestTask}}">
+    <view class="hud-nearest card-fg" wx:if="{{telemetry.nearestTask}}">
       <text class="nearest-tag">最近死线</text>
       <text class="nearest-title">{{telemetry.nearestTask.title}}</text>
       <text class="nearest-time">{{telemetry.nearestTask.countdownText}}</text>
@@ -57,12 +58,13 @@
   </view>
 
   <!-- 2D 重力视界窗（球体按重力大小缩放与下坠） -->
-  <view class="gravity-well" wx:if="{{orbitBalls.length > 0}}">
-    <view class="well-head">
+  <view class="gravity-well has-pattern" wx:if="{{orbitBalls.length > 0}}">
+    <image class="card-bg card-bg-soft" src="{{themeAssets.bg.gravity}}" mode="aspectFill" />
+    <view class="well-head card-fg">
       <text class="well-title">重力视界窗 · 点击球体定位任务</text>
       <text class="well-hint">越向下越危险</text>
     </view>
-    <view class="well-stage">
+    <view class="well-stage card-fg">
       <!-- 刻度线 -->
       <view class="well-line line-mid">
         <text class="line-label">50% 承压</text>
@@ -121,6 +123,7 @@
           task="{{item}}"
           highlighted="{{highlightedId === item.taskId}}"
           releasing="{{releasingId === item.taskId}}"
+          theme="{{themeKey}}"
           bind:finish="onFinishTask"
           bind:edit="onEditTask"
           bind:delete="onDeleteTask"
@@ -140,6 +143,7 @@
           task="{{item}}"
           highlighted="{{highlightedId === item.taskId}}"
           releasing="{{releasingId === item.taskId}}"
+          theme="{{themeKey}}"
           bind:finish="onFinishTask"
           bind:edit="onEditTask"
           bind:delete="onDeleteTask"
@@ -155,22 +159,27 @@
   </block>
 
   <!-- 零重力空状态 -->
-  <view class="empty-cabin" wx:else>
-    <text class="empty-emoji">🛸</text>
-    <text class="empty-title">0G 失重静默状态</text>
-    <text class="empty-desc">暂无进行中的截止日期任务\n点击上方「注入新任务」开启重力倒计时</text>
+  <view class="empty-cabin has-pattern" wx:else>
+    <image class="card-bg card-bg-soft" src="{{themeAssets.bg.gravity}}" mode="aspectFill" />
+    <image class="empty-mascot card-fg" src="{{themeAssets.mascots.zeroG}}" mode="aspectFit" />
+    <text class="empty-title card-fg">0G 失重静默状态</text>
+    <text class="empty-desc card-fg">暂无进行中的截止日期任务\n点击上方「注入新任务」开启重力倒计时</text>
   </view>
 
   <!-- 已释压档案（默认折叠） -->
   <view class="archive-section" wx:if="{{finishedTasks.length > 0}}">
     <view class="archive-toggle" bindtap="onToggleFinished">
-      <text class="archive-label">📦 已释压档案（{{finishedTasks.length}}）</text>
+      <view class="archive-label-row">
+        <image class="icon-sm" src="{{themeAssets.icons.archive}}" mode="aspectFit" />
+        <text class="archive-label">已释压档案（{{finishedTasks.length}}）</text>
+      </view>
       <text class="archive-arrow">{{showFinished ? '收起 ▲' : '展开 ▼'}}</text>
     </view>
     <view class="archive-list" wx:if="{{showFinished}}">
       <view id="card-{{item.taskId}}" wx:for="{{finishedTasks}}" wx:key="taskId">
         <task-card
           task="{{item}}"
+          theme="{{themeKey}}"
           bind:reopen="onReopenTask"
           bind:delete="onDeleteTask"
         />
@@ -259,12 +268,15 @@
         <text class="form-label">关联备考词库（可选 · 刷词可同步减压）</text>
         <view class="chip-row">
           <view
-            class="select-chip {{newTask.linkedLib === item.code ? 'chip-active' : ''}}"
+            class="select-chip lib-chip {{newTask.linkedLib === item.code ? 'chip-active' : ''}}"
             wx:for="{{libOptions}}"
             wx:key="code"
             data-code="{{item.code}}"
             bindtap="onLibTap"
-          >{{item.emoji}} {{item.name}}</view>
+          >
+            <image class="chip-mini-icon" wx:if="{{item.icon}}" src="{{item.icon}}" mode="aspectFit" />
+            <text>{{item.name}}</text>
+          </view>
         </view>
       </view>
 

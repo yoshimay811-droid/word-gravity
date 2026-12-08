@@ -1,4 +1,4 @@
-<view class="calendar">
+<view class="calendar {{theme === 'mint' ? 'theme-mint' : ''}}">
   <!-- 头部：月份导航 + 连续天数 -->
   <view class="calendar-header">
     <view class="nav-btn" bindtap="onPrevMonth">

@@ -7,9 +7,13 @@ const userService = require('../../services/user.service');
 const wordbookService = require('../../services/wordbook.service');
 const storage = require('../../utils/storage');
 const { getLibraries } = require('../../config/libraries');
+const themeUtil = require('../../utils/theme');
 
 Page({
   data: {
+    themeKey: 'berry',
+    themeClass: 'theme-berry',
+    themeAssets: themeUtil.getThemeConfig('berry'),
     currentLib: 'gaokao',
     libList: [],
     showConfirm: false,
@@ -17,6 +21,7 @@ Page({
   },
 
   onShow() {
+    themeUtil.applyThemeToPage(this);
     const user = userService.getUserInfo();
     this.setData({ currentLib: user.currentLib });
     this.refresh();

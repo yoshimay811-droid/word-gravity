@@ -1,4 +1,4 @@
-﻿<view class="page-container reading-page">
+﻿<view class="page-container reading-page {{themeClass}}">
   <view wx:if="{{loading}}" class="state-card card">
     <text class="state-text">⏳ 正在结合今日词汇生成阅读…</text>
   </view>
@@ -9,18 +9,19 @@
   </view>
 
   <block wx:else>
-    <view class="article card">
-      <view class="article-head">
+    <view class="article card has-pattern">
+      <image class="card-bg card-bg-soft" src="{{themeAssets.bg.animals}}" mode="aspectFill" />
+      <view class="article-head card-fg">
         <text class="article-title">{{title}}</text>
         <text class="source-tag {{source === 'agnes' ? 'tag-ai' : 'tag-sample'}}">
           {{source === 'agnes' ? 'AI 生成' : (source || '本地样例')}}
         </text>
       </view>
-      <view class="focus-words" wx:if="{{focusWords.length}}">
+      <view class="focus-words card-fg" wx:if="{{focusWords.length}}">
         <text class="fw-label">今日词汇：</text>
         <text class="fw-item" wx:for="{{focusWords}}" wx:key="*this">{{item}}</text>
       </view>
-      <text class="passage">{{passage}}</text>
+      <text class="passage card-fg">{{passage}}</text>
     </view>
 
     <view

@@ -1,23 +1,27 @@
-<view class="page-container warmup-page">
+<view class="page-container warmup-page {{themeClass}}">
   <!-- 顶部说明 -->
-  <view class="warmup-head card">
-    <view class="head-top">
-      <text class="head-title">🔥 趁热打铁</text>
+  <view class="warmup-head card has-pattern">
+    <image class="card-bg card-bg-hero" src="{{themeAssets.bg.sweets}}" mode="aspectFill" />
+    <view class="head-top card-fg">
+      <view class="head-title-row">
+        <image class="icon-md" src="{{themeAssets.icons.warmup}}" mode="aspectFit" />
+        <text class="head-title">趁热打铁</text>
+      </view>
       <text class="head-lib">{{libName}}</text>
     </view>
-    <text class="head-desc">用今天刚背过的词，读完、用对、写准。</text>
-    <view class="head-stat">
+    <text class="head-desc card-fg">用今天刚背过的词，读完、用对、写准。</text>
+    <view class="head-stat card-fg">
       <text class="stat-num">{{todayCount}}</text>
       <text class="stat-label">今日已学词</text>
     </view>
-    <text class="head-tip" wx:if="{{!loading && todayCount === 0}}">
+    <text class="head-tip card-fg" wx:if="{{!loading && todayCount === 0}}">
       今天还没有学习记录，练习会使用通用示例；先去背几个词效果更好。
     </text>
   </view>
 
   <!-- 模块列表 -->
   <view
-    class="module-card card"
+    class="module-card card has-pattern"
     wx:for="{{modules}}"
     wx:for-item="m"
     wx:for-index="mIndex"
@@ -25,15 +29,18 @@
     data-type="{{m.type}}"
     bindtap="onModuleTap"
   >
-    <view class="module-icon">{{m.icon}}</view>
-    <view class="module-body">
+    <image class="card-bg card-bg-soft" src="{{themeAssets.bg.animals}}" mode="aspectFill" />
+    <view class="module-icon card-fg">
+      <image class="icon-md" src="{{m.iconImg}}" mode="aspectFit" />
+    </view>
+    <view class="module-body card-fg">
       <view class="module-title-row">
         <text class="module-name">{{m.name}}</text>
         <text class="module-tag">{{m.tag}}</text>
       </view>
       <text class="module-desc">{{m.desc}}</text>
     </view>
-    <text class="module-arrow">›</text>
+    <text class="module-arrow card-fg">›</text>
   </view>
 
   <view class="warmup-foot">

@@ -1,25 +1,27 @@
-<view class="page-container lib-select-page">
+<view class="page-container lib-select-page {{themeClass}}">
   <!-- 页头 -->
-  <view class="page-header">
-    <text class="page-title">词库</text>
-    <text class="page-sub">同时只激活一套词库，切换时原词库冻结（进度保留）</text>
+  <view class="page-header has-pattern">
+    <image class="card-bg card-bg-hero" src="{{themeAssets.bg.animals}}" mode="aspectFill" />
+    <text class="page-title card-fg">词库</text>
+    <text class="page-sub card-fg">同时只激活一套词库，切换时原词库冻结（进度保留）</text>
   </view>
 
   <!-- 词库卡片列表 -->
   <view class="lib-card-list">
     <view
-      class="lib-select-card {{item.isActive ? 'lib-active' : 'lib-frozen'}}"
-      style="background: {{item.isActive ? item.color : '#888888'}};"
+      class="lib-select-card has-pattern {{item.isActive ? 'lib-active' : 'lib-frozen'}}"
+      style="background: {{item.isActive ? item.color : (themeKey === 'mint' ? 'linear-gradient(135deg, #9dbbc3 0%, #86a7b0 100%)' : 'linear-gradient(135deg, #cbbec9 0%, #b7a7b5 100%)')}};"
       wx:for="{{libList}}"
       wx:key="code"
       data-lib="{{item.code}}"
       bindtap="onLibTap"
     >
+      <image class="card-bg card-bg-soft" src="{{themeAssets.bg.animals}}" mode="aspectFill" />
       <!-- 卡片内容 -->
-      <view class="lib-card-content">
+      <view class="lib-card-content card-fg">
         <view class="lib-card-top-row">
           <view class="lib-emoji-wrap">
-            <text class="lib-emoji">{{item.emoji}}</text>
+            <image class="icon-md" src="{{item.icon}}" mode="aspectFit" />
           </view>
           <view class="lib-name-block">
             <text class="lib-name">{{item.name}}</text>
@@ -48,7 +50,7 @@
 
         <!-- 生词数 -->
         <view class="lib-wb-row">
-          <text class="lib-wb-icon">📖</text>
+          <image class="icon-sm" src="{{themeAssets.icons.wordbook}}" mode="aspectFit" />
           <text class="lib-wb-text">{{item.wordbookCount}} 个生词</text>
           <text class="lib-wb-action" wx:if="{{item.isActive}}">点击进入 →</text>
           <text class="lib-wb-action" wx:else>点击切换 →</text>

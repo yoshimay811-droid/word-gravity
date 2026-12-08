@@ -74,6 +74,7 @@ const BADGES = [
     name: '初露锋芒',
     desc: '连续打卡 7 天',
     emoji: '🌟',
+    icon: '/assets/icons/star.png',
     check: (ctx) => ctx.continueCheckinDays >= 7,
   },
   {
@@ -81,6 +82,7 @@ const BADGES = [
     name: '持之以恒',
     desc: '连续打卡 30 天',
     emoji: '🔥',
+    icon: '/assets/icons/badge-fire.png',
     check: (ctx) => ctx.continueCheckinDays >= 30,
   },
   {
@@ -88,6 +90,7 @@ const BADGES = [
     name: '百炼成钢',
     desc: '累计打卡 100 天',
     emoji: '🏆',
+    icon: '/assets/icons/badge-trophy.png',
     check: (ctx) => ctx.totalCheckinDays >= 100,
   },
   {
@@ -95,6 +98,7 @@ const BADGES = [
     name: '词库征服者',
     desc: '完整刷完一个词库',
     emoji: '📚',
+    icon: '/assets/icons/lib-gaokao.png',
     check: (ctx) => ctx.anyLibCompleted,
   },
   {
@@ -102,6 +106,7 @@ const BADGES = [
     name: '生词收割者',
     desc: '标记生词达 100 个',
     emoji: '📖',
+    icon: '/assets/icons/wordbook.png',
     check: (ctx) => ctx.wordbookCount >= 100,
   },
 ];
@@ -189,6 +194,7 @@ function getBadges() {
       name: badge.name,
       desc: badge.desc,
       emoji: badge.emoji,
+      icon: badge.icon,
       achieved,
       owned: ownedBadges.includes(badge.id),
     };

@@ -1,4 +1,4 @@
-/* 打卡与星星页样式 */
+/* 打卡与星星页样式：奶油草莓 × 马卡龙卡通手账风 */
 .checkin-page {
   padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-xxl);
 }
@@ -15,18 +15,22 @@
 .checkin-btn {
   width: 100%;
   font-size: var(--font-lg);
-  padding: var(--spacing-lg) 0;
+  height: 92rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
 }
 
 .btn-disabled {
-  background: var(--color-primary-light);
-  color: var(--color-text-secondary);
+  background: #f7ecf1;
+  color: #a88e9b;
+  border: 3rpx solid #edd7e1;
+  box-shadow: 0 4rpx 0 #eedae3;
 }
 
 /* 区域标题 */
 .section-title {
   font-size: var(--font-lg);
-  font-weight: 600;
+  font-weight: 800;
   color: var(--color-text);
   margin: var(--spacing-lg) 0 var(--spacing-md);
 }
@@ -36,42 +40,52 @@
   margin-bottom: var(--spacing-lg);
 }
 
-/* 奖励中心入口 */
+/* 奖励中心入口（甜心奶油柠檬蜜桃横幅） */
 .shop-entry {
   display: flex;
   align-items: center;
-  gap: var(--spacing-md);
-  background: linear-gradient(135deg, #fff8e1 0%, #ffe0b2 100%);
-  border-radius: var(--radius-md);
-  padding: var(--spacing-lg);
-  box-shadow: var(--shadow-sm);
+  gap: 18rpx;
+  background: linear-gradient(135deg, #ffb347 0%, #ffd166 52%, #ff9ebb 100%);
+  border: 3rpx solid rgba(255, 255, 255, 0.75);
+  border-radius: 30rpx;
+  padding: 28rpx;
+  box-shadow: 0 10rpx 0 #edb05a, 0 14rpx 28rpx rgba(255, 179, 71, 0.25);
 }
 
 .shop-entry-emoji {
-  font-size: 48rpx;
+  width: 78rpx;
+  height: 78rpx;
+  background: rgba(255, 255, 255, 0.36);
+  border: 2rpx solid rgba(255, 255, 255, 0.65);
+  border-radius: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .shop-entry-text {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
+  gap: 6rpx;
 }
 
 .shop-entry-main {
-  font-size: var(--font-md);
-  font-weight: 600;
-  color: var(--color-text);
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 2rpx 4rpx rgba(166, 98, 0, 0.2);
 }
 
 .shop-entry-sub {
-  font-size: var(--font-xs);
-  color: var(--color-text-secondary);
+  font-size: 22rpx;
+  color: #fffdf5;
+  font-weight: 600;
 }
 
 .shop-entry-arrow {
-  font-size: var(--font-xl);
-  color: var(--color-text-secondary);
+  font-size: 42rpx;
+  color: #ffffff;
 }
 
 /* 返回按钮 */
@@ -79,16 +93,39 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-sm);
+  gap: 10rpx;
   margin-top: var(--spacing-xl);
-  padding: var(--spacing-md);
+  padding: 16rpx 36rpx;
+  background: #ffffff;
+  border: 3rpx solid #f3dce5;
+  border-radius: 999rpx;
   color: var(--color-text-secondary);
+  box-shadow: 0 4rpx 0 #f4dbe5;
 }
 
 .back-icon {
-  font-size: var(--font-lg);
+  font-size: var(--font-md);
 }
 
 .back-text {
-  font-size: var(--font-md);
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+/* 青蓝浅绿冷色调主题 */
+.theme-mint .btn-disabled {
+  background: #e9f3f5;
+  color: #7c9aa3;
+  border-color: #cde1e6;
+  box-shadow: 0 4rpx 0 #d6e9ed;
+}
+
+.theme-mint .shop-entry {
+  background: linear-gradient(135deg, #56b4ca 0%, #7ad3b8 54%, #a8e0c4 100%);
+  box-shadow: 0 10rpx 0 #8ccbd0, 0 14rpx 28rpx rgba(86, 180, 202, 0.25);
+}
+
+.theme-mint .back-btn {
+  border-color: #cde6ea;
+  box-shadow: 0 4rpx 0 #d6edf0;
 }

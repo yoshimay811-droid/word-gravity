@@ -1,8 +1,8 @@
 {
   "navigationBarTitleText": "任务重力舱",
-  "navigationBarBackgroundColor": "#0b1120",
+  "navigationBarBackgroundColor": "#ff8fab",
   "navigationBarTextStyle": "white",
-  "backgroundColor": "#0b1120",
+  "backgroundColor": "#fff3f6",
   "usingComponents": {
     "task-card": "/components/task-card/task-card"
   }

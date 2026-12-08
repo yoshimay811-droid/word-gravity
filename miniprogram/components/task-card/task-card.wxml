@@ -1,9 +1,10 @@
-<view class="task-card {{tierClass}} {{highlighted ? 'card-highlight' : ''}} {{releasing ? 'card-releasing' : ''}}">
-  <!-- 逾期工业警戒斜纹条 -->
+<view class="task-card {{tierClass}} {{highlighted ? 'card-highlight' : ''}} {{releasing ? 'card-releasing' : ''}} {{theme === 'mint' ? 'theme-mint' : ''}}">
+  <image class="card-bg" src="{{theme === 'mint' ? '/assets/bg/bg-mint-gravity.png' : '/assets/bg/bg-gravity.png'}}" mode="aspectFill" />
+  <!-- 逾期糖果警戒斜纹条 -->
   <view class="hazard-stripe" wx:if="{{task.tier === 'overdue' && !task.isFinish}}"></view>
 
   <!-- 头部：标题 + 标签 + 状态徽章 -->
-  <view class="task-header">
+  <view class="task-header card-fg">
     <view class="task-title-wrap">
       <text class="task-title">{{task.title}}</text>
       <view class="badge-row" wx:if="{{showWeightBadge || task.taskType}}">
@@ -18,7 +19,7 @@
   </view>
 
   <!-- 压迫遥测行：倒计时 + G 值读数 -->
-  <view class="telemetry-row">
+  <view class="telemetry-row card-fg">
     <view class="countdown-block">
       <text class="countdown-text">{{task.countdownText}}</text>
       <text class="date-text">截止 {{task.enddate}}</text>
@@ -33,7 +34,7 @@
   </view>
 
   <!-- 重力进度条（含 80% 警戒刻度线） -->
-  <view class="gravity-bar-wrap" wx:if="{{!task.isFinish}}">
+  <view class="gravity-bar-wrap card-fg" wx:if="{{!task.isFinish}}">
     <view class="gravity-bar">
       <view class="gravity-bar-fill" style="width: {{progressWidth}};"></view>
       <view class="danger-tick"></view>
@@ -41,22 +42,25 @@
   </view>
 
   <!-- 关联词库联动条 -->
-  <view class="lib-link-bar" wx:if="{{task.linkedLib && !task.isFinish}}" bindtap="onStudy">
+  <view class="lib-link-bar card-fg" wx:if="{{task.linkedLib && !task.isFinish}}" bindtap="onStudy">
     <view class="lib-link-info">
-      <text class="lib-link-name">{{task.linkedLibEmoji}} {{task.linkedLibName}} · {{task.libLearnedCount}}/{{task.libTargetCount}}词</text>
+      <view class="lib-link-title-row">
+        <image class="lib-mini-icon" wx:if="{{task.linkedLibIcon}}" src="{{task.linkedLibIcon}}" mode="aspectFit" />
+        <text class="lib-link-name">{{task.linkedLibName}} · {{task.libLearnedCount}}/{{task.libTargetCount}}词</text>
+      </view>
       <text class="lib-link-suggest" wx:if="{{task.dailySuggestWords > 0}}">日均需背 {{task.dailySuggestWords}} 词减压</text>
       <text class="lib-link-suggest" wx:else>词库目标已达成</text>
     </view>
-    <view class="lib-study-btn">⚡ 刷词减压 ›</view>
+    <view class="lib-study-btn">刷词减压 ›</view>
   </view>
 
   <!-- 操作栏 -->
-  <view class="task-actions" wx:if="{{!task.isFinish}}">
+  <view class="task-actions card-fg" wx:if="{{!task.isFinish}}">
     <view class="btn-finish" bindtap="onFinish">✓ 完成释压</view>
     <view class="btn-edit" bindtap="onEdit">编辑</view>
     <view class="btn-delete" bindtap="onDelete">删除</view>
   </view>
-  <view class="task-actions" wx:else>
+  <view class="task-actions card-fg" wx:else>
     <view class="btn-reopen" bindtap="onReopen">↺ 重新激活</view>
     <view class="btn-delete" bindtap="onDelete">删除</view>
   </view>

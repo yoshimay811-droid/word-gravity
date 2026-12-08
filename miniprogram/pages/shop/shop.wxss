@@ -1,39 +1,57 @@
-/* 星星商店页面样式 */
+/* 星星商店页面样式：蜂蜜柠檬 × 奶油草莓卡通手账风 */
 .shop-page {
   padding-bottom: var(--spacing-xxl);
 }
 
-/* 顶部 */
+/* 顶部甜心蜜桃柠檬横幅 */
 .shop-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: var(--spacing-xl);
+  background: linear-gradient(135deg, #ffb347 0%, #ffd166 52%, #ff9ebb 100%);
+  border: 3rpx solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 10rpx 0 #edb05a, 0 16rpx 30rpx rgba(255, 179, 71, 0.25);
+}
+
+.shop-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
 }
 
 .shop-title {
-  font-size: var(--font-xxl);
-  font-weight: 700;
+  font-size: var(--font-xl);
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 2rpx 4rpx rgba(166, 98, 0, 0.2);
 }
 
 .shop-star-count {
   display: flex;
   align-items: baseline;
-  gap: var(--spacing-xs);
+  gap: 6rpx;
+  background: #ffffff;
+  border: 2rpx solid #ffe6a3;
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
 }
 
 .star-label {
-  font-size: var(--font-sm);
-  opacity: 0.9;
+  font-size: 20rpx;
+  color: #a66200;
+  font-weight: 600;
 }
 
 .star-num {
-  font-size: var(--font-xxl);
-  font-weight: 700;
+  font-size: 40rpx;
+  font-weight: 800;
+  color: #f59e0b;
+  line-height: 1;
 }
 
 .star-unit {
-  font-size: var(--font-md);
+  font-size: var(--font-sm);
 }
 
 /* 分区 */
@@ -43,7 +61,7 @@
 
 .section-title {
   font-size: var(--font-lg);
-  font-weight: 600;
+  font-weight: 800;
   color: var(--color-text);
   margin-bottom: var(--spacing-md);
 }
@@ -52,38 +70,46 @@
 .skin-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: var(--spacing-md);
+  gap: 18rpx;
 }
 
 .skin-item {
   background: var(--color-card);
-  border-radius: var(--radius-md);
-  padding: var(--spacing-md);
-  box-shadow: var(--shadow-sm);
+  border-radius: 28rpx;
+  border: 3rpx solid #f6dde6;
+  padding: 18rpx;
+  box-shadow: 0 8rpx 0 #f7e1ea;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
+  gap: 12rpx;
   position: relative;
+}
+
+.skin-owned {
+  border-color: #9ce7cc;
+  box-shadow: 0 8rpx 0 #ccf4e5;
 }
 
 .skin-preview {
   width: 100%;
-  height: 120rpx;
-  border-radius: var(--radius-sm);
-  border: 2rpx solid rgba(0, 0, 0, 0.08);
-  background: #cfd8dc; /* 兜底色，防止 gradient 内联没绑上时预览块全白 */
+  height: 136rpx;
+  border-radius: 20rpx;
+  border: 3rpx solid rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 2rpx 8rpx rgba(255, 255, 255, 0.45), 0 4rpx 10rpx rgba(74, 53, 64, 0.08);
+  background: #fce8ef;
 }
 
 .skin-meta {
   display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
+  align-items: center;
+  justify-content: space-between;
+  gap: 8rpx;
 }
 
 .skin-name {
-  font-size: var(--font-md);
-  font-weight: 600;
-  color: #2c3e50;
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #4a3540;
 }
 
 .skin-price-row {
@@ -91,119 +117,150 @@
 }
 
 .skin-price {
-  font-size: var(--font-sm);
-  color: #f5a623;
-  font-weight: 500;
+  font-size: 22rpx;
+  color: #cc7a00;
+  background: #fff6d6;
+  border: 2rpx solid #ffe08a;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  font-weight: 700;
 }
 
 .skin-owned-tag {
-  font-size: var(--font-xs);
-  color: #2ecc71;
-  font-weight: 600;
+  font-size: 22rpx;
+  color: #166e53;
+  background: #e8fbf4;
+  border: 2rpx solid #b7efdc;
+  padding: 10rpx 0;
+  border-radius: 999rpx;
+  text-align: center;
+  font-weight: 700;
 }
 
 .skin-btn {
   width: 100%;
-  padding: var(--spacing-sm) 0;
-  font-size: var(--font-sm);
+  padding: 12rpx 0;
+  border-radius: 999rpx;
+  font-size: 24rpx;
 }
 
 /* 成就徽章区 */
 .badge-list {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md);
+  gap: 16rpx;
 }
 
 .badge-item {
   background: var(--color-card);
-  border-radius: var(--radius-md);
-  padding: var(--spacing-lg);
-  box-shadow: var(--shadow-sm);
+  border-radius: 26rpx;
+  border: 3rpx solid #f6dde6;
+  padding: 24rpx;
+  box-shadow: 0 6rpx 0 #f7e1ea;
   display: flex;
   align-items: center;
-  gap: var(--spacing-md);
+  gap: 18rpx;
 }
 
 .badge-achieved {
-  border-left: 6rpx solid var(--color-success);
+  border-color: #9ce7cc;
+  box-shadow: 0 6rpx 0 #ccf4e5;
+  background: linear-gradient(90deg, #f1fdf8 0%, #ffffff 40%);
 }
 
 .badge-locked {
-  border-left: 6rpx solid var(--color-border);
-  opacity: 0.7;
+  opacity: 0.82;
 }
 
 .badge-emoji {
-  font-size: 48rpx;
-  color: #2c3e50;
+  width: 74rpx;
+  height: 74rpx;
+  background: #fff6f8;
+  border: 2rpx solid #f6dde6;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badge-achieved .badge-emoji {
+  background: #e8fbf4;
+  border-color: #b7efdc;
 }
 
 .badge-meta {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
+  gap: 4rpx;
 }
 
 .badge-name {
-  font-size: var(--font-md);
-  font-weight: 600;
-  color: #2c3e50;
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #4a3540;
 }
 
 .badge-desc {
-  font-size: var(--font-xs);
-  color: #7f8c8d;
+  font-size: 22rpx;
+  color: #8c7280;
 }
 
 .badge-status {
-  font-size: var(--font-xs);
-  font-weight: 600;
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border-radius: var(--radius-sm);
+  font-size: 20rpx;
+  font-weight: 700;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
 }
 
 .badge-achieved .badge-status {
-  color: #2ecc71;
-  background: rgba(46, 204, 113, 0.1);
+  color: #166e53;
+  background: #e8fbf4;
+  border: 2rpx solid #b7efdc;
 }
 
 .badge-locked .badge-status {
-  color: #7f8c8d;
-  background: #f0faf5;
+  color: #8c7280;
+  background: #faf2f6;
 }
 
 /* 补签卡条目 */
 .supplement-item {
   background: var(--color-card);
-  border-radius: var(--radius-md);
-  padding: var(--spacing-lg);
-  box-shadow: var(--shadow-sm);
+  border-radius: 26rpx;
+  border: 3rpx dashed #f2c8d8;
+  padding: 26rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  opacity: 0.85;
+  opacity: 0.92;
 }
 
 .supplement-left {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
+  gap: 8rpx;
+}
+
+.supplement-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
 }
 
 .supplement-name {
-  font-size: var(--font-md);
-  font-weight: 600;
-  color: #2c3e50;
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #4a3540;
 }
 
 .supplement-phase {
-  font-size: var(--font-xs);
-  color: #7f8c8d;
-  background: #f0faf5;
-  padding: 2rpx var(--spacing-sm);
-  border-radius: var(--radius-sm);
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #e05780;
+  background: #fff0f4;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
   align-self: flex-start;
 }
 
@@ -211,16 +268,80 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: var(--spacing-xs);
+  gap: 4rpx;
 }
 
 .supplement-price {
-  font-size: var(--font-md);
-  color: #f5a623;
-  font-weight: 600;
+  font-size: 28rpx;
+  color: #e68a00;
+  font-weight: 800;
 }
 
 .supplement-note {
-  font-size: var(--font-xs);
-  color: #7f8c8d;
+  font-size: 20rpx;
+  color: #8c7280;
+}
+
+/* 青蓝浅绿冷色调主题 */
+.theme-mint .shop-header {
+  background: linear-gradient(135deg, #56b4ca 0%, #7ad3b8 54%, #a8e0c4 100%);
+  box-shadow: 0 10rpx 0 #8ccbd0, 0 16rpx 30rpx rgba(86, 180, 202, 0.25);
+}
+
+.theme-mint .shop-star-count {
+  border-color: #b2dee7;
+}
+
+.theme-mint .star-label {
+  color: #348296;
+}
+
+.theme-mint .star-num {
+  color: #3b96ad;
+}
+
+.theme-mint .skin-item,
+.theme-mint .badge-item {
+  border-color: #cde6ea;
+  box-shadow: 0 6rpx 0 #d6edf0;
+}
+
+.theme-mint .skin-name,
+.theme-mint .badge-name,
+.theme-mint .supplement-name {
+  color: #2d4a53;
+}
+
+.theme-mint .skin-price,
+.theme-mint .supplement-price {
+  color: #348296;
+  background: #e8f7fa;
+  border-color: #b2dee7;
+}
+
+.theme-mint .skin-owned,
+.theme-mint .badge-achieved {
+  border-color: #9ddbc8;
+  box-shadow: 0 6rpx 0 #c6eee1;
+}
+
+.theme-mint .skin-owned-tag,
+.theme-mint .badge-achieved .badge-status {
+  color: #26635b;
+  background: #e6f7f2;
+  border-color: #b7e8da;
+}
+
+.theme-mint .badge-emoji {
+  background: #f2fafb;
+  border-color: #cde6ea;
+}
+
+.theme-mint .supplement-item {
+  border-color: #b4e1ea;
+}
+
+.theme-mint .supplement-phase {
+  color: #348296;
+  background: #e8f7fa;
 }

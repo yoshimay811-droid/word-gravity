@@ -6,6 +6,7 @@ const taskService = require('../../services/task.service');
 const userService = require('../../services/user.service');
 const { calcGravity, getTodayStr } = require('../../utils/gravity');
 const { getLibraries } = require('../../config/libraries');
+const themeUtil = require('../../utils/theme');
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
@@ -36,6 +37,9 @@ function defaultForm() {
 
 Page({
   data: {
+    themeKey: 'berry',
+    themeClass: 'theme-berry',
+    themeAssets: themeUtil.getThemeConfig('berry'),
     activeTasks: [],
     criticalTasks: [],
     normalTasks: [],
@@ -68,13 +72,14 @@ Page({
     quickDates: buildQuickDates(),
     taskTypes: taskService.TASK_TYPES,
     weightLevels: taskService.WEIGHT_LEVELS,
-    libOptions: [{ code: '', name: '不关联词库', emoji: '—' }].concat(
-      getLibraries().map((l) => ({ code: l.code, name: l.name, emoji: l.emoji }))
+    libOptions: [{ code: '', name: '不关联词库', emoji: '—', icon: '' }].concat(
+      getLibraries().map((l) => ({ code: l.code, name: l.name, emoji: l.emoji, icon: l.icon }))
     ),
     previewGravity: null,
   },
 
   onShow() {
+    themeUtil.applyThemeToPage(this);
     this.refresh();
     this.startTicker();
     if (!this._vibratedThisVisit && this.data.telemetry.cabinLevel === 'overload') {

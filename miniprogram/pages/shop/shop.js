@@ -5,9 +5,13 @@
  */
 const shopService = require('../../services/shop');
 const userService = require('../../services/user.service');
+const themeUtil = require('../../utils/theme');
 
 Page({
   data: {
+    themeKey: 'berry',
+    themeClass: 'theme-berry',
+    themeAssets: themeUtil.getThemeConfig('berry'),
     starCount: 0,
     skins: [],
     badges: [],
@@ -20,6 +24,7 @@ Page({
   },
 
   onShow() {
+    themeUtil.applyThemeToPage(this);
     this.refresh();
   },
 
@@ -67,6 +72,7 @@ Page({
       name: b.name || '未命名徽章',
       desc: b.desc || '',
       emoji: b.emoji || '🏅',
+      icon: b.icon || '/assets/icons/star.png',
       achieved: !!b.achieved,
     }));
 

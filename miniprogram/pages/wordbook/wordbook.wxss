@@ -1,64 +1,81 @@
-/* 专属生词本页样式 */
+/* 专属生词本页样式：奶油草莓 × 马卡龙卡通手账风 */
 .wordbook-page {
   padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-xxl);
 }
 
-/* 页头 */
+/* 页头薄荷晴空马卡龙横幅 */
 .wb-header {
+  background: linear-gradient(135deg, #4fd1a5 0%, #7be3be 55%, #8fd3fe 100%);
+  border: 3rpx solid rgba(255, 255, 255, 0.75);
+  border-radius: 32rpx;
+  padding: 28rpx;
   margin-bottom: var(--spacing-lg);
+  box-shadow: 0 10rpx 0 #70cfa9, 0 16rpx 28rpx rgba(79, 209, 165, 0.24);
+  color: #ffffff;
 }
 
 .wb-title-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--spacing-md);
+  margin-bottom: 18rpx;
+}
+
+.wb-title-left {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
 }
 
 .wb-title {
-  font-size: var(--font-xxl);
-  font-weight: 700;
-  color: var(--color-text);
+  font-size: var(--font-xl);
+  font-weight: 800;
+  color: #ffffff;
 }
 
 .wb-total {
-  font-size: var(--font-sm);
-  color: var(--color-text-secondary);
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #166e53;
+  background: #ffffff;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
 }
 
 /* 各词库生词数展示 */
 .wb-lib-summary {
   display: flex;
-  gap: var(--spacing-md);
+  gap: 10rpx;
   flex-wrap: wrap;
 }
 
 .wb-lib-badge {
   display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--color-primary-light);
-  border-radius: var(--radius-md);
+  gap: 8rpx;
+  padding: 8rpx 16rpx;
+  background: rgba(255, 255, 255, 0.28);
+  border: 2rpx solid rgba(255, 255, 255, 0.45);
+  border-radius: 999rpx;
 }
 
 .wb-badge-name {
-  font-size: var(--font-xs);
-  color: var(--color-primary);
-  font-weight: 500;
+  font-size: 20rpx;
+  color: #ffffff;
+  font-weight: 600;
 }
 
 .wb-badge-count {
-  font-size: var(--font-md);
-  font-weight: 700;
-  color: var(--color-primary);
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #ffffff;
 }
 
-/* 词库切换 tab（2 列网格，适配 6 套词库） */
+/* 词库切换 tab（3×2 可爱贴纸网格） */
 .lib-tabs {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--spacing-sm);
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12rpx;
   margin-bottom: var(--spacing-lg);
 }
 
@@ -66,36 +83,40 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-md);
-  background: var(--color-card);
-  border-radius: var(--radius-md);
-  border: 2rpx solid var(--color-border);
+  gap: 4rpx;
+  padding: 16rpx 10rpx;
+  background: #ffffff;
+  border-radius: 22rpx;
+  border: 3rpx solid #f6dde6;
+  box-shadow: 0 6rpx 0 #f7e1ea;
   transition: all 0.2s;
 }
 
 .lib-tab-active {
-  border-color: var(--color-primary);
-  background: var(--color-primary-light);
+  border-color: #ff7aa2;
+  background: linear-gradient(145deg, #fff5f8 0%, #ffe6ee 100%);
+  box-shadow: 0 6rpx 0 #ffc2d4;
 }
 
 .tab-name {
-  font-size: var(--font-sm);
-  font-weight: 600;
+  font-size: 24rpx;
+  font-weight: 700;
   color: var(--color-text);
+  text-align: center;
 }
 
 .lib-tab-active .tab-name {
-  color: var(--color-primary);
+  color: #e04574;
 }
 
 .tab-count {
-  font-size: var(--font-xs);
+  font-size: 20rpx;
   color: var(--color-text-secondary);
 }
 
 .lib-tab-active .tab-count {
-  color: var(--color-primary);
+  color: #ff5c8a;
+  font-weight: 700;
 }
 
 /* 复习按钮 */
@@ -105,79 +126,113 @@
 
 .review-btn {
   width: 100%;
+  height: 90rpx;
+  padding: 0 24rpx;
 }
 
 /* 生词列表 */
 .word-list {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md);
+  gap: 18rpx;
 }
 
 .word-item {
-  padding: var(--spacing-lg);
+  position: relative;
+  overflow: hidden;
+  padding: 26rpx 26rpx 24rpx 32rpx;
+  margin-bottom: 0;
+}
+
+.word-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 10rpx;
+  background: linear-gradient(180deg, #ff7aa2 0%, #ffad99 100%);
 }
 
 .word-item-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: var(--spacing-md);
+  gap: 16rpx;
+  margin-bottom: 14rpx;
 }
 
 .word-item-main {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
+  gap: 6rpx;
 }
 
 .word-en {
-  font-size: var(--font-xl);
-  font-weight: 700;
-  color: var(--color-primary);
+  font-size: 38rpx;
+  font-weight: 800;
+  color: #4a3540;
+  word-break: break-word;
 }
 
 .word-zh-small {
-  font-size: var(--font-sm);
-  color: var(--color-text-secondary);
+  font-size: 26rpx;
+  color: #8c7280;
+  line-height: 1.5;
 }
 
 .word-item-meta {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: var(--spacing-xs);
+  gap: 10rpx;
+  flex-shrink: 0;
 }
 
 .meta-review {
-  font-size: var(--font-xs);
-  color: var(--color-text-secondary);
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #1fa37b;
+  background: #e8fbf4;
+  border: 2rpx solid #b7efdc;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
 }
 
 .remove-btn {
-  padding: var(--spacing-xs);
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background: #fff0f4;
+  border: 2rpx solid #ffc4d4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .remove-icon {
-  font-size: var(--font-sm);
-  color: var(--color-danger);
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #e64974;
 }
 
 /* 音节行 */
 .word-syl-row {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
-  margin-bottom: var(--spacing-sm);
+  gap: 12rpx;
+  margin-bottom: 12rpx;
 }
 
 .syl-label {
-  font-size: var(--font-xs);
+  font-size: 20rpx;
   color: var(--color-text-secondary);
 }
 
 .syl-value {
-  font-size: var(--font-sm);
+  font-size: 24rpx;
   color: var(--color-text);
 }
 
@@ -185,26 +240,30 @@
 .word-phrase-row {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
+  gap: 8rpx;
+  padding-top: 12rpx;
+  border-top: 2rpx dashed #f4dce5;
 }
 
 .phrase-label {
-  font-size: var(--font-xs);
+  font-size: 20rpx;
+  font-weight: 700;
   color: var(--color-text-secondary);
 }
 
 .phrase-list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-sm);
+  gap: 10rpx;
 }
 
 .phrase-item {
-  font-size: var(--font-xs);
-  color: var(--color-primary);
-  background: var(--color-primary-light);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border-radius: var(--radius-sm);
+  font-size: 22rpx;
+  color: #1d6b54;
+  background: #e8fbf4;
+  border: 2rpx solid #c4f1e0;
+  padding: 6rpx 14rpx;
+  border-radius: 14rpx;
 }
 
 /* 空状态 */
@@ -216,13 +275,19 @@
 }
 
 .empty-state .emoji {
-  font-size: 80rpx;
+  font-size: 84rpx;
+  margin-bottom: var(--spacing-md);
+}
+
+.empty-mascot {
+  width: 210rpx;
+  height: 210rpx;
   margin-bottom: var(--spacing-md);
 }
 
 .empty-state .title {
   font-size: var(--font-lg);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-text);
   margin-bottom: var(--spacing-sm);
 }
@@ -232,5 +297,68 @@
   color: var(--color-text-secondary);
   text-align: center;
   white-space: pre-line;
-  line-height: 1.6;
+  line-height: 1.65;
+}
+
+/* 青蓝浅绿冷色调主题 */
+.theme-mint .wb-header {
+  background: linear-gradient(135deg, #56b4ca 0%, #7ad3b8 55%, #a8e0c4 100%);
+  box-shadow: 0 10rpx 0 #95d3d5, 0 16rpx 28rpx rgba(86, 180, 202, 0.24);
+}
+
+.theme-mint .wb-total {
+  color: #2c6e66;
+}
+
+.theme-mint .lib-tab {
+  border-color: #cde6ea;
+  box-shadow: 0 6rpx 0 #d6edf0;
+}
+
+.theme-mint .lib-tab-active {
+  border-color: #56b4ca;
+  background: linear-gradient(145deg, #edf9fb 0%, #dbf3f7 100%);
+  box-shadow: 0 6rpx 0 #b2dee7;
+}
+
+.theme-mint .lib-tab-active .tab-name,
+.theme-mint .lib-tab-active .tab-count {
+  color: #348296;
+}
+
+.theme-mint .word-item::before {
+  background: linear-gradient(180deg, #56b4ca 0%, #7ad3b8 100%);
+}
+
+.theme-mint .word-en {
+  color: #2d4a53;
+}
+
+.theme-mint .word-zh-small {
+  color: #68868f;
+}
+
+.theme-mint .meta-review {
+  color: #2f8f83;
+  background: #e6f7f2;
+  border-color: #b7e8da;
+}
+
+.theme-mint .remove-btn {
+  background: #fdf2f4;
+  border-color: #f3c4ca;
+}
+
+.theme-mint .remove-icon {
+  color: #d45b68;
+}
+
+.theme-mint .word-phrase-row {
+  border-top-color: #cde6ea;
+}
+
+.theme-mint .phrase-item {
+  color: #26635b;
+  background: #e6f7f2;
+  border-color: #b7e8da;
 }

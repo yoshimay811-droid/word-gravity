@@ -1,35 +1,46 @@
-<view class="page-container index-page">
-  <!-- 顶部问候区 -->
-  <view class="greeting-card gradient-card">
-    <view class="greeting-top">
-      <view class="greeting-text">
-        <text class="greeting-title">👋 你好</text>
-        <text class="greeting-sub">今天也要坚持背单词哦</text>
+<view class="page-container index-page {{themeClass}}">
+  <!-- 顶部问候区（带主题图案底纹 + 萌宠吉祥物 + 一键切换主题） -->
+  <view class="greeting-card gradient-card has-pattern">
+    <image class="card-bg card-bg-hero" src="{{themeAssets.bg.sweets}}" mode="aspectFill" />
+    <view class="greeting-top card-fg">
+      <view class="greeting-head-row">
+        <view class="greeting-text">
+          <view class="greeting-title-row">
+            <text class="greeting-title">你好呀</text>
+            <view class="theme-switch-btn" bindtap="onToggleTheme">
+              <text>切换主题</text>
+            </view>
+          </view>
+          <text class="greeting-sub">今天也要一起加油背单词哦</text>
+        </view>
+        <image class="greeting-mascot" src="{{themeAssets.mascots.hello}}" mode="aspectFit" />
       </view>
       <!-- 断签轻提示（非弹窗） -->
       <view class="streak-tip" wx:if="{{streakWarning}}">
-        <text class="streak-tip-icon">⚠️</text>
+        <text class="streak-tip-icon">!</text>
         <text class="streak-tip-text">你已经积累 {{wordbookCount}} 个专属生词，中断会影响复习巩固</text>
       </view>
     </view>
 
     <!-- 星星与连续天数 -->
-    <view class="star-section" wx:if="{{user}}">
+    <view class="star-section card-fg" wx:if="{{user}}">
       <star-bar
         starCount="{{user.starCount}}"
         continueDays="{{user.continueCheckinDays}}"
         showTips="{{streakWarning}}"
+        theme="{{themeKey}}"
       />
     </view>
   </view>
 
   <!-- 重力舱压迫警报条（存在未完成任务时显示） -->
   <view
-    class="gravity-alert-bar alert-{{gravityAlert.cabinLevel}}"
+    class="gravity-alert-bar has-pattern alert-{{gravityAlert.cabinLevel}}"
     wx:if="{{gravityAlert}}"
     bindtap="onGravityTap"
   >
-    <view class="alert-left">
+    <image class="card-bg card-bg-soft" src="{{themeAssets.bg.gravity}}" mode="aspectFill" />
+    <view class="alert-left card-fg">
       <view class="alert-dot"></view>
       <view class="alert-g-badge">{{gravityAlert.totalGText}}G</view>
       <view class="alert-text-wrap">
@@ -39,19 +50,22 @@
         </text>
       </view>
     </view>
-    <text class="alert-arrow">进舱 ›</text>
+    <text class="alert-arrow card-fg">进舱 ›</text>
   </view>
 
   <!-- 生词资产入口 -->
-  <view class="wordbook-banner card" bindtap="onWordbookTap">
-    <view class="wb-banner-left">
-      <text class="wb-emoji">📖</text>
+  <view class="wordbook-banner card has-pattern" bindtap="onWordbookTap">
+    <image class="card-bg card-bg-soft" src="{{themeAssets.bg.sweets}}" mode="aspectFill" />
+    <view class="wb-banner-left card-fg">
+      <view class="wb-emoji">
+        <image class="icon-md" src="{{themeAssets.icons.wordbook}}" mode="aspectFit" />
+      </view>
       <view class="wb-text">
         <text class="wb-title">我的标记生词</text>
         <text class="wb-desc">点击进入专属生词本</text>
       </view>
     </view>
-    <view class="wb-count">
+    <view class="wb-count card-fg">
       <text class="wb-count-num">{{wordbookCount}}</text>
       <text class="wb-count-label">个</text>
     </view>
@@ -66,7 +80,7 @@
     >
       <text wx:if="{{todayChecked}}">✓ 今日已打卡</text>
       <text wx:elif="{{canCheckin}}">打卡今日学习</text>
-      <text wx:else>完成学习后解锁打卡</text>
+      <text wx:else>今日有效学习 {{todayValidCount}}/{{minValidWords}} 词解锁打卡</text>
     </button>
   </view>
 
@@ -76,9 +90,12 @@
     <text class="section-link" bindtap="onLibSelectTap">切换词库 ›</text>
   </view>
 
-  <view class="lib-card card" bindtap="onLibTap">
-    <view class="lib-card-top">
-      <text class="lib-emoji">{{currentLib.emoji}}</text>
+  <view class="lib-card card has-pattern" bindtap="onLibTap">
+    <image class="card-bg card-bg-soft" src="{{themeAssets.bg.animals}}" mode="aspectFill" />
+    <view class="lib-card-top card-fg">
+      <view class="lib-emoji">
+        <image class="icon-md" src="{{currentLib.icon}}" mode="aspectFit" />
+      </view>
       <view class="lib-info">
         <text class="lib-name">{{currentLib.name}}</text>
         <text class="lib-desc">激活中 · 进度保留</text>
@@ -86,40 +103,81 @@
       <text class="lib-arrow">›</text>
     </view>
 
-    <progress-bar
-      label="已背进度"
-      current="{{currentLib.progress}}"
-      total="{{currentLib.total}}"
-      showPercent="{{true}}"
-    />
+    <view class="card-fg">
+      <progress-bar
+        label="已背进度"
+        current="{{currentLib.progress}}"
+        total="{{currentLib.total}}"
+        showPercent="{{true}}"
+        theme="{{themeKey}}"
+      />
+    </view>
 
-    <view class="lib-wb-row">
-      <text class="lib-wb-icon">📖</text>
+    <view class="lib-wb-row card-fg">
+      <image class="icon-sm" src="{{themeAssets.icons.wordbook}}" mode="aspectFit" />
       <text class="lib-wb-count">该词库生词 {{currentLib.wordbookCount}} 个</text>
     </view>
   </view>
 
-  <!-- 快捷入口 -->
+  <!-- 趁热打铁 · AI 练习中心全宽推荐条 -->
+  <view class="warmup-feature-banner has-pattern" bindtap="onReadingTap">
+    <image class="card-bg card-bg-hero" src="{{themeAssets.bg.sweets}}" mode="aspectFill" />
+    <view class="wf-left card-fg">
+      <view class="wf-icon-box">
+        <image class="icon-md" src="{{themeAssets.icons.warmup}}" mode="aspectFit" />
+      </view>
+      <view class="wf-text">
+        <view class="wf-title-row">
+          <text class="wf-title">趁热打铁 · 拓展练习</text>
+          <text class="wf-ai-pill">AI 驱动</text>
+        </view>
+        <text class="wf-desc">用今日已学词现场生成阅读、语义、语法与拼写测试</text>
+      </view>
+    </view>
+    <text class="wf-arrow card-fg">›</text>
+  </view>
+
+  <!-- 快捷入口（对称 2×2 网格） -->
   <view class="quick-actions">
-    <view class="quick-item" bindtap="onGravityTap">
-      <text class="quick-emoji">🎯</text>
-      <text class="quick-text">任务重力舱</text>
+    <view class="quick-item has-pattern" bindtap="onGravityTap">
+      <image class="card-bg card-bg-soft" src="{{themeAssets.bg.gravity}}" mode="aspectFill" />
+      <view class="quick-icon-box qi-gravity card-fg">
+        <image class="icon-md" src="{{themeAssets.icons.gravity}}" mode="aspectFit" />
+      </view>
+      <view class="quick-meta card-fg">
+        <text class="quick-text">任务重力舱</text>
+        <text class="quick-sub">死线G值监控</text>
+      </view>
     </view>
-    <view class="quick-item" bindtap="onCheckinCalendarTap">
-      <text class="quick-emoji">📅</text>
-      <text class="quick-text">打卡日历</text>
+    <view class="quick-item has-pattern" bindtap="onCheckinCalendarTap">
+      <image class="card-bg card-bg-soft" src="{{themeAssets.bg.sweets}}" mode="aspectFill" />
+      <view class="quick-icon-box qi-calendar card-fg">
+        <image class="icon-md" src="{{themeAssets.icons.calendar}}" mode="aspectFit" />
+      </view>
+      <view class="quick-meta card-fg">
+        <text class="quick-text">打卡日历</text>
+        <text class="quick-sub">连续记录与奖励</text>
+      </view>
     </view>
-    <view class="quick-item" bindtap="onStatsTap">
-      <text class="quick-emoji">📊</text>
-      <text class="quick-text">学习轨迹</text>
+    <view class="quick-item has-pattern" bindtap="onStatsTap">
+      <image class="card-bg card-bg-soft" src="{{themeAssets.bg.animals}}" mode="aspectFill" />
+      <view class="quick-icon-box qi-stats card-fg">
+        <image class="icon-md" src="{{themeAssets.icons.stats}}" mode="aspectFit" />
+      </view>
+      <view class="quick-meta card-fg">
+        <text class="quick-text">学习轨迹</text>
+        <text class="quick-sub">词库分布与统计</text>
+      </view>
     </view>
-    <view class="quick-item" bindtap="onShopTap">
-      <text class="quick-emoji">⭐</text>
-      <text class="quick-text">星星商店</text>
-    </view>
-    <view class="quick-item" bindtap="onReadingTap">
-      <text class="quick-emoji">📝</text>
-      <text class="quick-text">趁热打铁</text>
+    <view class="quick-item has-pattern" bindtap="onShopTap">
+      <image class="card-bg card-bg-soft" src="{{themeAssets.bg.sweets}}" mode="aspectFill" />
+      <view class="quick-icon-box qi-shop card-fg">
+        <image class="icon-md" src="{{themeAssets.icons.shop}}" mode="aspectFit" />
+      </view>
+      <view class="quick-meta card-fg">
+        <text class="quick-text">星星商店</text>
+        <text class="quick-sub">皮肤与成就徽章</text>
+      </view>
     </view>
   </view>
 </view>

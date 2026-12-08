@@ -14,6 +14,7 @@ const wordService = require('../../services/word.service');
 const userService = require('../../services/user.service');
 const wordbookService = require('../../services/wordbook.service');
 const { getLibrary, loadLibWords } = require('../../config/libraries');
+const themeUtil = require('../../utils/theme');
 
 // 预设学习量档位（最少 30，向上递增）
 const PRESET_OPTIONS = [30, 50, 100];
@@ -29,6 +30,9 @@ const SESSION_KEY_PREFIX = 'word-gravity/session/';
 
 Page({
   data: {
+    themeKey: 'berry',
+    themeClass: 'theme-berry',
+    themeAssets: themeUtil.getThemeConfig('berry'),
     libType: 'gaokao',
     isReviewMode: false,
     // 会话状态
@@ -92,6 +96,7 @@ Page({
   },
 
   async onShow() {
+    themeUtil.applyThemeToPage(this);
     // 仅在"尚未开始会话"时补加载（首次进来 / 从别处切回且未初始化）
     // 进行中（sessionReady=true）不刷新，避免重置用户正在背的词
     if (this.data.isReviewMode) {

@@ -1,4 +1,4 @@
-<view class="page-container study-page">
+<view class="page-container study-page {{themeClass}}">
   <!-- 顶部进度区 -->
   <view class="study-header">
     <view class="lib-tag">
@@ -15,6 +15,7 @@
           current="{{currentIndex + (currentWord ? 1 : 0)}}"
           total="{{totalInSession}}"
           showPercent="{{true}}"
+          theme="{{themeKey}}"
         />
       </block>
       <block wx:elif="{{sessionReady}}">
@@ -23,6 +24,7 @@
           current="{{currentIndex + (currentWord ? 1 : 0)}}"
           total="{{totalInSession}}"
           showPercent="{{true}}"
+          theme="{{themeKey}}"
         />
       </block>
       <block wx:else>
@@ -31,18 +33,20 @@
           current="0"
           total="待选"
           showPercent="{{true}}"
+          theme="{{themeKey}}"
         />
       </block>
     </view>
   </view>
 
   <!-- 学习量选择区（学习模式、会话未开始） -->
-  <view class="batch-pick" wx:if="{{!sessionReady && !isReviewMode}}">
-    <view class="batch-pick-title">本次学习量</view>
-    <view class="batch-pick-sub">生词 N 个 + 复习 3×N 个（生词本不足则按实际）</view>
+  <view class="batch-pick has-pattern" wx:if="{{!sessionReady && !isReviewMode}}">
+    <image class="card-bg card-bg-soft" src="{{themeAssets.bg.animals}}" mode="aspectFill" />
+    <view class="batch-pick-title card-fg">本次学习量</view>
+    <view class="batch-pick-sub card-fg">生词 N 个 + 复习 3×N 个（生词本不足则按实际）</view>
 
     <!-- 背诵顺序切换 -->
-    <view class="mode-row">
+    <view class="mode-row card-fg">
       <view
         class="preset-chip {{shuffleMode === 'sequence' ? 'preset-active' : ''}}"
         data-mode="sequence"
@@ -60,7 +64,7 @@
     </view>
 
     <!-- 预设档 -->
-    <view class="preset-row">
+    <view class="preset-row card-fg">
       <view
         class="preset-chip {{selectedPreset === item ? 'preset-active' : ''}}"
         wx:for="{{presets}}"
@@ -73,7 +77,7 @@
     </view>
 
     <!-- 自定义输入 -->
-    <view class="custom-row">
+    <view class="custom-row card-fg">
       <text class="custom-label">自定义</text>
       <input
         class="custom-input"
@@ -86,21 +90,21 @@
     </view>
 
     <!-- 预览 -->
-    <view class="batch-preview" wx:if="{{preview}}">
+    <view class="batch-preview card-fg" wx:if="{{preview}}">
       <text class="preview-text">
         本轮共 {{preview.progressDenominator}} 词（{{preview.newCount}} 新词 + {{preview.reviewCount}} 复习）
       </text>
     </view>
 
     <!-- 开始按钮 -->
-    <button class="btn btn-primary batch-start-btn" bindtap="onStartSession">
+    <button class="btn btn-primary batch-start-btn card-fg" bindtap="onStartSession">
       <text>开始学习</text>
     </button>
   </view>
 
   <!-- 生词复习提示 -->
   <view class="review-banner" wx:if="{{wordbookHint}}">
-    <text class="review-icon">📖</text>
+    <image class="icon-sm" src="{{themeAssets.icons.wordbook}}" mode="aspectFit" />
     <text class="review-text">{{wordbookHint}}</text>
   </view>
 
@@ -110,17 +114,19 @@
       <word-card
         word="{{currentWord}}"
         expanded="{{expanded}}"
+        theme="{{themeKey}}"
         bind:known="onKnown"
         bind:unknown="onUnknown"
       />
     </block>
 
     <!-- 会话结束 -->
-    <view class="session-end" wx:else>
-      <view class="end-emoji">{{isReviewMode ? '🎉' : '✅'}}</view>
-      <text class="end-title">{{isReviewMode ? '生词复习完成' : '本轮学习完成'}}</text>
-      <text class="end-sub">继续保持，明天再来打卡！</text>
-      <button class="btn btn-primary end-btn" bindtap="startNewSession">
+    <view class="session-end has-pattern" wx:else>
+      <image class="card-bg card-bg-hero" src="{{themeAssets.bg.sweets}}" mode="aspectFill" />
+      <image class="end-mascot card-fg" src="{{themeAssets.mascots.celebrate}}" mode="aspectFit" />
+      <text class="end-title card-fg">{{isReviewMode ? '生词复习完成' : '本轮学习完成'}}</text>
+      <text class="end-sub card-fg">继续保持，明天再来打卡！</text>
+      <button class="btn btn-primary end-btn card-fg" bindtap="startNewSession">
         {{isReviewMode ? '再复习一轮' : '继续学习'}}
       </button>
     </view>

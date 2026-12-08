@@ -1,79 +1,106 @@
-/* 趁热打铁 · 练习中心 */
+/* 趁热打铁 · 练习中心：香芋草莓马卡龙手账风 */
 .warmup-page {
   padding-bottom: var(--spacing-xxl);
 }
 
 .warmup-head {
-  background: linear-gradient(135deg, #1a7a6b 0%, #2ecc71 100%);
-  color: #fff;
+  background: linear-gradient(135deg, #9d74f5 0%, #c096ff 52%, #ff9ebb 100%);
+  border: 3rpx solid rgba(255, 255, 255, 0.75);
+  border-radius: 32rpx;
+  padding: 32rpx;
+  color: #ffffff;
+  box-shadow: 0 10rpx 0 #9576de, 0 16rpx 30rpx rgba(157, 116, 245, 0.25);
+  margin-bottom: 24rpx;
 }
 
 .head-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--spacing-sm);
+  margin-bottom: 10rpx;
+}
+
+.head-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
 }
 
 .head-title {
   font-size: var(--font-xl);
-  font-weight: 700;
+  font-weight: 800;
+  color: #ffffff;
 }
 
 .head-lib {
-  font-size: var(--font-xs);
-  background: rgba(255, 255, 255, 0.2);
-  padding: 4rpx 16rpx;
-  border-radius: var(--radius-sm);
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #7c52d9;
+  background: #ffffff;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
 }
 
 .head-desc {
-  font-size: var(--font-sm);
-  opacity: 0.9;
+  font-size: 24rpx;
+  color: #fff6fc;
 }
 
 .head-stat {
   display: flex;
   align-items: baseline;
-  gap: var(--spacing-xs);
-  margin-top: var(--spacing-md);
+  gap: 10rpx;
+  margin-top: 20rpx;
 }
 
 .stat-num {
-  font-size: 48rpx;
-  font-weight: 700;
+  font-size: 56rpx;
+  font-weight: 800;
+  line-height: 1;
+  color: #ffffff;
 }
 
 .stat-label {
-  font-size: var(--font-xs);
-  opacity: 0.85;
+  font-size: 22rpx;
+  color: #fff3fa;
+  font-weight: 600;
 }
 
 .head-tip {
   display: block;
-  margin-top: var(--spacing-sm);
-  font-size: var(--font-xs);
-  background: rgba(255, 255, 255, 0.16);
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--radius-sm);
-  line-height: 1.6;
+  margin-top: 18rpx;
+  font-size: 22rpx;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.24);
+  border: 2rpx solid rgba(255, 255, 255, 0.45);
+  padding: 12rpx 16rpx;
+  border-radius: 16rpx;
+  line-height: 1.55;
 }
 
 /* 模块卡片 */
 .module-card {
   display: flex;
   align-items: center;
-  gap: var(--spacing-md);
+  gap: 20rpx;
+  padding: 26rpx 24rpx;
+  margin-bottom: 18rpx;
+  transition: transform 0.15s;
+}
+
+.module-card:active {
+  transform: translateY(4rpx);
 }
 
 .module-icon {
-  width: 76rpx;
-  height: 76rpx;
-  line-height: 76rpx;
-  text-align: center;
-  font-size: 40rpx;
-  background: var(--color-primary-light);
-  border-radius: var(--radius-md);
+  width: 84rpx;
+  height: 84rpx;
+  background: #fff0f4;
+  border: 2rpx solid #ffc9d9;
+  border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
@@ -87,40 +114,73 @@
 .module-title-row {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: 12rpx;
 }
 
 .module-name {
-  font-size: var(--font-md);
-  font-weight: 600;
+  font-size: 30rpx;
+  font-weight: 800;
+  color: var(--color-text);
 }
 
 .module-tag {
-  font-size: var(--font-xs);
-  color: var(--color-primary);
-  background: var(--color-primary-light);
-  padding: 2rpx 12rpx;
-  border-radius: var(--radius-sm);
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #7c52d9;
+  background: #f4eeff;
+  border: 2rpx solid #dccbff;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
 }
 
 .module-desc {
-  font-size: var(--font-xs);
+  font-size: 24rpx;
   color: var(--color-text-secondary);
   line-height: 1.5;
 }
 
 .module-arrow {
-  font-size: 36rpx;
-  color: var(--color-text-secondary);
+  font-size: 40rpx;
+  color: #c2a7b4;
 }
 
 .warmup-foot {
-  margin-top: var(--spacing-md);
+  margin-top: 20rpx;
   padding: 0 var(--spacing-sm);
+  text-align: center;
 }
 
 .foot-text {
-  font-size: var(--font-xs);
+  font-size: 22rpx;
   color: var(--color-text-secondary);
   line-height: 1.7;
+}
+
+/* ====== 冷调青蓝 × 浅绿主题 ====== */
+.theme-mint .warmup-head {
+  background: linear-gradient(135deg, #56b4ca 0%, #6ac7cb 52%, #86d7b8 100%);
+  box-shadow: 0 10rpx 0 #4a9cb0, 0 16rpx 30rpx rgba(86, 180, 202, 0.25);
+}
+
+.theme-mint .head-lib {
+  color: #348296;
+}
+
+.theme-mint .module-icon {
+  background: #edf8f9;
+  border-color: #bfe4ea;
+}
+
+.theme-mint .module-title {
+  color: #2d4a53;
+}
+
+.theme-mint .module-tag {
+  color: #348296;
+  background: #e9f7f6;
+  border-color: #bfe4dc;
+}
+
+.theme-mint .module-arrow {
+  color: #8eaab3;
 }

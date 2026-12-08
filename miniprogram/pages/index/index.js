@@ -14,20 +14,27 @@ const statsService = require('../../services/stats.service');
 const taskService = require('../../services/task.service');
 const rules = require('../../config/rules');
 const { getLibrary } = require('../../config/libraries');
+const themeUtil = require('../../utils/theme');
 
 Page({
   data: {
+    themeKey: 'berry',
+    themeClass: 'theme-berry',
+    themeAssets: themeUtil.getThemeConfig('berry'),
     user: null,
     wordbookCount: 0,
     canCheckin: false,
     todayChecked: false,
     streakWarning: false,
     gravityAlert: null,
+    todayValidCount: 0,
+    minValidWords: rules.minValidWordsPerCheckin,
     // 当前激活词库
     currentLib: {
       code: 'gaokao',
       name: '高考英语',
       emoji: '📚',
+      icon: '/assets/icons/lib-gaokao.png',
       total: 0,
       progress: 0,
       wordbookCount: 0,
@@ -35,7 +42,24 @@ Page({
   },
 
   onShow() {
+    themeUtil.applyThemeToPage(this);
     this.refresh();
+  },
+
+  /**
+   * 首页顶部一键切换主题（不区分子标题，点击即切换）
+   */
+  onToggleTheme() {
+    const cfg = themeUtil.toggleTheme();
+    themeUtil.applyThemeToPage(this);
+    if (typeof wx.vibrateShort === 'function') {
+      wx.vibrateShort({ type: 'light' });
+    }
+    wx.showToast({
+      title: cfg.key === 'mint' ? '已切换晴空青绿主题' : '已切换奶油草莓主题',
+      icon: 'none',
+      duration: 1400,
+    });
   },
 
   /**
@@ -57,6 +81,7 @@ Page({
       code: libCode,
       name: libConf ? libConf.name : libCode,
       emoji: libConf ? libConf.emoji : '📚',
+      icon: libConf ? libConf.icon : '/assets/icons/lib-gaokao.png',
       total,
       progress: progress ? progress.learnedCount : 0,
       wordbookCount: libWbCount,
@@ -85,6 +110,7 @@ Page({
       wordbookCount: wordbookAll.total,
       canCheckin,
       todayChecked,
+      todayValidCount,
       streakWarning,
       gravityAlert,
       currentLib,

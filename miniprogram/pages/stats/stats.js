@@ -5,9 +5,13 @@
 const userService = require('../../services/user.service');
 const statsService = require('../../services/stats.service');
 const { getLibraries } = require('../../config/libraries');
+const themeUtil = require('../../utils/theme');
 
 Page({
   data: {
+    themeKey: 'berry',
+    themeClass: 'theme-berry',
+    themeAssets: themeUtil.getThemeConfig('berry'),
     calendar: {
       year: new Date().getFullYear(),
       month: new Date().getMonth() + 1,
@@ -21,6 +25,7 @@ Page({
   },
 
   onShow() {
+    themeUtil.applyThemeToPage(this);
     this.refresh();
   },
 
@@ -40,6 +45,7 @@ Page({
         code: lib.code,
         name: lib.name,
         emoji: lib.emoji,
+        icon: lib.icon,
         count,
         total,
         pct,

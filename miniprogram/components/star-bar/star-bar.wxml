@@ -1,4 +1,4 @@
-<view class="star-bar">
+<view class="star-bar {{theme === 'mint' ? 'theme-mint' : ''}}">
   <!-- 星星展示区 -->
   <view class="star-section">
     <view class="star-row">

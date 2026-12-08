@@ -26,6 +26,10 @@ Component({
       type: Boolean,
       value: true,
     },
+    theme: {
+      type: String,
+      value: 'berry',
+    },
   },
 
   data: {

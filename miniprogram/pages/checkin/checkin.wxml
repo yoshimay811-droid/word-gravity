@@ -1,10 +1,11 @@
-<view class="page-container checkin-page">
+<view class="page-container checkin-page {{themeClass}}">
   <!-- 顶部星星与连续天数 -->
   <view class="star-section" wx:if="{{user}}">
     <star-bar
       starCount="{{user.starCount}}"
       continueDays="{{user.continueCheckinDays}}"
       showTips="{{!todayChecked && user.continueCheckinDays >= 3}}"
+      theme="{{themeKey}}"
     />
   </view>
 
@@ -29,6 +30,7 @@
       month="{{calendar.month}}"
       checkedDates="{{checkedDates}}"
       continueDays="{{user.continueCheckinDays || 0}}"
+      theme="{{themeKey}}"
       bind:change="onCalendarChange"
     />
   </view>
@@ -36,13 +38,16 @@
   <!-- 奖励中心入口（跳转星星商店） -->
   <view class="skin-section" bindtap="onGoShop">
     <view class="section-title">奖励中心</view>
-    <view class="shop-entry card">
-      <text class="shop-entry-emoji">🎁</text>
-      <view class="shop-entry-text">
+    <view class="shop-entry has-pattern">
+      <image class="card-bg card-bg-hero" src="{{themeAssets.bg.sweets}}" mode="aspectFill" />
+      <view class="shop-entry-emoji card-fg">
+        <image class="icon-md" src="{{themeAssets.icons.gift}}" mode="aspectFit" />
+      </view>
+      <view class="shop-entry-text card-fg">
         <text class="shop-entry-main">星星商店</text>
         <text class="shop-entry-sub">解锁卡片皮肤 · 成就徽章 · 补签卡</text>
       </view>
-      <text class="shop-entry-arrow">›</text>
+      <text class="shop-entry-arrow card-fg">›</text>
     </view>
   </view>
 

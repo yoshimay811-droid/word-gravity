@@ -1,7 +1,10 @@
-﻿<view class="page-container exercise-page">
-  <view class="ex-head card" wx:if="{{!loading}}">
-    <view class="ex-head-top">
-      <text class="ex-icon">{{meta.icon}}</text>
+﻿<view class="page-container exercise-page {{themeClass}}">
+  <view class="ex-head card has-pattern" wx:if="{{!loading}}">
+    <image class="card-bg card-bg-soft" src="{{themeAssets.bg.animals}}" mode="aspectFill" />
+    <view class="ex-head-top card-fg">
+      <view class="ex-icon">
+        <image class="icon-md" src="{{meta.iconImg}}" mode="aspectFit" />
+      </view>
       <view class="ex-head-text">
         <text class="ex-title">{{title}}</text>
         <text class="ex-sub">{{meta.title}} · 今日词 {{todayCount}} 个</text>
@@ -10,7 +13,7 @@
         {{source === 'agnes' ? 'AI 生成' : (source || '本地样例')}}
       </text>
     </view>
-    <view class="focus-words" wx:if="{{focusWords.length}}">
+    <view class="focus-words card-fg" wx:if="{{focusWords.length}}">
       <text class="fw-label">今日词汇：</text>
       <text class="fw-item" wx:for="{{focusWords}}" wx:key="*this">{{item}}</text>
     </view>

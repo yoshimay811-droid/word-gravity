@@ -1,37 +1,37 @@
 /**
  * app.wxss
  * word-gravity 全局样式
- * 主题色：蓝绿色系（清新学习风格）
- * 统一间距/字号规范
+ * 视觉体系：奶油草莓 × 马卡龙卡通手账风（Kawaii Cream & Macaron）
+ * 温柔圆润、立体糖果按钮、马卡龙贴纸卡片
  */
 
-/* ========== 主题色变量（CSS 变量，微信小程序支持）========== */
+/* ========== 主题色变量（CSS 变量，微信小程序页面级支持）========== */
 page {
-  /* 主色 */
-  --color-primary: #1a7a6b;
-  --color-primary-light: #e8f5f1;
-  --color-primary-dark: #0f5a4e;
-  --color-accent: #f5a623;
+  /* 主色（草莓粉） */
+  --color-primary: #ff7aa2;
+  --color-primary-light: #fff0f4;
+  --color-primary-dark: #e05780;
+  --color-accent: #ffae2b;
 
-  /* 功能色 */
-  --color-success: #2ecc71;
-  --color-warning: #f39c12;
-  --color-danger: #e74c3c;
-  --color-info: #3498db;
+  /* 功能色（马卡龙色系） */
+  --color-success: #34c79a;
+  --color-warning: #ff9f43;
+  --color-danger: #ff5c7c;
+  --color-info: #56a8ff;
 
-  /* 中性色 */
-  --color-bg: #f0faf5;
+  /* 中性色（暖可可 + 奶油粉） */
+  --color-bg: #fff6f8;
   --color-card: #ffffff;
-  --color-text: #2c3e50;
-  --color-text-secondary: #7f8c8d;
-  --color-border: #e0e0e0;
+  --color-text: #4a3540;
+  --color-text-secondary: #8c7280;
+  --color-border: #f4dce5;
 
   /* 间距规范（4px 基础网格） */
-  --spacing-xs: 4rpx;
-  --spacing-sm: 8rpx;
-  --spacing-md: 16rpx;
-  --spacing-lg: 24rpx;
-  --spacing-xl: 32rpx;
+  --spacing-xs: 6rpx;
+  --spacing-sm: 10rpx;
+  --spacing-md: 18rpx;
+  --spacing-lg: 26rpx;
+  --spacing-xl: 34rpx;
   --spacing-xxl: 48rpx;
 
   /* 字号规范 */
@@ -43,18 +43,18 @@ page {
   --font-xxl: 44rpx;
 
   /* 圆角 */
-  --radius-sm: 8rpx;
-  --radius-md: 16rpx;
-  --radius-lg: 24rpx;
+  --radius-sm: 14rpx;
+  --radius-md: 24rpx;
+  --radius-lg: 30rpx;
   --radius-full: 50%;
 
-  /* 阴影 */
-  --shadow-sm: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
-  --shadow-md: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 8rpx 32rpx rgba(0, 0, 0, 0.12);
+  /* 卡通柔和立体阴影 */
+  --shadow-sm: 0 8rpx 0 #f7e1ea, 0 12rpx 24rpx rgba(255, 143, 171, 0.12);
+  --shadow-md: 0 10rpx 0 #f4d6e3, 0 16rpx 30rpx rgba(255, 143, 171, 0.16);
+  --shadow-lg: 0 12rpx 0 #efd0dd, 0 20rpx 38rpx rgba(255, 143, 171, 0.2);
 
   background: var(--color-bg);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
   font-size: var(--font-md);
   color: var(--color-text);
@@ -64,44 +64,57 @@ page {
 /* ========== 通用容器 ========== */
 .page-container {
   min-height: 100vh;
-  background: var(--color-bg);
+  background: linear-gradient(180deg, #fff3f6 0%, #fffaf3 48%, #f3f9ff 100%);
   padding: var(--spacing-lg);
   box-sizing: border-box;
 }
 
 .card {
   background: var(--color-card);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  border-radius: 30rpx;
+  border: 3rpx solid #f6dde6;
+  box-shadow: 0 8rpx 0 #f7e1ea, 0 12rpx 24rpx rgba(255, 143, 171, 0.12);
   padding: var(--spacing-lg);
   margin-bottom: var(--spacing-md);
+  box-sizing: border-box;
 }
 
-/* ========== 通用按钮 ========== */
-.btn {
+/* ========== 通用糖果立体按钮 ========== */
+.btn,
+button.btn:not([size='mini']) {
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-md);
+  border-radius: 999rpx;
   font-size: var(--font-md);
-  font-weight: 500;
-  padding: var(--spacing-md) var(--spacing-xl);
+  font-weight: 700;
+  padding: 20rpx var(--spacing-xl);
   border: none;
-  transition: opacity 0.2s;
+  transition: transform 0.12s, box-shadow 0.12s, opacity 0.2s;
+}
+
+.btn::after {
+  border: none;
 }
 
 .btn-primary {
-  background: var(--color-primary);
-  color: #fff;
+  background: linear-gradient(135deg, #ff7aa2 0%, #ff9ebb 100%);
+  color: #ffffff;
+  box-shadow: 0 6rpx 0 #e05780, 0 10rpx 20rpx rgba(255, 122, 162, 0.25);
 }
 
 .btn-ghost {
-  background: var(--color-primary-light);
-  color: var(--color-primary);
+  background: #fff0f4;
+  color: #e05780;
+  border: 3rpx solid #ffc9d9;
 }
 
 .btn:active {
-  opacity: 0.8;
+  transform: translateY(4rpx);
+  opacity: 0.92;
 }
 
 /* ========== 通用文本 ========== */
@@ -153,7 +166,7 @@ page {
   flex-wrap: wrap;
 }
 
-/* ========== 空状态占位（CSS 渐变 + emoji）========== */
+/* ========== 空状态棉花糖虚线框 ========== */
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -161,16 +174,19 @@ page {
   justify-content: center;
   padding: var(--spacing-xxl) var(--spacing-lg);
   color: var(--color-text-secondary);
+  background: #ffffff;
+  border: 3rpx dashed #f2c8d8;
+  border-radius: 30rpx;
 }
 
 .empty-state .emoji {
-  font-size: 80rpx;
+  font-size: 84rpx;
   margin-bottom: var(--spacing-md);
 }
 
 .empty-state .title {
   font-size: var(--font-lg);
-  font-weight: 500;
+  font-weight: 700;
   color: var(--color-text);
   margin-bottom: var(--spacing-sm);
 }
@@ -178,26 +194,130 @@ page {
 .empty-state .desc {
   font-size: var(--font-sm);
   text-align: center;
+  line-height: 1.65;
 }
 
-/* ========== 渐变卡片背景（替代真实图片）========== */
+/* ========== 草莓蜜桃甜心渐变卡片 ========== */
 .gradient-card {
-  background: linear-gradient(135deg, #1a7a6b 0%, #2ecc71 100%);
-  border-radius: var(--radius-lg);
-  color: #fff;
+  background: linear-gradient(135deg, #ff85a8 0%, #ffa8bd 52%, #ffc2b4 100%);
+  border: 3rpx solid rgba(255, 255, 255, 0.7);
+  border-radius: 32rpx;
+  color: #ffffff;
   padding: var(--spacing-xl);
+  box-shadow: 0 10rpx 0 #f3b5c8, 0 16rpx 30rpx rgba(255, 133, 168, 0.28);
+  box-sizing: border-box;
 }
 
 .gradient-card-2 {
-  background: linear-gradient(135deg, #3498db 0%, #1a7a6b 100%);
-  border-radius: var(--radius-lg);
-  color: #fff;
+  background: linear-gradient(135deg, #7fb9ff 0%, #a5d8ff 100%);
+  border-radius: 32rpx;
+  color: #ffffff;
   padding: var(--spacing-xl);
+  box-shadow: 0 10rpx 0 #8cc0f5;
 }
 
 .gradient-card-3 {
-  background: linear-gradient(135deg, #f5a623 0%, #e74c3c 100%);
-  border-radius: var(--radius-lg);
-  color: #fff;
+  background: linear-gradient(135deg, #ffb347 0%, #ff8fa3 100%);
+  border-radius: 32rpx;
+  color: #ffffff;
   padding: var(--spacing-xl);
+  box-shadow: 0 10rpx 0 #eb9a52;
+}
+
+/* ========== 卡通半透明图案底纹与图标尺寸 ========== */
+.has-pattern {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card-bg-soft {
+  opacity: 0.16;
+}
+
+.card-bg-hero {
+  opacity: 0.24;
+}
+
+.card-fg {
+  position: relative;
+  z-index: 1;
+}
+
+.icon-sm {
+  width: 34rpx;
+  height: 34rpx;
+  flex-shrink: 0;
+}
+
+.icon-md {
+  width: 52rpx;
+  height: 52rpx;
+  flex-shrink: 0;
+}
+
+.icon-lg {
+  width: 64rpx;
+  height: 64rpx;
+  flex-shrink: 0;
+}
+
+/* ========== 青蓝浅绿冷色调主题（theme-mint）========== */
+.theme-mint {
+  --color-primary: #4da8bf;
+  --color-primary-light: #e8f7fa;
+  --color-primary-dark: #348296;
+  --color-accent: #52b89b;
+  --color-success: #46be96;
+  --color-warning: #5ca9d6;
+  --color-danger: #e86f7c;
+  --color-info: #4da8bf;
+  --color-bg: #f2faf8;
+  --color-text: #2d4a53;
+  --color-text-secondary: #68868f;
+  --color-border: #cde6ea;
+  --shadow-sm: 0 8rpx 0 #d6edf0, 0 12rpx 24rpx rgba(93, 178, 201, 0.12);
+  --shadow-md: 0 10rpx 0 #cae6ea, 0 16rpx 30rpx rgba(93, 178, 201, 0.16);
+  --shadow-lg: 0 12rpx 0 #bfddec, 0 20rpx 38rpx rgba(93, 178, 201, 0.2);
+  color: #2d4a53;
+}
+
+.page-container.theme-mint {
+  background: linear-gradient(180deg, #e7f6f8 0%, #f3fbf7 50%, #edf7fc 100%);
+}
+
+.theme-mint .card {
+  border-color: #cde6ea;
+  box-shadow: 0 8rpx 0 #d6edf0, 0 12rpx 24rpx rgba(93, 178, 201, 0.12);
+}
+
+.theme-mint .btn-primary {
+  background: linear-gradient(135deg, #56b4ca 0%, #7ad3b8 100%);
+  box-shadow: 0 6rpx 0 #3f92a8, 0 10rpx 20rpx rgba(86, 180, 202, 0.25);
+}
+
+.theme-mint .btn-ghost {
+  background: #e8f7fa;
+  color: #348296;
+  border-color: #b2dee7;
+}
+
+.theme-mint .gradient-card {
+  background: linear-gradient(135deg, #5cb4ca 0%, #7ecfc2 54%, #a8e0c4 100%);
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 10rpx 0 #95d3d5, 0 16rpx 30rpx rgba(92, 180, 202, 0.26);
+}
+
+.theme-mint .empty-state {
+  border-color: #bde0e6;
 }

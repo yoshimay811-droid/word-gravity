@@ -169,6 +169,7 @@ function enrichTask(rawTask, libProgressMap, nowMs) {
     linkedLib: libConf ? linkedLib : '',
     linkedLibName: libConf ? libConf.name : '',
     linkedLibEmoji: libConf ? libConf.emoji : '',
+    linkedLibIcon: libConf ? libConf.icon : '',
     libLearnedCount,
     libTargetCount,
     libProgressPct,

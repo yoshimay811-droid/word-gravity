@@ -1,4 +1,4 @@
-<view class="progress-bar-wrap">
+<view class="progress-bar-wrap {{theme === 'mint' ? 'theme-mint' : ''}}">
   <!-- 标签行 -->
   <view class="progress-label-row" wx:if="{{label}}">
     <text class="progress-label">{{label}}</text>
