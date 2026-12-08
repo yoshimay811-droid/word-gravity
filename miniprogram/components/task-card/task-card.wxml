@@ -5,7 +5,7 @@
       <text class="task-title">{{task.title}}</text>
       <text class="task-type" wx:if="{{task.taskType}}">{{task.taskType}}</text>
     </view>
-    <view class="task-status {{statusClass}}">{{status === '已逾期' ? '已逾期' : status === '已到期' ? '今天到期' : status === '已完成' ? '已完成' : '进行中'}}</view>
+    <view class="task-status {{statusClass}}">{{statusText}}</view>
   </view>
 
   <!-- 截止日期 -->

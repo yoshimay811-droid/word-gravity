@@ -21,6 +21,7 @@ Component({
     statusClass: '',
     progressWidth: '0%',
     remainText: '',
+    statusText: '进行中',
   },
 
   observers: {
@@ -29,22 +30,26 @@ Component({
       let statusClass = '';
       let progressWidth = '0%';
       let remainText = '';
+      let statusText = '进行中';
 
       if (isFinish) {
         gradientClass = 'task-finished';
         statusClass = 'status-finished';
         progressWidth = '100%';
         remainText = '已完成';
+        statusText = '已完成';
       } else if (status === '已逾期') {
         gradientClass = 'task-overdue';
         statusClass = 'status-overdue';
         progressWidth = '100%';
         remainText = '已逾期';
+        statusText = '已逾期';
       } else if (status === '已到期') {
         gradientClass = 'task-due';
         statusClass = 'status-due';
         progressWidth = '100%';
         remainText = '今天到期';
+        statusText = '今天到期';
       } else if (gravity >= 80) {
         gradientClass = 'task-high';
         statusClass = 'status-active';
@@ -62,7 +67,7 @@ Component({
         remainText = `剩余 ${remainDays} 天`;
       }
 
-      this.setData({ gradientClass, statusClass, progressWidth, remainText });
+      this.setData({ gradientClass, statusClass, progressWidth, remainText, statusText });
     },
   },
 

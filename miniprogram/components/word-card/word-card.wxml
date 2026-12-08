@@ -2,7 +2,7 @@
   <!-- 英文单词区（始终显示，用规范化后的 wordEn，含兜底占位） -->
   <view class="word-en-block">
     <view class="word-en">{{wordEn}}</view>
-    <view class="word-syllable {{!expanded ? 'hidden' : ''}}">{{syllable}}</view>
+    <view class="word-syllable {{!expanded ? 'hidden' : ''}}" wx:if="{{syllable}}">{{syllable}}</view>
   </view>
 
   <!-- 展开区：中文释义 + 短语 -->

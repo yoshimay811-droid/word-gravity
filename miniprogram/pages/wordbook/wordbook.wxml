@@ -51,7 +51,7 @@
         </view>
       </view>
       <!-- 音节 -->
-      <view class="word-syl-row">
+      <view class="word-syl-row" wx:if="{{item.syllable}}">
         <text class="syl-label">音节</text>
         <text class="syl-value">{{item.syllable}}</text>
       </view>

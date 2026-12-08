@@ -118,7 +118,9 @@
 
 .form-input {
   width: 100%;
-  padding: var(--spacing-md);
+  height: 84rpx;
+  line-height: 84rpx;
+  padding: 0 var(--spacing-md);
   background: var(--color-bg);
   border-radius: var(--radius-md);
   font-size: var(--font-md);
