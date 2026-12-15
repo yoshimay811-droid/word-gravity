@@ -44,78 +44,158 @@
   pointer-events: none;
 }
 
-/* ====== 分层装备定位（berry 奶油熊 vs mint 垂耳狗）====== */
+/* ====== 分层装备定位（6 态精确对齐：berry/mint × chill(bounce)/cheer/squashed）====== */
+/* 1) 默认漂浮 / 弹起态（chill / bounce -> mascot-milktea.png） */
 .theme-berry .gear-cape {
   z-index: 1;
-  top: 38%;
-  left: 4%;
-  width: 66%;
-  height: 56%;
-}
-
-.theme-mint .gear-cape {
-  z-index: 1;
   top: 44%;
-  left: 18%;
-  width: 64%;
-  height: 52%;
+  left: -3%;
+  width: 83%;
+  height: 51%;
+  transform: rotate(-2deg);
 }
 
 .theme-berry .gear-goggles {
   z-index: 3;
-  top: 20%;
-  left: 16%;
-  width: 46%;
+  top: 16.8%;
+  left: 16.4%;
+  width: 50%;
   height: 22%;
-}
-
-.theme-mint .gear-goggles {
-  z-index: 3;
-  top: 31%;
-  left: 26%;
-  width: 46%;
-  height: 22%;
+  transform: rotate(-6deg);
 }
 
 .theme-berry .gear-helmet {
   z-index: 4;
-  top: -8%;
-  left: 5%;
-  width: 68%;
-  height: 68%;
+  top: -9.5%;
+  left: -1.5%;
+  width: 78%;
+  height: 72%;
+  transform: rotate(-4deg);
+}
+
+.theme-mint .gear-cape {
+  z-index: 1;
+  top: 47%;
+  left: 11%;
+  width: 78%;
+  height: 39%;
+  transform: rotate(-4deg);
+}
+
+.theme-mint .gear-goggles {
+  z-index: 3;
+  top: 32.6%;
+  left: 26.7%;
+  width: 38%;
+  height: 16.5%;
+  transform: rotate(-13deg);
 }
 
 .theme-mint .gear-helmet {
   z-index: 4;
-  top: 2%;
-  left: 15%;
-  width: 68%;
-  height: 68%;
+  top: 9%;
+  left: 9%;
+  width: 78%;
+  height: 59%;
+  transform: rotate(-11deg);
 }
 
-/* 压扁形态下的装备同步贴合 */
-.mood-squashed.theme-berry .gear-cape,
-.mood-squashed.theme-mint .gear-cape {
-  top: 64%;
+/* 2) 欢呼态（cheer -> mascot-cheer.png） */
+.mood-cheer.theme-berry .gear-cape {
+  top: 59%;
+  left: 6%;
+  width: 78%;
+  height: 42%;
+  transform: rotate(-4deg);
+}
+
+.mood-cheer.theme-berry .gear-goggles {
+  top: 35.5%;
+  left: 20.5%;
+  width: 50%;
+  height: 22%;
+  transform: rotate(-11deg);
+}
+
+.mood-cheer.theme-berry .gear-helmet {
+  top: 4%;
+  left: 3%;
+  width: 78%;
+  height: 74%;
+  transform: rotate(-9deg);
+}
+
+.mood-cheer.theme-mint .gear-cape {
+  top: 45%;
   left: 14%;
-  width: 72%;
+  width: 78%;
+  height: 39%;
+  transform: rotate(-6deg);
+}
+
+.mood-cheer.theme-mint .gear-goggles {
+  top: 29.6%;
+  left: 31.7%;
+  width: 38%;
+  height: 16.5%;
+  transform: rotate(-18deg);
+}
+
+.mood-cheer.theme-mint .gear-helmet {
+  top: 7%;
+  left: 11%;
+  width: 80%;
+  height: 62%;
+  transform: rotate(-15deg);
+}
+
+/* 3) 重力压扁态（squashed -> mascot-squashed.png） */
+.mood-squashed.theme-berry .gear-cape {
+  top: 66%;
+  left: 1%;
+  width: 88%;
   height: 30%;
+  transform: rotate(0deg);
 }
 
-.mood-squashed.theme-berry .gear-goggles,
+.mood-squashed.theme-berry .gear-goggles {
+  top: 54%;
+  left: 19%;
+  width: 56%;
+  height: 16%;
+  transform: rotate(-2deg);
+}
+
+.mood-squashed.theme-berry .gear-helmet {
+  top: 40%;
+  left: 0%;
+  width: 87%;
+  height: 45%;
+  transform: rotate(-2deg);
+}
+
+.mood-squashed.theme-mint .gear-cape {
+  top: 62%;
+  left: 10%;
+  width: 82%;
+  height: 32%;
+  transform: rotate(0deg);
+}
+
 .mood-squashed.theme-mint .gear-goggles {
-  top: 58%;
-  left: 23%;
-  width: 52%;
-  height: 14%;
+  top: 56.2%;
+  left: 31.2%;
+  width: 45%;
+  height: 15%;
+  transform: rotate(-7deg);
 }
 
-.mood-squashed.theme-berry .gear-helmet,
 .mood-squashed.theme-mint .gear-helmet {
   top: 42%;
-  left: 14%;
-  width: 72%;
-  height: 46%;
+  left: 8%;
+  width: 88%;
+  height: 43%;
+  transform: rotate(-5deg);
 }
 
 /* ====== 重力状态动效 ====== */

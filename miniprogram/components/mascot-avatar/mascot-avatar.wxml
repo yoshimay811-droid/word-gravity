@@ -18,7 +18,7 @@
       wx:if="{{gear.cape}}"
       class="gear-layer gear-cape"
       src="/assets/gear/gear-cape.png"
-      mode="aspectFit"
+      mode="scaleToFill"
     />
     <image
       class="mascot-body"
@@ -29,13 +29,13 @@
       wx:if="{{gear.goggles}}"
       class="gear-layer gear-goggles"
       src="/assets/gear/gear-goggles.png"
-      mode="aspectFit"
+      mode="scaleToFill"
     />
     <image
       wx:if="{{gear.helmet}}"
       class="gear-layer gear-helmet"
       src="/assets/gear/gear-helmet.png"
-      mode="aspectFit"
+      mode="scaleToFill"
     />
   </view>
 </view>
